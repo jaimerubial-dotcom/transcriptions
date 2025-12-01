@@ -1,0 +1,9 @@
+{
+  "credentials": {
+    "test_client": "test_secret",
+    "your_client_id_here": "your_client_secret_here"
+  },
+  "port": 5000,
+  "host": "0.0.0.0"
+}
+
