@@ -1,0 +1,486 @@
+{
+	"info": {
+		"_postman_id": "connectapi-nice-collection",
+		"name": "Nice ConnectAPI",
+		"description": "Colección completa de endpoints para Nice ConnectAPI",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "oauth2",
+		"oauth2": [
+			{
+				"key": "tokenUrl",
+				"value": "{{base_url}}/oauth/token",
+				"type": "string"
+			},
+			{
+				"key": "clientId",
+				"value": "{{client_id}}",
+				"type": "string"
+			},
+			{
+				"key": "clientSecret",
+				"value": "{{client_secret}}",
+				"type": "string"
+			},
+			{
+				"key": "grant_type",
+				"value": "client_credentials",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://api.nice.com/connectapi",
+			"type": "string"
+		},
+		{
+			"key": "api_version",
+			"value": "v1",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "your_client_id_here",
+			"type": "string"
+		},
+		{
+			"key": "client_secret",
+			"value": "your_client_secret_here",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Get Access Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('access_token', jsonData.access_token);",
+									"    console.log('Token guardado:', jsonData.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "client_credentials",
+									"type": "text"
+								},
+								{
+									"key": "client_id",
+									"value": "{{client_id}}",
+									"type": "text"
+								},
+								{
+									"key": "client_secret",
+									"value": "{{client_secret}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/oauth/token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"oauth",
+								"token"
+							]
+						},
+						"description": "Obtiene un token de acceso OAuth2 usando client credentials"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Calls",
+			"item": [
+				{
+					"name": "Get Calls",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/{{api_version}}/calls?startDate={{start_date}}&endDate={{end_date}}&limit=100",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{api_version}}",
+								"calls"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "{{start_date}}",
+									"description": "Fecha de inicio (ISO 8601)"
+								},
+								{
+									"key": "endDate",
+									"value": "{{end_date}}",
+									"description": "Fecha de fin (ISO 8601)"
+								},
+								{
+									"key": "limit",
+									"value": "100",
+									"description": "Número máximo de resultados"
+								},
+								{
+									"key": "offset",
+									"value": "0",
+									"description": "Offset para paginación",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Obtiene una lista de llamadas con filtros de fecha"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Calls (Yesterday)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/{{api_version}}/calls?startDate={{yesterday_start}}&endDate={{yesterday_end}}&limit=100",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{api_version}}",
+								"calls"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "{{yesterday_start}}",
+									"description": "Inicio del día anterior (00:00:00)"
+								},
+								{
+									"key": "endDate",
+									"value": "{{yesterday_end}}",
+									"description": "Fin del día anterior (23:59:59)"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						},
+						"description": "Obtiene todas las llamadas del día anterior"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Call by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/{{api_version}}/calls/:call_id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{api_version}}",
+								"calls",
+								":call_id"
+							],
+							"variable": [
+								{
+									"key": "call_id",
+									"value": "",
+									"description": "ID de la llamada"
+								}
+							]
+						},
+						"description": "Obtiene los detalles de una llamada específica"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Call Transcript",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/{{api_version}}/calls/:call_id/transcript",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{api_version}}",
+								"calls",
+								":call_id",
+								"transcript"
+							],
+							"variable": [
+								{
+									"key": "call_id",
+									"value": "",
+									"description": "ID de la llamada"
+								}
+							]
+						},
+						"description": "Obtiene la transcripción de texto de una llamada"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Call Recording",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/{{api_version}}/calls/:call_id/recording?format=mp3",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{api_version}}",
+								"calls",
+								":call_id",
+								"recording"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "mp3",
+									"description": "Formato del audio (mp3, wav, etc.)"
+								}
+							],
+							"variable": [
+								{
+									"key": "call_id",
+									"value": "",
+									"description": "ID de la llamada"
+								}
+							]
+						},
+						"description": "Obtiene la grabación de audio de una llamada"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Interactions",
+			"item": [
+				{
+					"name": "Get Interactions",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/{{api_version}}/interactions?startDate={{start_date}}&endDate={{end_date}}&limit=100",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{api_version}}",
+								"interactions"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "{{start_date}}",
+									"description": "Fecha de inicio (ISO 8601)"
+								},
+								{
+									"key": "endDate",
+									"value": "{{end_date}}",
+									"description": "Fecha de fin (ISO 8601)"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						},
+						"description": "Obtiene una lista de interacciones (llamadas, chats, emails, etc.)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Search",
+			"item": [
+				{
+					"name": "Search Calls",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/{{api_version}}/calls/search?q={{query}}&startDate={{start_date}}&endDate={{end_date}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"{{api_version}}",
+								"calls",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "{{query}}",
+									"description": "Texto a buscar"
+								},
+								{
+									"key": "startDate",
+									"value": "{{start_date}}",
+									"description": "Fecha de inicio (opcional)",
+									"disabled": true
+								},
+								{
+									"key": "endDate",
+									"value": "{{end_date}}",
+									"description": "Fecha de fin (opcional)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Busca llamadas por texto en transcripciones"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
+

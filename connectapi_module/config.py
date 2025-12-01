@@ -1,0 +1,118 @@
+"""
+Configuración del módulo ConnectAPI
+Carga las credenciales y configuración del servidor desde un archivo de configuración
+"""
+
+import json
+import os
+from typing import Dict, Optional
+from pathlib import Path
+
+
+class ConnectAPIConfig:
+    """Clase para manejar la configuración de ConnectAPI"""
+    
+    def __init__(self, config_path: Optional[str] = None):
+        """
+        Inicializa la configuración desde un archivo JSON
+        
+        Args:
+            config_path: Ruta al archivo de configuración. 
+                        Si es None, busca 'connectapi_config.json' en el directorio actual
+        """
+        if config_path is None:
+            # Buscar en el directorio del módulo o directorio actual
+            module_dir = Path(__file__).parent
+            config_path = module_dir / "connectapi_config.json"
+            if not config_path.exists():
+                config_path = Path.cwd() / "connectapi_config.json"
+        
+        self.config_path = Path(config_path)
+        self.config = self._load_config()
+    
+    def _load_config(self) -> Dict:
+        """Carga la configuración desde el archivo JSON"""
+        if not self.config_path.exists():
+            raise FileNotFoundError(
+                f"Archivo de configuración no encontrado: {self.config_path}\n"
+                f"Por favor, crea el archivo 'connectapi_config.json' con la siguiente estructura:\n"
+                f"{json.dumps(self._get_default_config(), indent=2)}"
+            )
+        
+        with open(self.config_path, 'r', encoding='utf-8') as f:
+            config = json.load(f)
+        
+        # Validar campos requeridos
+        required_fields = ['base_url', 'client_id', 'client_secret']
+        missing_fields = [field for field in required_fields if field not in config]
+        
+        if missing_fields:
+            raise ValueError(
+                f"Campos requeridos faltantes en la configuración: {', '.join(missing_fields)}"
+            )
+        
+        return config
+    
+    def _get_default_config(self) -> Dict:
+        """Retorna la estructura por defecto del archivo de configuración"""
+        return {
+            "base_url": "https://api.nice.com/connectapi",
+            "client_id": "your_client_id_here",
+            "client_secret": "your_client_secret_here",
+            "token_url": "/oauth/token",
+            "api_version": "v1",
+            "timeout": 30,
+            "verify_ssl": True
+        }
+    
+    @property
+    def base_url(self) -> str:
+        """URL base del servidor ConnectAPI"""
+        return self.config.get('base_url', '').rstrip('/')
+    
+    @property
+    def client_id(self) -> str:
+        """Client ID para autenticación OAuth2"""
+        return self.config.get('client_id', '')
+    
+    @property
+    def client_secret(self) -> str:
+        """Client Secret para autenticación OAuth2"""
+        return self.config.get('client_secret', '')
+    
+    @property
+    def token_url(self) -> str:
+        """URL para obtener el token de acceso"""
+        token_path = self.config.get('token_url', '/oauth/token')
+        if token_path.startswith('/'):
+            return f"{self.base_url}{token_path}"
+        return token_path
+    
+    @property
+    def api_version(self) -> str:
+        """Versión de la API"""
+        return self.config.get('api_version', 'v1')
+    
+    @property
+    def timeout(self) -> int:
+        """Timeout para las peticiones HTTP en segundos"""
+        return self.config.get('timeout', 30)
+    
+    @property
+    def verify_ssl(self) -> bool:
+        """Si se debe verificar el certificado SSL"""
+        return self.config.get('verify_ssl', True)
+
+
+def load_config(config_path: Optional[str] = None) -> ConnectAPIConfig:
+    """
+    Función helper para cargar la configuración
+    
+    Args:
+        config_path: Ruta al archivo de configuración
+        
+    Returns:
+        ConnectAPIConfig: Instancia de configuración cargada
+    """
+    return ConnectAPIConfig(config_path)
+

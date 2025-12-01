@@ -1,0 +1,10 @@
+{
+  "base_url": "https://api.nice.com/connectapi",
+  "client_id": "your_client_id_here",
+  "client_secret": "your_client_secret_here",
+  "token_url": "/oauth/token",
+  "api_version": "v1",
+  "timeout": 30,
+  "verify_ssl": true
+}
+
