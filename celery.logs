@@ -1,0 +1,1035 @@
+[2025-07-30 16:48:00,605: INFO/MainProcess] Task tasks.process_audio[8a8a1d22-79ea-4382-81e3-91f3154d6d8c] received
+[2025-07-30 16:48:00,606: WARNING/ForkPoolWorker-51] get_speech_transcription
+[2025-07-30 16:48:00,683: INFO/MainProcess] Task tasks.process_audio[83115c5f-9b7c-4bf5-9b98-2ad07ef2ef02] received
+[2025-07-30 16:48:00,684: WARNING/ForkPoolWorker-52] get_speech_transcription
+[2025-07-30 16:48:00,893: INFO/MainProcess] Task tasks.process_audio[a5e1f21c-4442-4c2b-8cd8-152dd610e0df] received
+[2025-07-30 16:48:00,894: WARNING/ForkPoolWorker-50] get_speech_transcription
+[2025-07-30 16:48:00,918: INFO/MainProcess] Task tasks.process_audio[ee5d59a8-f072-4d52-b394-bb85f353881d] received
+[2025-07-30 16:48:00,919: WARNING/ForkPoolWorker-53] get_speech_transcription
+[2025-07-30 16:48:10,607: WARNING/ForkPoolWorker-51] /usr/share/ollama/workspace/meetings/models/openai/whisper-large-v3
+[2025-07-30 16:48:10,685: WARNING/ForkPoolWorker-52] /usr/share/ollama/workspace/meetings/models/openai/whisper-large-v3
+[2025-07-30 16:48:10,895: WARNING/ForkPoolWorker-50] /usr/share/ollama/workspace/meetings/models/openai/whisper-large-v3
+[2025-07-30 16:48:10,920: WARNING/ForkPoolWorker-53] /usr/share/ollama/workspace/meetings/models/openai/whisper-large-v3
+[2025-07-30 16:48:13,023: WARNING/ForkPoolWorker-51] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/pipelines/automatic_speech_recognition.py:312: FutureWarning: `max_new_tokens` is deprecated and will be removed in version 4.49 of Transformers. To remove this warning, pass `max_new_tokens` as a key inside `generate_kwargs` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:13,023: WARNING/ForkPoolWorker-51] Transcribing...
+[2025-07-30 16:48:13,075: WARNING/ForkPoolWorker-51] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/models/whisper/generation_whisper.py:573: FutureWarning: The input name `inputs` is deprecated. Please make sure to use `input_features` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:14,220: WARNING/ForkPoolWorker-52] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/pipelines/automatic_speech_recognition.py:312: FutureWarning: `max_new_tokens` is deprecated and will be removed in version 4.49 of Transformers. To remove this warning, pass `max_new_tokens` as a key inside `generate_kwargs` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:14,220: WARNING/ForkPoolWorker-52] Transcribing...
+[2025-07-30 16:48:14,278: WARNING/ForkPoolWorker-52] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/models/whisper/generation_whisper.py:573: FutureWarning: The input name `inputs` is deprecated. Please make sure to use `input_features` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:14,494: WARNING/ForkPoolWorker-50] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/pipelines/automatic_speech_recognition.py:312: FutureWarning: `max_new_tokens` is deprecated and will be removed in version 4.49 of Transformers. To remove this warning, pass `max_new_tokens` as a key inside `generate_kwargs` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:14,494: WARNING/ForkPoolWorker-50] Transcribing...
+[2025-07-30 16:48:14,501: WARNING/ForkPoolWorker-53] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/pipelines/automatic_speech_recognition.py:312: FutureWarning: `max_new_tokens` is deprecated and will be removed in version 4.49 of Transformers. To remove this warning, pass `max_new_tokens` as a key inside `generate_kwargs` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:14,501: WARNING/ForkPoolWorker-53] Transcribing...
+[2025-07-30 16:48:14,550: WARNING/ForkPoolWorker-50] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/models/whisper/generation_whisper.py:573: FutureWarning: The input name `inputs` is deprecated. Please make sure to use `input_features` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:14,569: WARNING/ForkPoolWorker-53] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/models/whisper/generation_whisper.py:573: FutureWarning: The input name `inputs` is deprecated. Please make sure to use `input_features` instead.
+  warnings.warn(
+
+[2025-07-30 16:48:16,225: WARNING/ForkPoolWorker-51] Finished Transcribing...
+[2025-07-30 16:48:16,226: WARNING/ForkPoolWorker-51] {'text': ' Hola, Johanna. Quería hablar contigo sobre un cliente nuevo que está interesado en abrir una cuenta con nosotros. Es una empresa internacional con sede en Madrid y operaciones en Latinoamérica. Perfecto. ¿Ya tuviste la primera reunión con ellos? Sí, fue una reunión exploratoria, están interesados en nuestros servicios de pagos internacionales y financiamiento estructurado, quieren abrir una cuenta corporativa lo antes posible. Bien, entonces lo primero sería asegurarnos de tener toda la documentación que YC completa. ¿Ya te enviaron algo? Sí, tengo el acta de Constitución, identificación de los directores y beneficiados finales y un certificado de evidencia. Aún falta el organigrama y la justificación del origen de los fondos. Eso es clave. También vamos a necesitar una carta firmada solicitando la apertura de la cuenta y la política de cumplimiento de la empresa si la tienen. Perfecto. Una vez que tengamos eso, ¿cuánto tarda el proceso de apertura? Si todo está en orden, podríamos tener la cuenta operativa en tres a cinco días hábiles, pero si hay estructuras complejas o elementos internacionales, podría demorar más por revisión de cumplimiento. Entiendo. ¿Necesitas que te mande ya los documentos que tengo? Sí, mándamelos hoy mismo y comienza la revisión preliminar. También sería útil que le pidas el formulario FATCA o CRS según corresponda. Lo tengo en mi lista. También preguntaron si pueden tener acceso a banca electrónica desde el primer día. Eso se puede gestionar, pero necesitamos los formularios de autorización de usuarios y una carta firmada por el representante legal. Genial, entonces hago seguimiento con el cliente y te paso todo lo que falta antes de que termine el día. Perfecto. Avísame si hay cualquier urgencia, así aseguramos que el onboarding sea fluido. you'}
+[2025-07-30 16:48:18,562: WARNING/ForkPoolWorker-52] Finished Transcribing...
+[2025-07-30 16:48:18,562: WARNING/ForkPoolWorker-52] {'text': ' Hola, Johanna. Quería hablar contigo sobre un cliente nuevo que está interesado en abrir una cuenta con nosotros. Es una empresa internacional con sede en Madrid y operaciones en Latinoamérica. Perfecto. ¿Ya tuviste la primera reunión con ellos? Sí, fue una reunión exploratoria, están interesados en nuestros servicios de pagos internacionales y financiamiento estructurado, quieren abrir una cuenta corporativa lo antes posible. Bien, entonces lo primero sería asegurarnos de tener toda la documentación que YC completa. ¿Ya te enviaron algo? Sí, tengo el acta de Constitución, identificación de los directores y beneficiados finales y un certificado de evidencia. Aún falta el organigrama y la justificación del origen de los fondos. Eso es clave. También vamos a necesitar una carta firmada solicitando la apertura de la cuenta y la política de cumplimiento de la empresa si la tienen. Perfecto. Una vez que tengamos eso, ¿cuánto tarda el proceso de apertura? Si todo está en orden, podríamos tener la cuenta operativa en tres a cinco días hábiles, pero si hay estructuras complejas o elementos internacionales, podría demorar más por revisión de cumplimiento. Entiendo. ¿Necesitas que te mande ya los documentos que tengo? Sí, mándamelos hoy mismo y comienza la revisión preliminar. También sería útil que le pidas el formulario FATCA o CRS según corresponda. Lo tengo en mi lista. También preguntaron si pueden tener acceso a banca electrónica desde el primer día. Eso se puede gestionar, pero necesitamos los formularios de autorización de usuarios y una carta firmada por el representante legal. Genial, entonces hago seguimiento con el cliente y te paso todo lo que falta antes de que termine el día. Perfecto. Avísame si hay cualquier urgencia, así aseguramos que el onboarding sea fluido. you'}
+[2025-07-30 16:48:18,725: WARNING/ForkPoolWorker-50] Finished Transcribing...
+[2025-07-30 16:48:18,726: WARNING/ForkPoolWorker-50] {'text': ' Hola, Johanna. Quería hablar contigo sobre un cliente nuevo que está interesado en abrir una cuenta con nosotros. Es una empresa internacional con sede en Madrid y operaciones en Latinoamérica. Perfecto. ¿Ya tuviste la primera reunión con ellos? Sí, fue una reunión exploratoria, están interesados en nuestros servicios de pagos internacionales y financiamiento estructurado, quieren abrir una cuenta corporativa lo antes posible. Bien, entonces lo primero sería asegurarnos de tener toda la documentación que YC completa. ¿Ya te enviaron algo? Sí, tengo el acta de Constitución, identificación de los directores y beneficiados finales y un certificado de evidencia. Aún falta el organigrama y la justificación del origen de los fondos. Eso es clave. También vamos a necesitar una carta firmada solicitando la apertura de la cuenta y la política de cumplimiento de la empresa si la tienen. Perfecto. Una vez que tengamos eso, ¿cuánto tarda el proceso de apertura? Si todo está en orden, podríamos tener la cuenta operativa en tres a cinco días hábiles, pero si hay estructuras complejas o elementos internacionales, podría demorar más por revisión de cumplimiento. Entiendo. ¿Necesitas que te mande ya los documentos que tengo? Sí, mándamelos hoy mismo y comienza la revisión preliminar. También sería útil que le pidas el formulario FATCA o CRS según corresponda. Lo tengo en mi lista. También preguntaron si pueden tener acceso a banca electrónica desde el primer día. Eso se puede gestionar, pero necesitamos los formularios de autorización de usuarios y una carta firmada por el representante legal. Genial, entonces hago seguimiento con el cliente y te paso todo lo que falta antes de que termine el día. Perfecto. Avísame si hay cualquier urgencia, así aseguramos que el onboarding sea fluido. you'}
+[2025-07-30 16:48:18,736: WARNING/ForkPoolWorker-53] Finished Transcribing...
+[2025-07-30 16:48:18,736: WARNING/ForkPoolWorker-53] {'text': ' Hola, Johanna. Quería hablar contigo sobre un cliente nuevo que está interesado en abrir una cuenta con nosotros. Es una empresa internacional con sede en Madrid y operaciones en Latinoamérica. Perfecto. ¿Ya tuviste la primera reunión con ellos? Sí, fue una reunión exploratoria, están interesados en nuestros servicios de pagos internacionales y financiamiento estructurado, quieren abrir una cuenta corporativa lo antes posible. Bien, entonces lo primero sería asegurarnos de tener toda la documentación que YC completa. ¿Ya te enviaron algo? Sí, tengo el acta de Constitución, identificación de los directores y beneficiados finales y un certificado de evidencia. Aún falta el organigrama y la justificación del origen de los fondos. Eso es clave. También vamos a necesitar una carta firmada solicitando la apertura de la cuenta y la política de cumplimiento de la empresa si la tienen. Perfecto. Una vez que tengamos eso, ¿cuánto tarda el proceso de apertura? Si todo está en orden, podríamos tener la cuenta operativa en tres a cinco días hábiles, pero si hay estructuras complejas o elementos internacionales, podría demorar más por revisión de cumplimiento. Entiendo. ¿Necesitas que te mande ya los documentos que tengo? Sí, mándamelos hoy mismo y comienza la revisión preliminar. También sería útil que le pidas el formulario FATCA o CRS según corresponda. Lo tengo en mi lista. También preguntaron si pueden tener acceso a banca electrónica desde el primer día. Eso se puede gestionar, pero necesitamos los formularios de autorización de usuarios y una carta firmada por el representante legal. Genial, entonces hago seguimiento con el cliente y te paso todo lo que falta antes de que termine el día. Perfecto. Avísame si hay cualquier urgencia, así aseguramos que el onboarding sea fluido. you'}
+[2025-07-30 16:48:26,299: WARNING/ForkPoolWorker-51] Starting summary generation...
+[2025-07-30 16:48:26,299: WARNING/ForkPoolWorker-51] Generating Summary using Ollama
+[2025-07-30 16:48:26,299: WARNING/ForkPoolWorker-51] Conversation length: 1804
+[2025-07-30 16:48:26,299: WARNING/ForkPoolWorker-51] Generating MoM
+[2025-07-30 16:48:26,299: WARNING/ForkPoolWorker-51] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:48:26,299: WARNING/ForkPoolWorker-51] Model: llama3.3
+[2025-07-30 16:48:28,635: WARNING/ForkPoolWorker-52] Starting summary generation...
+[2025-07-30 16:48:28,635: WARNING/ForkPoolWorker-52] Generating Summary using Ollama
+[2025-07-30 16:48:28,635: WARNING/ForkPoolWorker-52] Conversation length: 1804
+[2025-07-30 16:48:28,635: WARNING/ForkPoolWorker-52] Generating MoM
+[2025-07-30 16:48:28,635: WARNING/ForkPoolWorker-52] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:48:28,635: WARNING/ForkPoolWorker-52] Model: llama3.3
+[2025-07-30 16:48:28,862: WARNING/ForkPoolWorker-50] Starting summary generation...
+[2025-07-30 16:48:28,862: WARNING/ForkPoolWorker-50] Generating Summary using Ollama
+[2025-07-30 16:48:28,862: WARNING/ForkPoolWorker-50] Conversation length: 1804
+[2025-07-30 16:48:28,862: WARNING/ForkPoolWorker-50] Generating MoM
+[2025-07-30 16:48:28,862: WARNING/ForkPoolWorker-50] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:48:28,862: WARNING/ForkPoolWorker-50] Model: llama3.3
+[2025-07-30 16:48:28,863: WARNING/ForkPoolWorker-53] Starting summary generation...
+[2025-07-30 16:48:28,864: WARNING/ForkPoolWorker-53] Generating Summary using Ollama
+[2025-07-30 16:48:28,864: WARNING/ForkPoolWorker-53] Conversation length: 1804
+[2025-07-30 16:48:28,864: WARNING/ForkPoolWorker-53] Generating MoM
+[2025-07-30 16:48:28,864: WARNING/ForkPoolWorker-53] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:48:28,864: WARNING/ForkPoolWorker-53] Model: llama3.3
+[2025-07-30 16:49:07,636: WARNING/ForkPoolWorker-51] Response status: 200
+[2025-07-30 16:49:07,636: WARNING/ForkPoolWorker-51] Finished Generating MoM
+[2025-07-30 16:49:07,636: WARNING/ForkPoolWorker-51] Response length: 1545
+[2025-07-30 16:49:07,636: WARNING/ForkPoolWorker-51] Summary generated successfully. Length: 1545
+[2025-07-30 16:49:07,636: WARNING/ForkPoolWorker-51] Summary preview: ## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company, focusing on **international payment services** and **structured financing**.
+  - The...
+[2025-07-30 16:49:08,691: WARNING/ForkPoolWorker-52] Response status: 200
+[2025-07-30 16:49:08,691: WARNING/ForkPoolWorker-52] Finished Generating MoM
+[2025-07-30 16:49:08,691: WARNING/ForkPoolWorker-52] Response length: 1546
+[2025-07-30 16:49:08,692: WARNING/ForkPoolWorker-52] Summary generated successfully. Length: 1546
+[2025-07-30 16:49:08,692: WARNING/ForkPoolWorker-52] Summary preview: ## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company, specifically for **international payment services** and **structured financing**.
+  ...
+[2025-07-30 16:49:12,637: WARNING/ForkPoolWorker-51] Generating next steps recommendations...
+[2025-07-30 16:49:12,637: WARNING/ForkPoolWorker-51] Generating Recommendations using Ollama
+[2025-07-30 16:49:12,637: WARNING/ForkPoolWorker-51] Summary length: 1545
+[2025-07-30 16:49:12,637: WARNING/ForkPoolWorker-51] Generating Recommendations
+[2025-07-30 16:49:12,637: WARNING/ForkPoolWorker-51] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:12,637: WARNING/ForkPoolWorker-51] Model: llama3.3
+[2025-07-30 16:49:13,692: WARNING/ForkPoolWorker-52] Generating next steps recommendations...
+[2025-07-30 16:49:13,692: WARNING/ForkPoolWorker-52] Generating Recommendations using Ollama
+[2025-07-30 16:49:13,692: WARNING/ForkPoolWorker-52] Summary length: 1546
+[2025-07-30 16:49:13,692: WARNING/ForkPoolWorker-52] Generating Recommendations
+[2025-07-30 16:49:13,692: WARNING/ForkPoolWorker-52] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:13,693: WARNING/ForkPoolWorker-52] Model: llama3.3
+[2025-07-30 16:49:15,680: WARNING/ForkPoolWorker-50] Response status: 200
+[2025-07-30 16:49:15,680: WARNING/ForkPoolWorker-50] Finished Generating MoM
+[2025-07-30 16:49:15,680: WARNING/ForkPoolWorker-50] Response length: 1971
+[2025-07-30 16:49:15,681: WARNING/ForkPoolWorker-50] Summary generated successfully. Length: 1971
+[2025-07-30 16:49:15,681: WARNING/ForkPoolWorker-50] Summary preview: ## Conversation Summary
+- The conversation is about a **new client** interested in opening an account with the company, specifically for **international payment services** and **structured financing**...
+[2025-07-30 16:49:18,276: WARNING/ForkPoolWorker-53] Response status: 200
+[2025-07-30 16:49:18,276: WARNING/ForkPoolWorker-53] Finished Generating MoM
+[2025-07-30 16:49:18,276: WARNING/ForkPoolWorker-53] Response length: 2105
+[2025-07-30 16:49:18,276: WARNING/ForkPoolWorker-53] Summary generated successfully. Length: 2105
+[2025-07-30 16:49:18,276: WARNING/ForkPoolWorker-53] Summary preview: ## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company for international payments and structured financing.
+  - The client is an **internati...
+[2025-07-30 16:49:20,681: WARNING/ForkPoolWorker-50] Generating next steps recommendations...
+[2025-07-30 16:49:20,681: WARNING/ForkPoolWorker-50] Generating Recommendations using Ollama
+[2025-07-30 16:49:20,681: WARNING/ForkPoolWorker-50] Summary length: 1971
+[2025-07-30 16:49:20,681: WARNING/ForkPoolWorker-50] Generating Recommendations
+[2025-07-30 16:49:20,681: WARNING/ForkPoolWorker-50] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:20,682: WARNING/ForkPoolWorker-50] Model: llama3.3
+[2025-07-30 16:49:23,277: WARNING/ForkPoolWorker-53] Generating next steps recommendations...
+[2025-07-30 16:49:23,277: WARNING/ForkPoolWorker-53] Generating Recommendations using Ollama
+[2025-07-30 16:49:23,277: WARNING/ForkPoolWorker-53] Summary length: 2105
+[2025-07-30 16:49:23,277: WARNING/ForkPoolWorker-53] Generating Recommendations
+[2025-07-30 16:49:23,277: WARNING/ForkPoolWorker-53] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:23,277: WARNING/ForkPoolWorker-53] Model: llama3.3
+[2025-07-30 16:49:33,872: WARNING/ForkPoolWorker-51] Response status: 200
+[2025-07-30 16:49:33,872: WARNING/ForkPoolWorker-51] Finished Generating Recommendations
+[2025-07-30 16:49:33,872: WARNING/ForkPoolWorker-51] Response length: 979
+[2025-07-30 16:49:33,873: WARNING/ForkPoolWorker-51] Next steps generated successfully. Length: 979
+[2025-07-30 16:49:33,873: WARNING/ForkPoolWorker-51] Generating priority recommendations...
+[2025-07-30 16:49:33,873: WARNING/ForkPoolWorker-51] Generating Priority Recommendations using Ollama
+[2025-07-30 16:49:33,873: WARNING/ForkPoolWorker-51] Summary length: 1545
+[2025-07-30 16:49:33,873: WARNING/ForkPoolWorker-51] Generating Priority Recommendations
+[2025-07-30 16:49:33,873: WARNING/ForkPoolWorker-51] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:33,873: WARNING/ForkPoolWorker-51] Model: llama3.3
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Response status: 200
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Finished Generating Recommendations
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Response length: 1019
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Next steps generated successfully. Length: 1019
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Generating priority recommendations...
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Generating Priority Recommendations using Ollama
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Summary length: 1546
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Generating Priority Recommendations
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:34,026: WARNING/ForkPoolWorker-52] Model: llama3.3
+[2025-07-30 16:49:43,421: WARNING/ForkPoolWorker-50] Response status: 200
+[2025-07-30 16:49:43,421: WARNING/ForkPoolWorker-50] Finished Generating Recommendations
+[2025-07-30 16:49:43,421: WARNING/ForkPoolWorker-50] Response length: 1006
+[2025-07-30 16:49:43,422: WARNING/ForkPoolWorker-50] Next steps generated successfully. Length: 1006
+[2025-07-30 16:49:43,422: WARNING/ForkPoolWorker-50] Generating priority recommendations...
+[2025-07-30 16:49:43,422: WARNING/ForkPoolWorker-50] Generating Priority Recommendations using Ollama
+[2025-07-30 16:49:43,422: WARNING/ForkPoolWorker-50] Summary length: 1971
+[2025-07-30 16:49:43,422: WARNING/ForkPoolWorker-50] Generating Priority Recommendations
+[2025-07-30 16:49:43,422: WARNING/ForkPoolWorker-50] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:43,422: WARNING/ForkPoolWorker-50] Model: llama3.3
+[2025-07-30 16:49:46,387: WARNING/ForkPoolWorker-53] Response status: 200
+[2025-07-30 16:49:46,387: WARNING/ForkPoolWorker-53] Finished Generating Recommendations
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Response length: 925
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Next steps generated successfully. Length: 925
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Generating priority recommendations...
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Generating Priority Recommendations using Ollama
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Summary length: 2105
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Generating Priority Recommendations
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-07-30 16:49:46,388: WARNING/ForkPoolWorker-53] Model: llama3.3
+[2025-07-30 16:49:52,226: WARNING/ForkPoolWorker-51] Response status: 200
+[2025-07-30 16:49:52,226: WARNING/ForkPoolWorker-51] Finished Generating Priority Recommendations
+[2025-07-30 16:49:52,226: WARNING/ForkPoolWorker-51] Response length: 774
+[2025-07-30 16:49:52,226: WARNING/ForkPoolWorker-51] Priority items generated successfully. Length: 774
+[2025-07-30 16:49:52,226: WARNING/ForkPoolWorker-51] All recommendations generated successfully!
+[2025-07-30 16:49:52,380: WARNING/ForkPoolWorker-52] Response status: 200
+[2025-07-30 16:49:52,381: WARNING/ForkPoolWorker-52] Finished Generating Priority Recommendations
+[2025-07-30 16:49:52,381: WARNING/ForkPoolWorker-52] Response length: 740
+[2025-07-30 16:49:52,381: WARNING/ForkPoolWorker-52] Priority items generated successfully. Length: 740
+[2025-07-30 16:49:52,381: WARNING/ForkPoolWorker-52] All recommendations generated successfully!
+[2025-07-30 16:49:57,978: WARNING/ForkPoolWorker-50] Response status: 200
+[2025-07-30 16:49:57,978: WARNING/ForkPoolWorker-50] Finished Generating Priority Recommendations
+[2025-07-30 16:49:57,978: WARNING/ForkPoolWorker-50] Response length: 767
+[2025-07-30 16:49:57,978: WARNING/ForkPoolWorker-50] Priority items generated successfully. Length: 767
+[2025-07-30 16:49:57,978: WARNING/ForkPoolWorker-50] All recommendations generated successfully!
+[2025-07-30 16:49:59,396: WARNING/ForkPoolWorker-53] Response status: 200
+[2025-07-30 16:49:59,396: WARNING/ForkPoolWorker-53] Finished Generating Priority Recommendations
+[2025-07-30 16:49:59,396: WARNING/ForkPoolWorker-53] Response length: 742
+[2025-07-30 16:49:59,397: WARNING/ForkPoolWorker-53] Priority items generated successfully. Length: 742
+[2025-07-30 16:49:59,397: WARNING/ForkPoolWorker-53] All recommendations generated successfully!
+[2025-07-30 16:50:07,228: WARNING/ForkPoolWorker-51] Preparing final return...
+[2025-07-30 16:50:07,228: WARNING/ForkPoolWorker-51] Final result prepared. Summary length: 1545, Recommendations length: 979, Priority length: 774
+[2025-07-30 16:50:07,228: WARNING/ForkPoolWorker-51] Task completed successfully!
+[2025-07-30 16:50:07,228: INFO/ForkPoolWorker-51] Task tasks.process_audio[8a8a1d22-79ea-4382-81e3-91f3154d6d8c] succeeded in 126.62242058292031s: {'summary': '## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company, focusing on **international payment services** and **structured financing**.
+  - The client is an international company based in Madrid with operations in Latin America.
+  - They have expressed interest in opening a corporate account as soon as possible.
+- **Documentation Required**: For the account opening process, several documents are needed:
+  - Act of Constitution
+  - Identification of directors and final beneficiaries
+  - Certificate of evidence
+  - Organigram (still pending)
+  - Justification of the origin of funds (still pending)
+  - A signed letter requesting the account opening
+  - The company\'s compliance policy, if available
+- **Process Timeline**: 
+  - Once all documentation is complete, the account could be operational in **3 to 5 business days**.
+  - However, this timeline may extend if there are complex structures or international elements that require additional...', ...}
+[2025-07-30 16:50:07,382: WARNING/ForkPoolWorker-52] Preparing final return...
+[2025-07-30 16:50:07,382: WARNING/ForkPoolWorker-52] Final result prepared. Summary length: 1546, Recommendations length: 1019, Priority length: 740
+[2025-07-30 16:50:07,382: WARNING/ForkPoolWorker-52] Task completed successfully!
+[2025-07-30 16:50:07,383: INFO/ForkPoolWorker-52] Task tasks.process_audio[83115c5f-9b7c-4bf5-9b98-2ad07ef2ef02] succeeded in 126.69944826001301s: {'summary': '## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company, specifically for **international payment services** and **structured financing**.
+  - The client is an international company based in Madrid with operations in Latin America.
+  - They want to open a corporate account as soon as possible.
+- **Required Documents**: For the account opening process, several documents are necessary:
+  - Acta de Constitución
+  - Identificación of directors and final beneficiaries
+  - Certificado de evidencia
+  - Organigrama (still pending)
+  - Justificación del origen de los fondos (still pending)
+  - A **signed letter** requesting the account opening
+  - The company\'s **compliance policy**, if available
+- **Process Timeline**: 
+  - If all documents are in order, the account could be operational within **3 to 5 business days**.
+  - However, if there are complex structures or international elements, the process might take longer due to compliance...', 'rec...', ...}
+[2025-07-30 16:50:12,980: WARNING/ForkPoolWorker-50] Preparing final return...
+[2025-07-30 16:50:12,980: WARNING/ForkPoolWorker-50] Final result prepared. Summary length: 1971, Recommendations length: 1006, Priority length: 767
+[2025-07-30 16:50:12,980: WARNING/ForkPoolWorker-50] Task completed successfully!
+[2025-07-30 16:50:12,980: INFO/ForkPoolWorker-50] Task tasks.process_audio[a5e1f21c-4442-4c2b-8cd8-152dd610e0df] succeeded in 132.08655924489722s: {'summary': '## Conversation Summary
+- The conversation is about a **new client** interested in opening an account with the company, specifically for **international payment services** and **structured financing**.
+  - The client is an **international company** based in Madrid with operations in Latin America.
+  - A preliminary meeting has already taken place, indicating the client\'s interest in proceeding with the account opening process.
+
+## Required Documentation
+- To proceed with the account opening, several documents are required:
+  - **Acta de Constitución**: Already provided by the client.
+  - **Identification of directors and final beneficiaries**: Also provided.
+  - **Certificado de evidencia**: Received from the client.
+  - **Organigrama**: Still needed from the client.
+  - **Justification of the origin of funds**: Necessary for compliance purposes, not yet received.
+  - **Letter requesting account opening**: Needed, signed by the legal representative.
+  - **Company\'s compliance policy**: If...', , ...}
+[2025-07-30 16:50:14,398: WARNING/ForkPoolWorker-53] Preparing final return...
+[2025-07-30 16:50:14,398: WARNING/ForkPoolWorker-53] Final result prepared. Summary length: 2105, Recommendations length: 925, Priority length: 742
+[2025-07-30 16:50:14,398: WARNING/ForkPoolWorker-53] Task completed successfully!
+[2025-07-30 16:50:14,399: INFO/ForkPoolWorker-53] Task tasks.process_audio[ee5d59a8-f072-4d52-b394-bb85f353881d] succeeded in 133.4802877639886s: {'summary': '## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company for international payments and structured financing.
+  - The client is an **international company** with its headquarters in Madrid and operations in Latin America.
+  - They are looking to open a **corporate account** as soon as possible.
+
+## Required Documentation
+- To proceed with the account opening, certain documents are required:
+  - **Acta de Constitución**: Already provided by the client.
+  - **Identificación de los directores y beneficiados finales**: Also already provided.
+  - **Certificado de evidencia**: Provided, but additional documents are needed.
+  - **Organigrama**: Still pending from the client.
+  - **Justificación del origen de los fondos**: Crucial for compliance and still required.
+  - **Carta firmada solicitando la apertura de la cuenta**: Needed to formally request account opening.
+  - **Política de cumplimiento de la empresa**: If available, this document is...', ...}
+[2025-07-30 16:54:46,634: ERROR/MainProcess] Process 'ForkPoolWorker-53' pid:3862019 exited with 'signal 9 (SIGKILL)'
+[2025-07-30 16:54:46,803: ERROR/MainProcess] Process 'ForkPoolWorker-52' pid:3862018 exited with 'signal 9 (SIGKILL)'
+[2025-07-30 16:54:46,813: ERROR/MainProcess] Process 'ForkPoolWorker-51' pid:3862017 exited with 'signal 9 (SIGKILL)'
+[2025-07-30 16:54:46,824: ERROR/MainProcess] Process 'ForkPoolWorker-50' pid:3862015 exited with 'signal 9 (SIGKILL)'
+[2025-08-09 23:22:17,848: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-08-09 23:22:17,850: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 2.00 seconds... (1/100)
+
+[2025-08-09 23:22:19,850: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 4.00 seconds... (2/100)
+
+[2025-08-09 23:22:23,851: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 6.00 seconds... (3/100)
+
+[2025-08-09 23:22:29,853: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 8.00 seconds... (4/100)
+
+[2025-08-09 23:22:37,854: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 10.00 seconds... (5/100)
+
+[2025-08-09 23:22:47,855: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 12.00 seconds... (6/100)
+
+[2025-08-09 23:22:59,857: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 14.00 seconds... (7/100)
+
+[2025-08-09 23:23:13,858: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 16.00 seconds... (8/100)
+
+[2025-08-09 23:23:29,860: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 18.00 seconds... (9/100)
+
+[2025-10-02 08:44:46,950: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-02 08:44:47,004: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-02 08:44:47,005: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-02 08:44:47,007: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-02 08:44:48,041: INFO/MainProcess] mingle: all alone
+[2025-10-02 08:44:48,049: INFO/MainProcess] celery@gvaiadev1.corp.sch.ch ready.
+[2025-10-02 08:46:20,394: INFO/MainProcess] Task tasks.process_audio[7e9fc87a-af60-4133-a776-6da534143506] received
+[2025-10-02 08:46:20,395: WARNING/ForkPoolWorker-31] get_speech_transcription
+[2025-10-02 08:46:30,397: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/models/openai/whisper-large-v3
+[2025-10-02 08:46:32,271: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/pipelines/automatic_speech_recognition.py:312: FutureWarning: `max_new_tokens` is deprecated and will be removed in version 4.49 of Transformers. To remove this warning, pass `max_new_tokens` as a key inside `generate_kwargs` instead.
+  warnings.warn(
+
+[2025-10-02 08:46:32,271: WARNING/ForkPoolWorker-31] Transcribing...
+[2025-10-02 08:46:32,350: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/models/whisper/generation_whisper.py:573: FutureWarning: The input name `inputs` is deprecated. Please make sure to use `input_features` instead.
+  warnings.warn(
+
+[2025-10-02 08:46:34,191: WARNING/ForkPoolWorker-31] Finished Transcribing...
+[2025-10-02 08:46:34,192: WARNING/ForkPoolWorker-31] {'text': ' Hola, Johanna. Quería hablar contigo sobre un cliente nuevo que está interesado en abrir una cuenta con nosotros. Es una empresa internacional con sede en Madrid y operaciones en Latinoamérica. Perfecto. ¿Ya tuviste la primera reunión con ellos? Sí, fue una reunión exploratoria, están interesados en nuestros servicios de pagos internacionales y financiamiento estructurado, quieren abrir una cuenta corporativa lo antes posible. Bien, entonces lo primero sería asegurarnos de tener toda la documentación que YC completa. ¿Ya te enviaron algo? Sí, tengo el acta de Constitución, identificación de los directores y beneficiados finales y un certificado de evidencia. Aún falta el organigrama y la justificación del origen de los fondos. Eso es clave. También vamos a necesitar una carta firmada solicitando la apertura de la cuenta y la política de cumplimiento de la empresa si la tienen. Perfecto. Una vez que tengamos eso, ¿cuánto tarda el proceso de apertura? Si todo está en orden, podríamos tener la cuenta operativa en tres a cinco días hábiles, pero si hay estructuras complejas o elementos internacionales, podría demorar más por revisión de cumplimiento. Entiendo. ¿Necesitas que te mande ya los documentos que tengo? Sí, mándamelos hoy mismo y comienza la revisión preliminar. También sería útil que le pidas el formulario FATCA o CRS según corresponda. Lo tengo en mi lista. También preguntaron si pueden tener acceso a banca electrónica desde el primer día. Eso se puede gestionar, pero necesitamos los formularios de autorización de usuarios y una carta firmada por el representante legal. Genial, entonces hago seguimiento con el cliente y te paso todo lo que falta antes de que termine el día. Perfecto. Avísame si hay cualquier urgencia, así aseguramos que el onboarding sea fluido. you'}
+[2025-10-02 08:46:44,265: WARNING/ForkPoolWorker-31] Starting summary generation...
+[2025-10-02 08:46:44,265: WARNING/ForkPoolWorker-31] Generating Summary using Ollama
+[2025-10-02 08:46:44,265: WARNING/ForkPoolWorker-31] Conversation length: 1804
+[2025-10-02 08:46:44,265: WARNING/ForkPoolWorker-31] Generating MoM
+[2025-10-02 08:46:44,265: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-02 08:46:44,265: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-02 08:47:15,862: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-02 08:47:15,862: WARNING/ForkPoolWorker-31] Finished Generating MoM
+[2025-10-02 08:47:15,862: WARNING/ForkPoolWorker-31] Response length: 1654
+[2025-10-02 08:47:15,862: WARNING/ForkPoolWorker-31] Summary generated successfully. Length: 1654
+[2025-10-02 08:47:15,862: WARNING/ForkPoolWorker-31] Summary preview: ## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company, which is an international enterprise based in Madrid with operations in Latin Americ...
+[2025-10-02 08:47:20,863: WARNING/ForkPoolWorker-31] Generating next steps recommendations...
+[2025-10-02 08:47:20,863: WARNING/ForkPoolWorker-31] Generating Recommendations using Ollama
+[2025-10-02 08:47:20,863: WARNING/ForkPoolWorker-31] Summary length: 1654
+[2025-10-02 08:47:20,863: WARNING/ForkPoolWorker-31] Generating Recommendations
+[2025-10-02 08:47:20,863: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-02 08:47:20,863: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-02 08:47:34,324: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-02 08:47:34,324: WARNING/ForkPoolWorker-31] Finished Generating Recommendations
+[2025-10-02 08:47:34,324: WARNING/ForkPoolWorker-31] Response length: 1034
+[2025-10-02 08:47:34,325: WARNING/ForkPoolWorker-31] Next steps generated successfully. Length: 1034
+[2025-10-02 08:47:34,325: WARNING/ForkPoolWorker-31] Generating priority recommendations...
+[2025-10-02 08:47:34,325: WARNING/ForkPoolWorker-31] Generating Priority Recommendations using Ollama
+[2025-10-02 08:47:34,325: WARNING/ForkPoolWorker-31] Summary length: 1654
+[2025-10-02 08:47:34,325: WARNING/ForkPoolWorker-31] Generating Priority Recommendations
+[2025-10-02 08:47:34,325: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-02 08:47:34,325: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-02 08:47:44,636: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-02 08:47:44,636: WARNING/ForkPoolWorker-31] Finished Generating Priority Recommendations
+[2025-10-02 08:47:44,636: WARNING/ForkPoolWorker-31] Response length: 745
+[2025-10-02 08:47:44,636: WARNING/ForkPoolWorker-31] Priority items generated successfully. Length: 745
+[2025-10-02 08:47:44,636: WARNING/ForkPoolWorker-31] All recommendations generated successfully!
+[2025-10-02 08:47:59,638: WARNING/ForkPoolWorker-31] Preparing final return...
+[2025-10-02 08:47:59,638: WARNING/ForkPoolWorker-31] Final result prepared. Summary length: 1654, Recommendations length: 1034, Priority length: 745
+[2025-10-02 08:47:59,638: WARNING/ForkPoolWorker-31] Task completed successfully!
+[2025-10-02 08:47:59,639: INFO/ForkPoolWorker-31] Task tasks.process_audio[7e9fc87a-af60-4133-a776-6da534143506] succeeded in 99.24408799200319s: {'summary': '## Conversation Summary
+- The conversation is about a new client interested in opening an account with the company, which is an international enterprise based in Madrid with operations in Latin America.
+  - The client is interested in **international payment services** and **structured financing**, and wants to open a corporate account as soon as possible.
+- The first meeting with the client was exploratory, and now the next steps involve gathering necessary documentation for the account opening process.
+  - Required documents include:
+    - Acta de Constitución
+    - Identification of directors and final beneficiaries
+    - Certificate of evidence
+    - Organigram (still pending)
+    - Justification of the origin of funds (still pending)
+    - A signed letter requesting the account opening
+    - The company\'s **compliance policy** (if available)
+
+## Process and Timeline
+- Once all necessary documents are received, the account opening process can begin.
+  - If everything is in order, the account...', ...}
+[2025-10-02 15:16:06,279: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-02 15:16:06,289: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-02 15:16:06,289: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-02 15:16:06,291: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-02 15:16:07,305: INFO/MainProcess] mingle: all alone
+[2025-10-02 15:16:07,311: INFO/MainProcess] celery@gvaiadev1.corp.sch.ch ready.
+[2025-10-03 15:05:52,476: INFO/MainProcess] Task tasks.process_audio[8f680e28-3988-430c-9573-752f73065675] received
+[2025-10-03 15:05:52,477: WARNING/ForkPoolWorker-31] get_speech_transcription
+[2025-10-03 15:06:02,478: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/models/openai/whisper-large-v3
+[2025-10-03 15:06:03,665: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/pipelines/automatic_speech_recognition.py:312: FutureWarning: `max_new_tokens` is deprecated and will be removed in version 4.49 of Transformers. To remove this warning, pass `max_new_tokens` as a key inside `generate_kwargs` instead.
+  warnings.warn(
+
+[2025-10-03 15:06:03,665: WARNING/ForkPoolWorker-31] Transcribing...
+[2025-10-03 15:06:03,715: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/models/whisper/generation_whisper.py:573: FutureWarning: The input name `inputs` is deprecated. Please make sure to use `input_features` instead.
+  warnings.warn(
+
+[2025-10-03 15:06:05,350: WARNING/ForkPoolWorker-31] Finished Transcribing...
+[2025-10-03 15:06:05,350: WARNING/ForkPoolWorker-31] {'text': ' Hola, Johanna. Quería hablar contigo sobre un cliente nuevo que está interesado en abrir una cuenta con nosotros. Es una empresa internacional con sede en Madrid y operaciones en Latinoamérica. Perfecto. ¿Ya tuviste la primera reunión con ellos? Sí, fue una reunión exploratoria, están interesados en nuestros servicios de pagos internacionales y financiamiento estructurado, quieren abrir una cuenta corporativa lo antes posible. Bien, entonces lo primero sería asegurarnos de tener toda la documentación que YC completa. ¿Ya te enviaron algo? Sí, tengo el acta de Constitución, identificación de los directores y beneficiados finales y un certificado de evidencia. Aún falta el organigrama y la justificación del origen de los fondos. Eso es clave. También vamos a necesitar una carta firmada solicitando la apertura de la cuenta y la política de cumplimiento de la empresa si la tienen. Perfecto. Una vez que tengamos eso, ¿cuánto tarda el proceso de apertura? Si todo está en orden, podríamos tener la cuenta operativa en tres a cinco días hábiles, pero si hay estructuras complejas o elementos internacionales, podría demorar más por revisión de cumplimiento. Entiendo. ¿Necesitas que te mande ya los documentos que tengo? Sí, mándamelos hoy mismo y comienza la revisión preliminar. También sería útil que le pidas el formulario FATCA o CRS según corresponda. Lo tengo en mi lista. También preguntaron si pueden tener acceso a banca electrónica desde el primer día. Eso se puede gestionar, pero necesitamos los formularios de autorización de usuarios y una carta firmada por el representante legal. Genial, entonces hago seguimiento con el cliente y te paso todo lo que falta antes de que termine el día. Perfecto. Avísame si hay cualquier urgencia, así aseguramos que el onboarding sea fluido. you'}
+[2025-10-03 15:06:15,425: WARNING/ForkPoolWorker-31] Starting summary generation...
+[2025-10-03 15:06:15,425: WARNING/ForkPoolWorker-31] Generating Summary using Ollama
+[2025-10-03 15:06:15,425: WARNING/ForkPoolWorker-31] Conversation length: 1804
+[2025-10-03 15:06:15,425: WARNING/ForkPoolWorker-31] Generating MoM
+[2025-10-03 15:06:15,425: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-03 15:06:15,425: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-03 15:06:48,268: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-03 15:06:48,268: WARNING/ForkPoolWorker-31] Finished Generating MoM
+[2025-10-03 15:06:48,268: WARNING/ForkPoolWorker-31] Response length: 1710
+[2025-10-03 15:06:48,268: WARNING/ForkPoolWorker-31] Summary generated successfully. Length: 1710
+[2025-10-03 15:06:48,268: WARNING/ForkPoolWorker-31] Summary preview: ## Conversation Summary
+- The conversation revolves around a **new client** interested in opening an account with the company, focusing on **international payment services** and **structured financing...
+[2025-10-03 15:06:53,269: WARNING/ForkPoolWorker-31] Generating next steps recommendations...
+[2025-10-03 15:06:53,269: WARNING/ForkPoolWorker-31] Generating Recommendations using Ollama
+[2025-10-03 15:06:53,269: WARNING/ForkPoolWorker-31] Summary length: 1710
+[2025-10-03 15:06:53,269: WARNING/ForkPoolWorker-31] Generating Recommendations
+[2025-10-03 15:06:53,269: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-03 15:06:53,269: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-03 15:07:06,694: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-03 15:07:06,694: WARNING/ForkPoolWorker-31] Finished Generating Recommendations
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Response length: 956
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Next steps generated successfully. Length: 956
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Generating priority recommendations...
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Generating Priority Recommendations using Ollama
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Summary length: 1710
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Generating Priority Recommendations
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-03 15:07:06,695: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-03 15:07:17,000: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-03 15:07:17,000: WARNING/ForkPoolWorker-31] Finished Generating Priority Recommendations
+[2025-10-03 15:07:17,001: WARNING/ForkPoolWorker-31] Response length: 744
+[2025-10-03 15:07:17,001: WARNING/ForkPoolWorker-31] Priority items generated successfully. Length: 744
+[2025-10-03 15:07:17,001: WARNING/ForkPoolWorker-31] All recommendations generated successfully!
+[2025-10-03 15:07:32,002: WARNING/ForkPoolWorker-31] Preparing final return...
+[2025-10-03 15:07:32,002: WARNING/ForkPoolWorker-31] Final result prepared. Summary length: 1710, Recommendations length: 956, Priority length: 744
+[2025-10-03 15:07:32,002: WARNING/ForkPoolWorker-31] Task completed successfully!
+[2025-10-03 15:07:32,003: INFO/ForkPoolWorker-31] Task tasks.process_audio[8f680e28-3988-430c-9573-752f73065675] succeeded in 99.5259933450725s: {'summary': '## Conversation Summary
+- The conversation revolves around a **new client** interested in opening an account with the company, focusing on **international payment services** and **structured financing**.
+  - The client is an **international company** based in Madrid with operations in Latin America.
+  - They have expressed interest in opening a **corporate account** as soon as possible.
+
+## Documentation and Requirements
+- To proceed with the account opening, certain documents are required:
+  - **Acta de Constitución**
+  - Identification of directors and final beneficiaries
+  - Certificate of evidence
+  - Organigram (still pending)
+  - Justification of the origin of funds (still pending)
+- Additional necessary documents include:
+  - A signed letter requesting the account opening
+  - The company\'s **compliance policy** if available
+
+## Process and Timeline
+- Once all required documents are received, the account can be operational in **3 to 5 business days** if everything is in order.
+  - However,...', ...}
+[2025-10-16 11:02:04,553: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection...
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 340, in start
+    blueprint.start(self)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/bootsteps.py", line 116, in start
+    step.start(parent)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 746, in start
+    c.loop(*c.loop_args())
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/loops.py", line 97, in asynloop
+    next(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/asynchronous/hub.py", line 373, in create_loop
+    cb(*cbargs)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 248, in on_readable
+    reader(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 230, in _read
+    drain_events(timeout=0)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 526, in drain_events
+    while not self.blocking_read(timeout):
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 531, in blocking_read
+    frame = self.transport.read_frame()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 297, in read_frame
+    frame_header = read(7, True)
+                   ^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 632, in _read
+    s = recv(n - len(rbuf))
+        ^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+[2025-10-16 11:02:08,124: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:391: CPendingDeprecationWarning: 
+In Celery 5.1 we introduced an optional breaking change which
+on connection loss cancels all currently executed tasks with late acknowledgement enabled.
+These tasks cannot be acknowledged as the connection is gone, and the tasks are automatically redelivered
+back to the queue. You can enable this behavior using the worker_cancel_long_running_tasks_on_connection_loss
+setting. In Celery 5.1 it is set to False by default. The setting will be set to True by default in Celery 6.0.
+
+  warnings.warn(CANCEL_TASKS_BY_DEFAULT, CPendingDeprecationWarning)
+
+[2025-10-16 11:02:08,325: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 11:02:09,633: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-16 11:02:09,792: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 11:02:09,919: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-16 11:02:13,243: INFO/MainProcess] mingle: all alone
+[2025-10-16 11:11:03,768: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection...
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 340, in start
+    blueprint.start(self)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/bootsteps.py", line 116, in start
+    step.start(parent)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 746, in start
+    c.loop(*c.loop_args())
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/loops.py", line 97, in asynloop
+    next(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/asynchronous/hub.py", line 373, in create_loop
+    cb(*cbargs)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 248, in on_readable
+    reader(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 230, in _read
+    drain_events(timeout=0)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 526, in drain_events
+    while not self.blocking_read(timeout):
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 531, in blocking_read
+    frame = self.transport.read_frame()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 297, in read_frame
+    frame_header = read(7, True)
+                   ^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 632, in _read
+    s = recv(n - len(rbuf))
+        ^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+[2025-10-16 11:11:03,931: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:391: CPendingDeprecationWarning: 
+In Celery 5.1 we introduced an optional breaking change which
+on connection loss cancels all currently executed tasks with late acknowledgement enabled.
+These tasks cannot be acknowledged as the connection is gone, and the tasks are automatically redelivered
+back to the queue. You can enable this behavior using the worker_cancel_long_running_tasks_on_connection_loss
+setting. In Celery 5.1 it is set to False by default. The setting will be set to True by default in Celery 6.0.
+
+  warnings.warn(CANCEL_TASKS_BY_DEFAULT, CPendingDeprecationWarning)
+
+[2025-10-16 11:11:04,001: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 11:11:04,112: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-16 11:11:04,121: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 11:11:04,127: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-16 11:11:05,768: INFO/MainProcess] mingle: all alone
+[2025-10-16 11:26:03,534: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection...
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 340, in start
+    blueprint.start(self)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/bootsteps.py", line 116, in start
+    step.start(parent)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 746, in start
+    c.loop(*c.loop_args())
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/loops.py", line 97, in asynloop
+    next(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/asynchronous/hub.py", line 373, in create_loop
+    cb(*cbargs)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 248, in on_readable
+    reader(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 228, in _read
+    raise RecoverableConnectionError('Socket was disconnected')
+amqp.exceptions.RecoverableConnectionError: Socket was disconnected
+[2025-10-16 11:26:03,768: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:391: CPendingDeprecationWarning: 
+In Celery 5.1 we introduced an optional breaking change which
+on connection loss cancels all currently executed tasks with late acknowledgement enabled.
+These tasks cannot be acknowledged as the connection is gone, and the tasks are automatically redelivered
+back to the queue. You can enable this behavior using the worker_cancel_long_running_tasks_on_connection_loss
+setting. In Celery 5.1 it is set to False by default. The setting will be set to True by default in Celery 6.0.
+
+  warnings.warn(CANCEL_TASKS_BY_DEFAULT, CPendingDeprecationWarning)
+
+[2025-10-16 11:26:03,788: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 11:26:03,924: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-16 11:26:03,950: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 11:26:04,049: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-16 11:26:05,094: INFO/MainProcess] mingle: all alone
+[2025-10-16 11:32:14,974: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection...
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 340, in start
+    blueprint.start(self)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/bootsteps.py", line 116, in start
+    step.start(parent)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 746, in start
+    c.loop(*c.loop_args())
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/loops.py", line 97, in asynloop
+    next(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/asynchronous/hub.py", line 373, in create_loop
+    cb(*cbargs)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 248, in on_readable
+    reader(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 230, in _read
+    drain_events(timeout=0)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 526, in drain_events
+    while not self.blocking_read(timeout):
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 531, in blocking_read
+    frame = self.transport.read_frame()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 297, in read_frame
+    frame_header = read(7, True)
+                   ^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 632, in _read
+    s = recv(n - len(rbuf))
+        ^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+[2025-10-16 11:42:00,760: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:391: CPendingDeprecationWarning: 
+In Celery 5.1 we introduced an optional breaking change which
+on connection loss cancels all currently executed tasks with late acknowledgement enabled.
+These tasks cannot be acknowledged as the connection is gone, and the tasks are automatically redelivered
+back to the queue. You can enable this behavior using the worker_cancel_long_running_tasks_on_connection_loss
+setting. In Celery 5.1 it is set to False by default. The setting will be set to True by default in Celery 6.0.
+
+  warnings.warn(CANCEL_TASKS_BY_DEFAULT, CPendingDeprecationWarning)
+
+[2025-10-16 11:46:13,237: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 11:50:11,974: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 2.00 seconds... (1/100)
+
+[2025-10-16 11:54:02,296: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 4.00 seconds... (2/100)
+
+[2025-10-16 11:58:30,059: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 6.00 seconds... (3/100)
+
+[2025-10-16 12:00:45,847: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 8.00 seconds... (4/100)
+
+[2025-10-16 12:02:51,578: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 10.00 seconds... (5/100)
+
+[2025-10-16 12:03:55,584: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 12.00 seconds... (6/100)
+
+[2025-10-16 12:06:22,692: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 14.00 seconds... (7/100)
+
+[2025-10-16 12:08:32,117: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 16.00 seconds... (8/100)
+
+[2025-10-16 12:10:37,675: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 18.00 seconds... (9/100)
+
+[2025-10-16 12:12:23,427: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 20.00 seconds... (10/100)
+
+[2025-10-16 12:16:43,768: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 104] Connection reset by peer.
+Trying again in 22.00 seconds... (11/100)
+
+[2025-10-16 12:18:16,804: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-16 12:18:16,816: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 12:18:16,824: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-16 12:18:17,879: INFO/MainProcess] mingle: all alone
+[2025-10-16 12:26:15,792: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection...
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 340, in start
+    blueprint.start(self)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/bootsteps.py", line 116, in start
+    step.start(parent)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 746, in start
+    c.loop(*c.loop_args())
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/loops.py", line 97, in asynloop
+    next(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/asynchronous/hub.py", line 373, in create_loop
+    cb(*cbargs)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 248, in on_readable
+    reader(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 228, in _read
+    raise RecoverableConnectionError('Socket was disconnected')
+amqp.exceptions.RecoverableConnectionError: Socket was disconnected
+[2025-10-16 12:29:27,596: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:391: CPendingDeprecationWarning: 
+In Celery 5.1 we introduced an optional breaking change which
+on connection loss cancels all currently executed tasks with late acknowledgement enabled.
+These tasks cannot be acknowledged as the connection is gone, and the tasks are automatically redelivered
+back to the queue. You can enable this behavior using the worker_cancel_long_running_tasks_on_connection_loss
+setting. In Celery 5.1 it is set to False by default. The setting will be set to True by default in Celery 6.0.
+
+  warnings.warn(CANCEL_TASKS_BY_DEFAULT, CPendingDeprecationWarning)
+
+[2025-10-16 12:42:41,655: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 12:45:19,039: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 2.00 seconds... (1/100)
+
+[2025-10-16 12:46:06,423: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 4.00 seconds... (2/100)
+
+[2025-10-16 12:46:51,969: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 6.00 seconds... (3/100)
+
+[2025-10-16 12:49:30,336: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 104] Connection reset by peer.
+Trying again in 8.00 seconds... (4/100)
+
+[2025-10-16 12:50:39,898: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 10.00 seconds... (5/100)
+
+[2025-10-16 12:52:21,327: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 12.00 seconds... (6/100)
+
+[2025-10-16 12:53:57,059: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 14.00 seconds... (7/100)
+
+[2025-10-16 12:55:29,383: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 16.00 seconds... (8/100)
+
+[2025-10-16 12:56:58,556: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 18.00 seconds... (9/100)
+
+[2025-10-16 12:58:49,433: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 20.00 seconds... (10/100)
+
+[2025-10-16 13:01:04,502: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 22.00 seconds... (11/100)
+
+[2025-10-16 13:03:18,656: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 24.00 seconds... (12/100)
+
+[2025-10-16 13:05:19,242: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 26.00 seconds... (13/100)
+
+[2025-10-16 13:07:09,191: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 28.00 seconds... (14/100)
+
+[2025-10-16 13:08:42,316: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 30.00 seconds... (15/100)
+
+[2025-10-16 13:12:24,017: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 104] Connection reset by peer.
+Trying again in 32.00 seconds... (16/100)
+
+[2025-10-16 13:15:07,945: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 32.00 seconds... (16/100)
+
+[2025-10-16 13:23:32,834: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 104] Connection reset by peer.
+Trying again in 32.00 seconds... (16/100)
+
+[2025-10-16 13:32:23,630: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 32.00 seconds... (16/100)
+
+[2025-10-16 13:39:09,548: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 32.00 seconds... (16/100)
+
+[2025-10-16 13:43:14,052: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-16 13:43:14,203: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 13:43:14,218: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-16 13:43:15,370: INFO/MainProcess] mingle: all alone
+[2025-10-16 13:51:25,912: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection...
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 340, in start
+    blueprint.start(self)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/bootsteps.py", line 116, in start
+    step.start(parent)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 746, in start
+    c.loop(*c.loop_args())
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/loops.py", line 97, in asynloop
+    next(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/asynchronous/hub.py", line 373, in create_loop
+    cb(*cbargs)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 248, in on_readable
+    reader(loop)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/base.py", line 230, in _read
+    drain_events(timeout=0)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 526, in drain_events
+    while not self.blocking_read(timeout):
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 531, in blocking_read
+    frame = self.transport.read_frame()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 297, in read_frame
+    frame_header = read(7, True)
+                   ^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 632, in _read
+    s = recv(n - len(rbuf))
+        ^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+[2025-10-16 13:51:41,578: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:391: CPendingDeprecationWarning: 
+In Celery 5.1 we introduced an optional breaking change which
+on connection loss cancels all currently executed tasks with late acknowledgement enabled.
+These tasks cannot be acknowledged as the connection is gone, and the tasks are automatically redelivered
+back to the queue. You can enable this behavior using the worker_cancel_long_running_tasks_on_connection_loss
+setting. In Celery 5.1 it is set to False by default. The setting will be set to True by default in Celery 6.0.
+
+  warnings.warn(CANCEL_TASKS_BY_DEFAULT, CPendingDeprecationWarning)
+
+[2025-10-16 13:52:21,577: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 13:52:39,215: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 2.00 seconds... (1/100)
+
+[2025-10-16 13:52:56,457: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 4.00 seconds... (2/100)
+
+[2025-10-16 13:54:40,403: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 6.00 seconds... (3/100)
+
+[2025-10-16 13:57:48,007: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 8.00 seconds... (4/100)
+
+[2025-10-16 14:00:56,503: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 10.00 seconds... (5/100)
+
+[2025-10-16 14:01:08,966: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-16 14:10:37,770: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 14:14:20,850: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: timed out.
+Trying again in 2.00 seconds... (1/100)
+
+[2025-10-16 14:15:04,421: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-16 14:15:04,556: WARNING/MainProcess] consumer: Connection to broker lost. Trying to re-establish the connection...
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 515, in channel
+    return self.channels[channel_id]
+           ~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: None
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py", line 340, in start
+    blueprint.start(self)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/bootsteps.py", line 116, in start
+    step.start(parent)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/mingle.py", line 37, in start
+    self.sync(c)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/mingle.py", line 41, in sync
+    replies = self.send_hello(c)
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/mingle.py", line 54, in send_hello
+    replies = inspect.hello(c.hostname, our_revoked._data) or {}
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/app/control.py", line 389, in hello
+    return self._request('hello', from_node=from_node, revoked=revoked)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/app/control.py", line 106, in _request
+    return self._prepare(self.app.control.broadcast(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/app/control.py", line 776, in broadcast
+    return self.mailbox(conn)._broadcast(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/pidbox.py", line 330, in _broadcast
+    chan = channel or self.connection.default_channel
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/connection.py", line 960, in default_channel
+    self._default_channel = self.channel()
+                            ^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/connection.py", line 303, in channel
+    chan = self.transport.create_channel(self.connection)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/kombu/transport/pyamqp.py", line 168, in create_channel
+    return connection.channel()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/connection.py", line 518, in channel
+    channel.open()
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/channel.py", line 448, in open
+    return self.send_method(
+           ^^^^^^^^^^^^^^^^^
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/abstract_channel.py", line 70, in send_method
+    conn.frame_writer(1, self.channel_id, sig, args, content)
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/method_framing.py", line 186, in write_frame
+    write(buffer_store.view[:offset])
+  File "/usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/amqp/transport.py", line 350, in write
+    self._write(s)
+ConnectionResetError: [Errno 104] Connection reset by peer
+[2025-10-16 14:15:04,874: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:391: CPendingDeprecationWarning: 
+In Celery 5.1 we introduced an optional breaking change which
+on connection loss cancels all currently executed tasks with late acknowledgement enabled.
+These tasks cannot be acknowledged as the connection is gone, and the tasks are automatically redelivered
+back to the queue. You can enable this behavior using the worker_cancel_long_running_tasks_on_connection_loss
+setting. In Celery 5.1 it is set to False by default. The setting will be set to True by default in Celery 6.0.
+
+  warnings.warn(CANCEL_TASKS_BY_DEFAULT, CPendingDeprecationWarning)
+
+[2025-10-16 14:15:04,981: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 14:15:05,002: INFO/MainProcess] Connected to amqp://admin:**@gvaiadev1:5672//
+[2025-10-16 14:15:05,009: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-10-16 14:15:05,017: INFO/MainProcess] mingle: searching for neighbors
+[2025-10-16 14:15:06,843: INFO/MainProcess] mingle: all alone
+[2025-10-30 15:46:47,404: INFO/MainProcess] Task tasks.process_audio[9e0ce3a8-aff7-4541-8d42-4cf4ca7c82fd] received
+[2025-10-30 15:46:47,470: WARNING/ForkPoolWorker-31] get_speech_transcription
+[2025-10-30 15:46:57,517: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/models/openai/whisper-large-v3
+[2025-10-30 15:47:01,160: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/pipelines/automatic_speech_recognition.py:312: FutureWarning: `max_new_tokens` is deprecated and will be removed in version 4.49 of Transformers. To remove this warning, pass `max_new_tokens` as a key inside `generate_kwargs` instead.
+  warnings.warn(
+
+[2025-10-30 15:47:01,160: WARNING/ForkPoolWorker-31] Transcribing...
+[2025-10-30 15:47:01,318: WARNING/ForkPoolWorker-31] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/transformers/models/whisper/generation_whisper.py:573: FutureWarning: The input name `inputs` is deprecated. Please make sure to use `input_features` instead.
+  warnings.warn(
+
+[2025-10-30 15:47:03,083: WARNING/ForkPoolWorker-31] Finished Transcribing...
+[2025-10-30 15:47:03,083: WARNING/ForkPoolWorker-31] {'text': ' Hola, Johanna. Quería hablar contigo sobre un cliente nuevo que está interesado en abrir una cuenta con nosotros. Es una empresa internacional con sede en Madrid y operaciones en Latinoamérica. Perfecto. ¿Ya tuviste la primera reunión con ellos? Sí, fue una reunión exploratoria, están interesados en nuestros servicios de pagos internacionales y financiamiento estructurado, quieren abrir una cuenta corporativa lo antes posible. Bien, entonces lo primero sería asegurarnos de tener toda la documentación que YC completa. ¿Ya te enviaron algo? Sí, tengo el acta de Constitución, identificación de los directores y beneficiados finales y un certificado de evidencia. Aún falta el organigrama y la justificación del origen de los fondos. Eso es clave. También vamos a necesitar una carta firmada solicitando la apertura de la cuenta y la política de cumplimiento de la empresa si la tienen. Perfecto. Una vez que tengamos eso, ¿cuánto tarda el proceso de apertura? Si todo está en orden, podríamos tener la cuenta operativa en tres a cinco días hábiles, pero si hay estructuras complejas o elementos internacionales, podría demorar más por revisión de cumplimiento. Entiendo. ¿Necesitas que te mande ya los documentos que tengo? Sí, mándamelos hoy mismo y comienza la revisión preliminar. También sería útil que le pidas el formulario FATCA o CRS según corresponda. Lo tengo en mi lista. También preguntaron si pueden tener acceso a banca electrónica desde el primer día. Eso se puede gestionar, pero necesitamos los formularios de autorización de usuarios y una carta firmada por el representante legal. Genial, entonces hago seguimiento con el cliente y te paso todo lo que falta antes de que termine el día. Perfecto. Avísame si hay cualquier urgencia, así aseguramos que el onboarding sea fluido. you'}
+[2025-10-30 15:47:13,180: WARNING/ForkPoolWorker-31] Starting summary generation...
+[2025-10-30 15:47:13,180: WARNING/ForkPoolWorker-31] Generating Summary using Ollama
+[2025-10-30 15:47:13,180: WARNING/ForkPoolWorker-31] Conversation length: 1804
+[2025-10-30 15:47:13,180: WARNING/ForkPoolWorker-31] Generating MoM
+[2025-10-30 15:47:13,180: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-30 15:47:13,180: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-30 15:47:48,274: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-30 15:47:48,275: WARNING/ForkPoolWorker-31] Finished Generating MoM
+[2025-10-30 15:47:48,275: WARNING/ForkPoolWorker-31] Response length: 1900
+[2025-10-30 15:47:48,275: WARNING/ForkPoolWorker-31] Summary generated successfully. Length: 1900
+[2025-10-30 15:47:48,275: WARNING/ForkPoolWorker-31] Summary preview: ## Conversation Summary
+- The conversation is between two individuals, discussing a **new client** interested in opening an account with their company.
+  - The client is an **international company** b...
+[2025-10-30 15:47:53,276: WARNING/ForkPoolWorker-31] Generating next steps recommendations...
+[2025-10-30 15:47:53,276: WARNING/ForkPoolWorker-31] Generating Recommendations using Ollama
+[2025-10-30 15:47:53,276: WARNING/ForkPoolWorker-31] Summary length: 1900
+[2025-10-30 15:47:53,276: WARNING/ForkPoolWorker-31] Generating Recommendations
+[2025-10-30 15:47:53,276: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-30 15:47:53,276: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Finished Generating Recommendations
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Response length: 1065
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Next steps generated successfully. Length: 1065
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Generating priority recommendations...
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Generating Priority Recommendations using Ollama
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Summary length: 1900
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Generating Priority Recommendations
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Making request to Ollama at: http://localhost:11434/api/generate
+[2025-10-30 15:48:06,878: WARNING/ForkPoolWorker-31] Model: llama3.3
+[2025-10-30 15:48:17,361: WARNING/ForkPoolWorker-31] Response status: 200
+[2025-10-30 15:48:17,361: WARNING/ForkPoolWorker-31] Finished Generating Priority Recommendations
+[2025-10-30 15:48:17,361: WARNING/ForkPoolWorker-31] Response length: 688
+[2025-10-30 15:48:17,361: WARNING/ForkPoolWorker-31] Priority items generated successfully. Length: 688
+[2025-10-30 15:48:17,361: WARNING/ForkPoolWorker-31] All recommendations generated successfully!
+[2025-10-30 15:48:32,362: WARNING/ForkPoolWorker-31] Preparing final return...
+[2025-10-30 15:48:32,363: WARNING/ForkPoolWorker-31] Final result prepared. Summary length: 1900, Recommendations length: 1065, Priority length: 688
+[2025-10-30 15:48:32,363: WARNING/ForkPoolWorker-31] Task completed successfully!
+[2025-10-30 15:48:32,363: INFO/ForkPoolWorker-31] Task tasks.process_audio[9e0ce3a8-aff7-4541-8d42-4cf4ca7c82fd] succeeded in 104.9071054905653s: {'summary': '## Conversation Summary
+- The conversation is between two individuals, discussing a **new client** interested in opening an account with their company.
+  - The client is an **international company** based in Madrid with operations in Latin America.
+  - They are interested in the company\'s **international payment services** and **structured financing**.
+
+## Required Documentation
+- To proceed with the account opening, certain documents are required:
+  - **Acta de Constitución**: Already provided by the client.
+  - **Identification of directors and final beneficiaries**: Also already provided.
+  - **Certificate of evidence**: Provided as well.
+  - Still needed:
+    - **Organigram**: A diagram showing the company\'s organizational structure.
+    - **Justification of the origin of funds**: To comply with anti-money laundering regulations.
+    - **Letter requesting account opening**: Signed by the legal representative.
+    - **Compliance policy document**: If the company has one.
+
+## Process and...', , ...}
+[2025-11-08 23:22:16,467: WARNING/MainProcess] /usr/share/ollama/workspace/meetings/venv/lib64/python3.11/site-packages/celery/worker/consumer/consumer.py:508: CPendingDeprecationWarning: The broker_connection_retry configuration setting will no longer determine
+whether broker connection retries are made during startup in Celery 6.0 and above.
+If you wish to retain the existing behavior for retrying connections on startup,
+you should set broker_connection_retry_on_startup to True.
+  warnings.warn(
+
+[2025-11-08 23:22:16,469: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 2.00 seconds... (1/100)
+
+[2025-11-08 23:22:18,469: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 4.00 seconds... (2/100)
+
+[2025-11-08 23:22:22,470: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 6.00 seconds... (3/100)
+
+[2025-11-08 23:22:28,471: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 8.00 seconds... (4/100)
+
+[2025-11-08 23:22:36,472: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 10.00 seconds... (5/100)
+
+[2025-11-08 23:22:46,473: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 12.00 seconds... (6/100)
+
+[2025-11-08 23:22:58,475: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 14.00 seconds... (7/100)
+
+[2025-11-08 23:23:12,476: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 16.00 seconds... (8/100)
+
+[2025-11-08 23:23:28,478: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 111] Connection refused.
+Trying again in 18.00 seconds... (9/100)
+

@@ -1,0 +1,307 @@
+.body {
+    margin: 0px auto;
+    padding: 0px auto;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    overflow-x: hidden;
+    max-width: 99vw;
+    background-color: black;
+    color: white;
+    width: 99vw;
+}
+
+
+.header {
+    position: fixed;
+    top: 0px;
+    right: 0px;
+    width: 100%;
+    display: flex;
+    margin: 2px 10px;
+    padding: 5px 10px;
+    flex-direction: row-reverse;
+    flex-wrap: nowrap;
+    height: fit-content;
+    align-self: center;
+    max-height: 50px;
+    margin: 5px auto;
+    color: white;
+    background-color: black;
+    opacity: 0.95;
+}
+
+.header-button {
+    padding: 10px 20px;
+    margin: 2px 10px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    background-color: #ffd5fe;
+}
+
+.header-button:hover {
+    background-color: #aaaeda;
+}
+
+
+.notification-modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: none;
+    background-color: black;
+}
+
+.notification-modal-content {
+    background: rgba(255, 255, 255, 0.98);
+    margin: 25px auto;
+    padding: 25px 50px;
+    width: 80vw;
+    max-width: 1500px;
+    text-align: center;
+    border-radius: 5px;
+    min-height: 100px;
+}
+
+.notification-close-button {
+    position: relative;
+    top: 0px;
+    right: 0px;
+    float: right;
+    color: #000000;
+    text-align: center;
+    font-size: 50px;
+}
+
+.notification-close-button:hover,
+.notification-close-button:focus {
+    color: rgb(92, 92, 92);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.notification-modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    padding: 30px;
+    margin: 30px auto;
+    max-width: 1500px;
+    width: 90vw;
+    text-align: left;
+    align-items: center; 
+    color: white;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    background-color: black;
+}
+
+.minutes-of-meeting {
+    margin: 5px auto;
+    text-align: left;
+    padding: 0px;
+}
+
+.minutes-content {
+    border: 1px solid #dbdbdb;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    text-align: left;
+    padding: 15px 30px;
+    color: black;
+    margin: 10px auto;
+}
+
+.priority-items {
+    margin: 5px auto;
+    text-align: left;
+    padding: 0px;
+}
+
+.priority-content {
+    border: 1px solid #ff6b6b;
+    border-radius: 5px;
+    background-color: #fff5f5;
+    text-align: left;
+    padding: 15px 30px;
+    color: black;
+    margin: 10px auto;
+}
+
+.recommendations {
+    margin: 5px auto;
+    text-align: left;
+    padding: 0px;
+}
+
+.recommendations-content {
+    border: 1px solid #4ecdc4;
+    border-radius: 5px;
+    background-color: #f0fffe;
+    text-align: left;
+    padding: 15px 30px;
+    color: black;
+    margin: 10px auto;
+}
+
+/* Estilos para el contenido markdown */
+.minutes-content h1,
+.minutes-content h2,
+.minutes-content h3,
+.minutes-content h4,
+.minutes-content h5,
+.minutes-content h6,
+.priority-content h1,
+.priority-content h2,
+.priority-content h3,
+.priority-content h4,
+.priority-content h5,
+.priority-content h6,
+.recommendations-content h1,
+.recommendations-content h2,
+.recommendations-content h3,
+.recommendations-content h4,
+.recommendations-content h5,
+.recommendations-content h6 {
+    color: #333;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.minutes-content ul,
+.minutes-content ol,
+.priority-content ul,
+.priority-content ol,
+.recommendations-content ul,
+.recommendations-content ol {
+    margin-left: 20px;
+    margin-bottom: 15px;
+}
+
+.minutes-content li,
+.priority-content li,
+.recommendations-content li {
+    margin-bottom: 5px;
+    line-height: 1.6;
+}
+
+.minutes-content p,
+.priority-content p,
+.recommendations-content p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.minutes-content strong,
+.priority-content strong,
+.recommendations-content strong {
+    font-weight: bold;
+    color: #000;
+}
+
+.minutes-content em,
+.priority-content em,
+.recommendations-content em {
+    font-style: italic;
+}
+
+/* Estilos específicos para listas */
+.minutes-content ul,
+.priority-content ul,
+.recommendations-content ul {
+    list-style-type: disc;
+}
+
+.minutes-content ul ul,
+.priority-content ul ul,
+.recommendations-content ul ul {
+    list-style-type: circle;
+    margin-left: 20px;
+}
+
+.minutes-content ul ul ul,
+.priority-content ul ul ul,
+.recommendations-content ul ul ul {
+    list-style-type: square;
+    margin-left: 20px;
+}
+
+/* Estilos para listas ordenadas */
+.minutes-content ol,
+.priority-content ol,
+.recommendations-content ol {
+    list-style-type: decimal;
+}
+
+.minutes-content ol ol,
+.priority-content ol ol,
+.recommendations-content ol ol {
+    list-style-type: lower-alpha;
+    margin-left: 20px;
+}
+
+.minutes-content ol ol ol,
+.priority-content ol ol ol,
+.recommendations-content ol ol ol {
+    list-style-type: lower-roman;
+    margin-left: 20px;
+}
+
+/* Mejorar espaciado de elementos de lista */
+.minutes-content li,
+.priority-content li,
+.recommendations-content li {
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+/* Estilos para bloques de código */
+.minutes-content code,
+.priority-content code,
+.recommendations-content code {
+    background-color: #f4f4f4;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+}
+
+/* Estilos para tablas */
+.minutes-content table,
+.priority-content table,
+.recommendations-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 15px 0;
+}
+
+.minutes-content th,
+.minutes-content td,
+.priority-content th,
+.priority-content td,
+.recommendations-content th,
+.recommendations-content td {
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.minutes-content th,
+.priority-content th,
+.recommendations-content th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+

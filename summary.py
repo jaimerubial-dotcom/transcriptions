@@ -1,0 +1,59 @@
+import os
+import requests
+import json
+
+def get_minutes_of_meeting(conversation):
+    print(f"Generating Summary using Ollama")
+    print(f"Conversation length: {len(conversation)}")
+    
+    prompt = """<|user|>The conversation is given below:
+======
+{conversation}
+======
+
+You are provided with the above conversation without any speaker labels. Develop a comprehensive summary points using the the following Instructions given below.
+
+### Instructions Begin ###
+1. You will analyse the part of conversation and provide me comprehensive summary in bullet points.
+2. You will stick to the facts of the conversations and ensure all points are clear and thorough.
+3. If any part of the conversation is unclear, think step by step based on the context of the conversation, and then try to summarize it.
+4. Use proper markdown format with bullet points using "-" for main points and "  -" for sub-points.
+5. Structure your response with clear headings using ## for main sections.
+6. Use **bold** for emphasis and important terms.
+### Instructions End ###
+
+Generate a comprehensive bullet point based summary using the above conversation and Instructions. Format your response in proper markdown.<|end|>
+<|assistant|>"""
+    
+    # Ollama API endpoint
+    url = "http://localhost:11434/api/generate"
+    
+    data = {
+        "model": "llama3.3",
+        "prompt": prompt.format(conversation=conversation),
+        "stream": False,
+        "options": {
+            "stop": ["<|end|>"],
+            "num_predict": 4096
+        }
+    }
+    
+    print(f"Generating MoM")
+    print(f"Making request to Ollama at: {url}")
+    print(f"Model: llama3.3")
+    try:
+        response = requests.post(url, json=data, timeout=120)  # 2 minutes timeout
+        print(f"Response status: {response.status_code}")
+        response.raise_for_status()
+        result = response.json()
+        print(f"Finished Generating MoM")
+        print(f"Response length: {len(result.get('response', ''))}")
+        return result["response"]
+    except requests.exceptions.Timeout:
+        print("Error: Request to Ollama timed out after 2 minutes")
+        return "Error: Request timed out"
+    except Exception as e:
+        print(f"Error generating summary: {e}")
+        print(f"Full error details: {str(e)}")
+        return "Error generating summary"
+
