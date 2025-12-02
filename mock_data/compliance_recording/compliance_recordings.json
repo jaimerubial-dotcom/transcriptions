@@ -1,0 +1,122 @@
+[
+  {
+    "recordingId": "compliance_2f8b8f08f325c907",
+    "complianceType": "Training",
+    "status": "Deleted",
+    "retentionPeriod": 508,
+    "createdAt": "2024-12-17T08:28:32.237053",
+    "expiresAt": "2028-01-18T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_cd4babf161003dec",
+    "complianceType": "Training",
+    "status": "Archived",
+    "retentionPeriod": 626,
+    "createdAt": "2025-11-03T08:28:32.237053",
+    "expiresAt": "2026-06-05T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_868ca4efc7b63db2",
+    "complianceType": "Quality",
+    "status": "Archived",
+    "retentionPeriod": 195,
+    "createdAt": "2025-01-29T08:28:32.237053",
+    "expiresAt": "2028-11-27T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_a3265aecf261e569",
+    "complianceType": "Training",
+    "status": "Deleted",
+    "retentionPeriod": 1519,
+    "createdAt": "2025-05-25T08:28:32.237053",
+    "expiresAt": "2026-06-16T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_06a392bd2dba2ae3",
+    "complianceType": "Legal",
+    "status": "Active",
+    "retentionPeriod": 1459,
+    "createdAt": "2025-09-16T08:28:32.237053",
+    "expiresAt": "2028-05-03T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_fdc0bab70489e35f",
+    "complianceType": "Training",
+    "status": "Deleted",
+    "retentionPeriod": 1550,
+    "createdAt": "2025-01-07T08:28:32.237053",
+    "expiresAt": "2032-10-04T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_54170c71733853e2",
+    "complianceType": "Legal",
+    "status": "Deleted",
+    "retentionPeriod": 2158,
+    "createdAt": "2025-05-04T08:28:32.237053",
+    "expiresAt": "2029-06-15T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_4e44ca759ac510e7",
+    "complianceType": "Quality",
+    "status": "Active",
+    "retentionPeriod": 365,
+    "createdAt": "2025-02-05T08:28:32.237053",
+    "expiresAt": "2031-02-23T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_77af12ebdacec18e",
+    "complianceType": "Quality",
+    "status": "Archived",
+    "retentionPeriod": 1532,
+    "createdAt": "2024-12-07T08:28:32.237053",
+    "expiresAt": "2027-03-07T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_a98be378fca6133d",
+    "complianceType": "Legal",
+    "status": "Deleted",
+    "retentionPeriod": 809,
+    "createdAt": "2025-11-22T08:28:32.237053",
+    "expiresAt": "2032-08-26T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_738a2df5ad43adca",
+    "complianceType": "Legal",
+    "status": "Archived",
+    "retentionPeriod": 2317,
+    "createdAt": "2025-04-27T08:28:32.237053",
+    "expiresAt": "2029-10-28T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_20437e8476c7a9ca",
+    "complianceType": "Regulatory",
+    "status": "Active",
+    "retentionPeriod": 1758,
+    "createdAt": "2025-10-31T08:28:32.237053",
+    "expiresAt": "2030-08-25T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_11dc18bc962c8d32",
+    "complianceType": "Quality",
+    "status": "Active",
+    "retentionPeriod": 1419,
+    "createdAt": "2025-07-18T08:28:32.237053",
+    "expiresAt": "2027-07-08T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_f2923e569ff8cf9e",
+    "complianceType": "Regulatory",
+    "status": "Deleted",
+    "retentionPeriod": 2102,
+    "createdAt": "2025-05-03T08:28:32.237053",
+    "expiresAt": "2028-09-20T08:28:32.237053"
+  },
+  {
+    "recordingId": "compliance_326a5eae7e386c78",
+    "complianceType": "Training",
+    "status": "Deleted",
+    "retentionPeriod": 697,
+    "createdAt": "2025-02-07T08:28:32.237053",
+    "expiresAt": "2032-06-29T08:28:32.237053"
+  }
+]

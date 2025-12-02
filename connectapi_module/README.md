@@ -192,3 +192,4 @@ Ver `example_usage.py` para un ejemplo completo de cómo usar el módulo para ob
 
 Para más información sobre la API de Nice ConnectAPI, consulta la documentación oficial en el PDF `ConnectAPI_Developer's_Guide.pdf`.
 
+

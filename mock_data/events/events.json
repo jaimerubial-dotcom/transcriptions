@@ -1,0 +1,1302 @@
+[
+  {
+    "eventId": "event_4f9480015937861f",
+    "eventType": "RecordingStopped",
+    "severity": "Critical",
+    "timestamp": "2025-12-02T08:17:32.243865",
+    "source": "Service",
+    "message": "Mock event 56",
+    "userId": "user_10016",
+    "details": {
+      "mock": true,
+      "index": 55
+    }
+  },
+  {
+    "eventId": "event_7ec9b2272db6f286",
+    "eventType": "ConfigurationChanged",
+    "severity": "Info",
+    "timestamp": "2025-12-02T07:30:32.243865",
+    "source": "Service",
+    "message": "Mock event 59",
+    "userId": "user_10006",
+    "details": {
+      "mock": true,
+      "index": 58
+    }
+  },
+  {
+    "eventId": "event_37bf04dd5f52eb41",
+    "eventType": "UserLogout",
+    "severity": "Warning",
+    "timestamp": "2025-12-02T06:46:32.243865",
+    "source": "User",
+    "message": "Mock event 39",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 38
+    }
+  },
+  {
+    "eventId": "event_73de93e7e9c2c70e",
+    "eventType": "ComplianceAlert",
+    "severity": "Error",
+    "timestamp": "2025-12-02T06:10:32.243865",
+    "source": "User",
+    "message": "Mock event 17",
+    "userId": "user_10002",
+    "details": {
+      "mock": true,
+      "index": 16
+    }
+  },
+  {
+    "eventId": "event_d463d2b42b0bdfac",
+    "eventType": "ConfigurationChanged",
+    "severity": "Warning",
+    "timestamp": "2025-12-02T06:06:32.243865",
+    "source": "User",
+    "message": "Mock event 69",
+    "userId": "user_10040",
+    "details": {
+      "mock": true,
+      "index": 68
+    }
+  },
+  {
+    "eventId": "event_6cc3d2ad81106a84",
+    "eventType": "ConfigurationChanged",
+    "severity": "Info",
+    "timestamp": "2025-12-02T05:59:32.243865",
+    "source": "External",
+    "message": "Mock event 20",
+    "userId": "user_10037",
+    "details": {
+      "mock": true,
+      "index": 19
+    }
+  },
+  {
+    "eventId": "event_e825f7b79d06c84f",
+    "eventType": "CallStarted",
+    "severity": "Info",
+    "timestamp": "2025-12-02T05:58:32.243865",
+    "source": "Service",
+    "message": "Mock event 72",
+    "userId": "user_10048",
+    "details": {
+      "mock": true,
+      "index": 71
+    }
+  },
+  {
+    "eventId": "event_fce77bb7c587620c",
+    "eventType": "UserLogin",
+    "severity": "Critical",
+    "timestamp": "2025-12-02T05:51:32.243865",
+    "source": "System",
+    "message": "Mock event 52",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 51
+    }
+  },
+  {
+    "eventId": "event_78d763c7c91a4d9a",
+    "eventType": "UserLogin",
+    "severity": "Info",
+    "timestamp": "2025-12-02T05:34:32.243865",
+    "source": "Service",
+    "message": "Mock event 94",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 93
+    }
+  },
+  {
+    "eventId": "event_738c44d71f01ba20",
+    "eventType": "ArchiveCreated",
+    "severity": "Error",
+    "timestamp": "2025-12-02T05:21:32.243865",
+    "source": "System",
+    "message": "Mock event 45",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 44
+    }
+  },
+  {
+    "eventId": "event_1f6cae9b03504422",
+    "eventType": "ArchiveDeleted",
+    "severity": "Critical",
+    "timestamp": "2025-12-02T05:16:32.243865",
+    "source": "External",
+    "message": "Mock event 26",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 25
+    }
+  },
+  {
+    "eventId": "event_70878b9cf7becacc",
+    "eventType": "CallStarted",
+    "severity": "Info",
+    "timestamp": "2025-12-02T05:07:32.243865",
+    "source": "Service",
+    "message": "Mock event 53",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 52
+    }
+  },
+  {
+    "eventId": "event_af7cb3117fb53093",
+    "eventType": "CallStarted",
+    "severity": "Info",
+    "timestamp": "2025-12-02T05:00:32.243865",
+    "source": "System",
+    "message": "Mock event 70",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 69
+    }
+  },
+  {
+    "eventId": "event_1779ef74a3ed607f",
+    "eventType": "ComplianceAlert",
+    "severity": "Warning",
+    "timestamp": "2025-12-02T04:34:32.243865",
+    "source": "User",
+    "message": "Mock event 100",
+    "userId": "user_10005",
+    "details": {
+      "mock": true,
+      "index": 99
+    }
+  },
+  {
+    "eventId": "event_1086b34938fdf2cf",
+    "eventType": "CallEnded",
+    "severity": "Critical",
+    "timestamp": "2025-12-02T04:26:32.243865",
+    "source": "System",
+    "message": "Mock event 79",
+    "userId": "user_10036",
+    "details": {
+      "mock": true,
+      "index": 78
+    }
+  },
+  {
+    "eventId": "event_8c6765a479d4ff57",
+    "eventType": "RecordingStarted",
+    "severity": "Info",
+    "timestamp": "2025-12-02T04:10:32.243865",
+    "source": "System",
+    "message": "Mock event 1",
+    "userId": "user_10043",
+    "details": {
+      "mock": true,
+      "index": 0
+    }
+  },
+  {
+    "eventId": "event_5438e27d25dfe8f1",
+    "eventType": "CallStarted",
+    "severity": "Error",
+    "timestamp": "2025-12-02T04:01:32.243865",
+    "source": "Service",
+    "message": "Mock event 33",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 32
+    }
+  },
+  {
+    "eventId": "event_b82f5806a9557f80",
+    "eventType": "ArchiveCreated",
+    "severity": "Info",
+    "timestamp": "2025-12-02T03:35:32.243865",
+    "source": "Service",
+    "message": "Mock event 3",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 2
+    }
+  },
+  {
+    "eventId": "event_a460a6837260bcdb",
+    "eventType": "RecordingStopped",
+    "severity": "Critical",
+    "timestamp": "2025-12-02T02:37:32.243865",
+    "source": "User",
+    "message": "Mock event 21",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 20
+    }
+  },
+  {
+    "eventId": "event_5169c293634148ac",
+    "eventType": "UserLogin",
+    "severity": "Info",
+    "timestamp": "2025-12-02T01:48:32.243865",
+    "source": "External",
+    "message": "Mock event 48",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 47
+    }
+  },
+  {
+    "eventId": "event_c27dd0263687ff63",
+    "eventType": "CallEnded",
+    "severity": "Error",
+    "timestamp": "2025-12-02T01:40:32.243865",
+    "source": "User",
+    "message": "Mock event 16",
+    "userId": "user_10025",
+    "details": {
+      "mock": true,
+      "index": 15
+    }
+  },
+  {
+    "eventId": "event_11feb85597137c0e",
+    "eventType": "ArchiveDeleted",
+    "severity": "Info",
+    "timestamp": "2025-12-02T01:10:32.243865",
+    "source": "System",
+    "message": "Mock event 24",
+    "userId": "user_10020",
+    "details": {
+      "mock": true,
+      "index": 23
+    }
+  },
+  {
+    "eventId": "event_b00467181023f43e",
+    "eventType": "ArchiveDeleted",
+    "severity": "Critical",
+    "timestamp": "2025-12-02T01:05:32.243865",
+    "source": "Service",
+    "message": "Mock event 25",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 24
+    }
+  },
+  {
+    "eventId": "event_631aecba99851cea",
+    "eventType": "UserLogin",
+    "severity": "Warning",
+    "timestamp": "2025-12-02T00:53:32.243865",
+    "source": "System",
+    "message": "Mock event 15",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 14
+    }
+  },
+  {
+    "eventId": "event_daefdef5531164f4",
+    "eventType": "ArchiveCreated",
+    "severity": "Critical",
+    "timestamp": "2025-12-02T00:39:32.243865",
+    "source": "External",
+    "message": "Mock event 96",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 95
+    }
+  },
+  {
+    "eventId": "event_c4fe41ff8ea95e06",
+    "eventType": "RecordingStopped",
+    "severity": "Info",
+    "timestamp": "2025-12-02T00:37:32.243865",
+    "source": "External",
+    "message": "Mock event 65",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 64
+    }
+  },
+  {
+    "eventId": "event_7105fbe2b90755fe",
+    "eventType": "ArchiveDeleted",
+    "severity": "Warning",
+    "timestamp": "2025-12-02T00:15:32.243865",
+    "source": "External",
+    "message": "Mock event 57",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 56
+    }
+  },
+  {
+    "eventId": "event_3bf49229c503400b",
+    "eventType": "CallStarted",
+    "severity": "Error",
+    "timestamp": "2025-12-02T00:09:32.243865",
+    "source": "External",
+    "message": "Mock event 63",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 62
+    }
+  },
+  {
+    "eventId": "event_4e7b2e880e0b3eba",
+    "eventType": "RecordingStopped",
+    "severity": "Info",
+    "timestamp": "2025-12-02T00:03:32.243865",
+    "source": "External",
+    "message": "Mock event 95",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 94
+    }
+  },
+  {
+    "eventId": "event_5bc602d135560348",
+    "eventType": "ConfigurationChanged",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T23:58:32.243865",
+    "source": "User",
+    "message": "Mock event 88",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 87
+    }
+  },
+  {
+    "eventId": "event_949b25ab4f6da2e6",
+    "eventType": "CallStarted",
+    "severity": "Error",
+    "timestamp": "2025-12-01T23:45:32.243865",
+    "source": "Service",
+    "message": "Mock event 38",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 37
+    }
+  },
+  {
+    "eventId": "event_d74225c6a57411f9",
+    "eventType": "UserLogin",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T23:37:32.243865",
+    "source": "User",
+    "message": "Mock event 97",
+    "userId": "user_10031",
+    "details": {
+      "mock": true,
+      "index": 96
+    }
+  },
+  {
+    "eventId": "event_5a1bd090afe28cef",
+    "eventType": "CallStarted",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T23:16:32.243865",
+    "source": "System",
+    "message": "Mock event 98",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 97
+    }
+  },
+  {
+    "eventId": "event_5e468e0f44d4dfa2",
+    "eventType": "CallEnded",
+    "severity": "Info",
+    "timestamp": "2025-12-01T23:06:32.243865",
+    "source": "User",
+    "message": "Mock event 34",
+    "userId": "user_10040",
+    "details": {
+      "mock": true,
+      "index": 33
+    }
+  },
+  {
+    "eventId": "event_20a5ee146f4c5acc",
+    "eventType": "CallEnded",
+    "severity": "Info",
+    "timestamp": "2025-12-01T22:58:32.243865",
+    "source": "User",
+    "message": "Mock event 43",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 42
+    }
+  },
+  {
+    "eventId": "event_391f2c34379d6bd0",
+    "eventType": "CallStarted",
+    "severity": "Error",
+    "timestamp": "2025-12-01T22:39:32.243865",
+    "source": "User",
+    "message": "Mock event 87",
+    "userId": "user_10049",
+    "details": {
+      "mock": true,
+      "index": 86
+    }
+  },
+  {
+    "eventId": "event_eaaad2aee8480cbb",
+    "eventType": "SystemError",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T22:25:32.243865",
+    "source": "System",
+    "message": "Mock event 76",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 75
+    }
+  },
+  {
+    "eventId": "event_dbc88b847692cf9c",
+    "eventType": "ArchiveDeleted",
+    "severity": "Info",
+    "timestamp": "2025-12-01T22:11:32.243865",
+    "source": "Service",
+    "message": "Mock event 55",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 54
+    }
+  },
+  {
+    "eventId": "event_8e9b7396b7ffefd0",
+    "eventType": "RecordingStopped",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T22:06:32.243865",
+    "source": "External",
+    "message": "Mock event 42",
+    "userId": "user_10007",
+    "details": {
+      "mock": true,
+      "index": 41
+    }
+  },
+  {
+    "eventId": "event_81f0ee8ee89790bb",
+    "eventType": "CallEnded",
+    "severity": "Info",
+    "timestamp": "2025-12-01T21:44:32.243865",
+    "source": "External",
+    "message": "Mock event 82",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 81
+    }
+  },
+  {
+    "eventId": "event_efb484a0981db7ba",
+    "eventType": "RecordingStarted",
+    "severity": "Info",
+    "timestamp": "2025-12-01T21:36:32.243865",
+    "source": "Service",
+    "message": "Mock event 29",
+    "userId": "user_10011",
+    "details": {
+      "mock": true,
+      "index": 28
+    }
+  },
+  {
+    "eventId": "event_0110bd8b5647101a",
+    "eventType": "UserLogout",
+    "severity": "Info",
+    "timestamp": "2025-12-01T21:03:32.243865",
+    "source": "User",
+    "message": "Mock event 92",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 91
+    }
+  },
+  {
+    "eventId": "event_2164c05c5c3102e1",
+    "eventType": "RecordingStopped",
+    "severity": "Info",
+    "timestamp": "2025-12-01T20:43:32.243865",
+    "source": "Service",
+    "message": "Mock event 84",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 83
+    }
+  },
+  {
+    "eventId": "event_11a98c3ba0fd3d56",
+    "eventType": "UserLogout",
+    "severity": "Info",
+    "timestamp": "2025-12-01T20:38:32.243865",
+    "source": "System",
+    "message": "Mock event 90",
+    "userId": "user_10032",
+    "details": {
+      "mock": true,
+      "index": 89
+    }
+  },
+  {
+    "eventId": "event_af9313334371a30f",
+    "eventType": "RecordingStarted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T20:32:32.243865",
+    "source": "System",
+    "message": "Mock event 68",
+    "userId": "user_10003",
+    "details": {
+      "mock": true,
+      "index": 67
+    }
+  },
+  {
+    "eventId": "event_44bcb284a264437c",
+    "eventType": "CallEnded",
+    "severity": "Info",
+    "timestamp": "2025-12-01T20:10:32.243865",
+    "source": "External",
+    "message": "Mock event 2",
+    "userId": "user_10031",
+    "details": {
+      "mock": true,
+      "index": 1
+    }
+  },
+  {
+    "eventId": "event_cece047ad080c5fc",
+    "eventType": "ArchiveDeleted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T19:58:32.243865",
+    "source": "System",
+    "message": "Mock event 60",
+    "userId": "user_10038",
+    "details": {
+      "mock": true,
+      "index": 59
+    }
+  },
+  {
+    "eventId": "event_8a27458863777dc7",
+    "eventType": "UserLogout",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T19:26:32.243865",
+    "source": "User",
+    "message": "Mock event 30",
+    "userId": "user_10005",
+    "details": {
+      "mock": true,
+      "index": 29
+    }
+  },
+  {
+    "eventId": "event_037d4c7b06e57331",
+    "eventType": "CallStarted",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T18:57:32.243865",
+    "source": "Service",
+    "message": "Mock event 73",
+    "userId": "user_10038",
+    "details": {
+      "mock": true,
+      "index": 72
+    }
+  },
+  {
+    "eventId": "event_92f83158b2c6a32b",
+    "eventType": "UserLogin",
+    "severity": "Info",
+    "timestamp": "2025-12-01T18:56:32.243865",
+    "source": "User",
+    "message": "Mock event 31",
+    "userId": "user_10040",
+    "details": {
+      "mock": true,
+      "index": 30
+    }
+  },
+  {
+    "eventId": "event_488234c85dff7f6f",
+    "eventType": "ConfigurationChanged",
+    "severity": "Error",
+    "timestamp": "2025-12-01T18:52:32.243865",
+    "source": "System",
+    "message": "Mock event 36",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 35
+    }
+  },
+  {
+    "eventId": "event_5f78bf0eeedc3220",
+    "eventType": "RecordingStarted",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T18:22:32.243865",
+    "source": "External",
+    "message": "Mock event 51",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 50
+    }
+  },
+  {
+    "eventId": "event_4edc4a0ebaf1842d",
+    "eventType": "RecordingStopped",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T18:09:32.243865",
+    "source": "External",
+    "message": "Mock event 44",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 43
+    }
+  },
+  {
+    "eventId": "event_a59a339944a60f9f",
+    "eventType": "CallStarted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T17:57:32.243865",
+    "source": "System",
+    "message": "Mock event 13",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 12
+    }
+  },
+  {
+    "eventId": "event_dfd48f4a7baac113",
+    "eventType": "ComplianceAlert",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T17:48:32.243865",
+    "source": "System",
+    "message": "Mock event 93",
+    "userId": "user_10041",
+    "details": {
+      "mock": true,
+      "index": 92
+    }
+  },
+  {
+    "eventId": "event_3741c4db35bfeeab",
+    "eventType": "CallEnded",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T17:36:32.243865",
+    "source": "System",
+    "message": "Mock event 61",
+    "userId": "user_10016",
+    "details": {
+      "mock": true,
+      "index": 60
+    }
+  },
+  {
+    "eventId": "event_c86a52a12c2bd0ed",
+    "eventType": "UserLogout",
+    "severity": "Info",
+    "timestamp": "2025-12-01T17:34:32.243865",
+    "source": "System",
+    "message": "Mock event 19",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 18
+    }
+  },
+  {
+    "eventId": "event_ad2a7e6196732711",
+    "eventType": "ArchiveCreated",
+    "severity": "Error",
+    "timestamp": "2025-12-01T17:32:32.243865",
+    "source": "System",
+    "message": "Mock event 14",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 13
+    }
+  },
+  {
+    "eventId": "event_cf63111783bd6047",
+    "eventType": "UserLogin",
+    "severity": "Info",
+    "timestamp": "2025-12-01T17:32:32.243865",
+    "source": "External",
+    "message": "Mock event 78",
+    "userId": "user_10014",
+    "details": {
+      "mock": true,
+      "index": 77
+    }
+  },
+  {
+    "eventId": "event_c4d900d7c38049dd",
+    "eventType": "CallStarted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T16:52:32.243865",
+    "source": "User",
+    "message": "Mock event 62",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 61
+    }
+  },
+  {
+    "eventId": "event_e51a8e1d8cab6fb6",
+    "eventType": "SystemError",
+    "severity": "Info",
+    "timestamp": "2025-12-01T16:50:32.243865",
+    "source": "System",
+    "message": "Mock event 4",
+    "userId": "user_10044",
+    "details": {
+      "mock": true,
+      "index": 3
+    }
+  },
+  {
+    "eventId": "event_3a3d110f8e89cb1c",
+    "eventType": "ComplianceAlert",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T16:23:32.243865",
+    "source": "User",
+    "message": "Mock event 8",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 7
+    }
+  },
+  {
+    "eventId": "event_747ed27f274bf179",
+    "eventType": "ArchiveCreated",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T16:19:32.243865",
+    "source": "User",
+    "message": "Mock event 32",
+    "userId": "user_10036",
+    "details": {
+      "mock": true,
+      "index": 31
+    }
+  },
+  {
+    "eventId": "event_60c0845a28cce6db",
+    "eventType": "ComplianceAlert",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T15:54:32.243865",
+    "source": "Service",
+    "message": "Mock event 99",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 98
+    }
+  },
+  {
+    "eventId": "event_453ffc9e160582b6",
+    "eventType": "SystemError",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T15:49:32.243865",
+    "source": "External",
+    "message": "Mock event 37",
+    "userId": "user_10012",
+    "details": {
+      "mock": true,
+      "index": 36
+    }
+  },
+  {
+    "eventId": "event_80daa2d1d33a329d",
+    "eventType": "ArchiveDeleted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T15:45:32.243865",
+    "source": "External",
+    "message": "Mock event 66",
+    "userId": "user_10013",
+    "details": {
+      "mock": true,
+      "index": 65
+    }
+  },
+  {
+    "eventId": "event_f264e337d1821655",
+    "eventType": "ArchiveCreated",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T15:41:32.243865",
+    "source": "Service",
+    "message": "Mock event 71",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 70
+    }
+  },
+  {
+    "eventId": "event_6b146ad8f55b71e2",
+    "eventType": "RecordingStarted",
+    "severity": "Error",
+    "timestamp": "2025-12-01T14:56:32.243865",
+    "source": "User",
+    "message": "Mock event 12",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 11
+    }
+  },
+  {
+    "eventId": "event_0f2dd5605c98c066",
+    "eventType": "CallEnded",
+    "severity": "Error",
+    "timestamp": "2025-12-01T14:53:32.243865",
+    "source": "Service",
+    "message": "Mock event 46",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 45
+    }
+  },
+  {
+    "eventId": "event_6e9c3d5a5f999a9d",
+    "eventType": "ConfigurationChanged",
+    "severity": "Error",
+    "timestamp": "2025-12-01T14:50:32.243865",
+    "source": "User",
+    "message": "Mock event 11",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 10
+    }
+  },
+  {
+    "eventId": "event_76c8c6108e672d56",
+    "eventType": "RecordingStarted",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T14:15:32.243865",
+    "source": "External",
+    "message": "Mock event 80",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 79
+    }
+  },
+  {
+    "eventId": "event_a70d37797aceab7b",
+    "eventType": "UserLogout",
+    "severity": "Info",
+    "timestamp": "2025-12-01T14:08:32.243865",
+    "source": "System",
+    "message": "Mock event 5",
+    "userId": "user_10044",
+    "details": {
+      "mock": true,
+      "index": 4
+    }
+  },
+  {
+    "eventId": "event_f4e2b9c943fd2942",
+    "eventType": "RecordingStarted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T14:01:32.243865",
+    "source": "System",
+    "message": "Mock event 85",
+    "userId": "user_10001",
+    "details": {
+      "mock": true,
+      "index": 84
+    }
+  },
+  {
+    "eventId": "event_5bf0e1e8bce8d124",
+    "eventType": "CallEnded",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T13:55:32.243865",
+    "source": "User",
+    "message": "Mock event 91",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 90
+    }
+  },
+  {
+    "eventId": "event_c7e1546fbcb9911b",
+    "eventType": "ArchiveDeleted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T13:52:32.243865",
+    "source": "Service",
+    "message": "Mock event 10",
+    "userId": "user_10019",
+    "details": {
+      "mock": true,
+      "index": 9
+    }
+  },
+  {
+    "eventId": "event_c860044eaa99b342",
+    "eventType": "CallStarted",
+    "severity": "Info",
+    "timestamp": "2025-12-01T13:42:32.243865",
+    "source": "Service",
+    "message": "Mock event 50",
+    "userId": "user_10036",
+    "details": {
+      "mock": true,
+      "index": 49
+    }
+  },
+  {
+    "eventId": "event_df5969c662bc9a4f",
+    "eventType": "CallEnded",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T13:39:32.243865",
+    "source": "System",
+    "message": "Mock event 35",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 34
+    }
+  },
+  {
+    "eventId": "event_8d10a33a2d42e32f",
+    "eventType": "UserLogin",
+    "severity": "Info",
+    "timestamp": "2025-12-01T13:09:32.243865",
+    "source": "Service",
+    "message": "Mock event 49",
+    "userId": "user_10030",
+    "details": {
+      "mock": true,
+      "index": 48
+    }
+  },
+  {
+    "eventId": "event_efbe606bf4b3df25",
+    "eventType": "ArchiveCreated",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T13:05:32.243865",
+    "source": "External",
+    "message": "Mock event 58",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 57
+    }
+  },
+  {
+    "eventId": "event_cac995769f4074c3",
+    "eventType": "UserLogin",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T12:28:32.243865",
+    "source": "Service",
+    "message": "Mock event 75",
+    "userId": "user_10010",
+    "details": {
+      "mock": true,
+      "index": 74
+    }
+  },
+  {
+    "eventId": "event_fb8bcfa814913d69",
+    "eventType": "RecordingStopped",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T12:24:32.243865",
+    "source": "User",
+    "message": "Mock event 23",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 22
+    }
+  },
+  {
+    "eventId": "event_8e3cac1faa75dae8",
+    "eventType": "SystemError",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T12:14:32.243865",
+    "source": "Service",
+    "message": "Mock event 47",
+    "userId": "user_10023",
+    "details": {
+      "mock": true,
+      "index": 46
+    }
+  },
+  {
+    "eventId": "event_670cc43e0c997e5a",
+    "eventType": "UserLogin",
+    "severity": "Error",
+    "timestamp": "2025-12-01T12:14:32.243865",
+    "source": "System",
+    "message": "Mock event 86",
+    "userId": "user_10026",
+    "details": {
+      "mock": true,
+      "index": 85
+    }
+  },
+  {
+    "eventId": "event_441e678516466dcc",
+    "eventType": "ArchiveCreated",
+    "severity": "Info",
+    "timestamp": "2025-12-01T12:12:32.243865",
+    "source": "Service",
+    "message": "Mock event 18",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 17
+    }
+  },
+  {
+    "eventId": "event_a371a1ca04504025",
+    "eventType": "CallEnded",
+    "severity": "Info",
+    "timestamp": "2025-12-01T11:51:32.243865",
+    "source": "External",
+    "message": "Mock event 81",
+    "userId": "user_10011",
+    "details": {
+      "mock": true,
+      "index": 80
+    }
+  },
+  {
+    "eventId": "event_39f596b5c8562a24",
+    "eventType": "RecordingStopped",
+    "severity": "Info",
+    "timestamp": "2025-12-01T11:47:32.243865",
+    "source": "User",
+    "message": "Mock event 54",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 53
+    }
+  },
+  {
+    "eventId": "event_8b8f87c289b75324",
+    "eventType": "UserLogin",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T11:05:32.243865",
+    "source": "User",
+    "message": "Mock event 40",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 39
+    }
+  },
+  {
+    "eventId": "event_a2f59b2e04311bd1",
+    "eventType": "ArchiveCreated",
+    "severity": "Info",
+    "timestamp": "2025-12-01T11:03:32.243865",
+    "source": "External",
+    "message": "Mock event 27",
+    "userId": "user_10017",
+    "details": {
+      "mock": true,
+      "index": 26
+    }
+  },
+  {
+    "eventId": "event_1896e9c9b462ac98",
+    "eventType": "RecordingStarted",
+    "severity": "Error",
+    "timestamp": "2025-12-01T10:27:32.243865",
+    "source": "External",
+    "message": "Mock event 7",
+    "userId": "user_10031",
+    "details": {
+      "mock": true,
+      "index": 6
+    }
+  },
+  {
+    "eventId": "event_9292c1e1000dd8af",
+    "eventType": "ArchiveCreated",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T10:03:32.243865",
+    "source": "User",
+    "message": "Mock event 41",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 40
+    }
+  },
+  {
+    "eventId": "event_da150e5778c60895",
+    "eventType": "ArchiveCreated",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T09:41:32.243865",
+    "source": "System",
+    "message": "Mock event 22",
+    "userId": "user_10021",
+    "details": {
+      "mock": true,
+      "index": 21
+    }
+  },
+  {
+    "eventId": "event_15d508cd9f4128f2",
+    "eventType": "RecordingStarted",
+    "severity": "Critical",
+    "timestamp": "2025-12-01T09:30:32.243865",
+    "source": "System",
+    "message": "Mock event 28",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 27
+    }
+  },
+  {
+    "eventId": "event_691f24dc0f4b2e0a",
+    "eventType": "CallStarted",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T09:25:32.243865",
+    "source": "User",
+    "message": "Mock event 64",
+    "userId": "user_10007",
+    "details": {
+      "mock": true,
+      "index": 63
+    }
+  },
+  {
+    "eventId": "event_50e93f02c989338b",
+    "eventType": "ComplianceAlert",
+    "severity": "Info",
+    "timestamp": "2025-12-01T09:25:32.243865",
+    "source": "System",
+    "message": "Mock event 83",
+    "userId": "user_10026",
+    "details": {
+      "mock": true,
+      "index": 82
+    }
+  },
+  {
+    "eventId": "event_6c5dc927f55c8b5c",
+    "eventType": "CallEnded",
+    "severity": "Info",
+    "timestamp": "2025-12-01T09:20:32.243865",
+    "source": "System",
+    "message": "Mock event 89",
+    "userId": "user_10005",
+    "details": {
+      "mock": true,
+      "index": 88
+    }
+  },
+  {
+    "eventId": "event_b27e9d6031b78bb1",
+    "eventType": "ArchiveCreated",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T09:11:32.243865",
+    "source": "User",
+    "message": "Mock event 77",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 76
+    }
+  },
+  {
+    "eventId": "event_235968ea4228ad33",
+    "eventType": "UserLogout",
+    "severity": "Info",
+    "timestamp": "2025-12-01T08:57:32.243865",
+    "source": "System",
+    "message": "Mock event 6",
+    "userId": "user_10009",
+    "details": {
+      "mock": true,
+      "index": 5
+    }
+  },
+  {
+    "eventId": "event_c305fa9205fc6a36",
+    "eventType": "RecordingStopped",
+    "severity": "Info",
+    "timestamp": "2025-12-01T08:52:32.243865",
+    "source": "System",
+    "message": "Mock event 74",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 73
+    }
+  },
+  {
+    "eventId": "event_7bb1770f5d25429d",
+    "eventType": "UserLogin",
+    "severity": "Info",
+    "timestamp": "2025-12-01T08:47:32.243865",
+    "source": "Service",
+    "message": "Mock event 9",
+    "userId": null,
+    "details": {
+      "mock": true,
+      "index": 8
+    }
+  },
+  {
+    "eventId": "event_4bc72fdca4a48d5e",
+    "eventType": "SystemError",
+    "severity": "Warning",
+    "timestamp": "2025-12-01T08:34:32.243865",
+    "source": "Service",
+    "message": "Mock event 67",
+    "userId": "user_10026",
+    "details": {
+      "mock": true,
+      "index": 66
+    }
+  }
+]

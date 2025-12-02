@@ -27,7 +27,7 @@ def main():
         # Cargar configuración
         print("Cargando configuración...")
         client = ConnectAPIClient()
-        print("✓ Configuración cargada correctamente")
+        print("[OK] Configuración cargada correctamente")
         print()
         
         # Obtener llamadas del día anterior
@@ -37,7 +37,7 @@ def main():
         # Procesar respuesta
         calls = response.get('data', []) or response.get('calls', []) or []
         
-        print(f"✓ Se encontraron {len(calls)} llamadas del día anterior")
+        print(f"[OK] Se encontraron {len(calls)} llamadas del día anterior")
         print()
         
         if not calls:
@@ -73,21 +73,21 @@ def main():
                 'calls': calls
             }, f, indent=2, default=str)
         
-        print(f"✓ Resultados guardados en: {output_file}")
+        print(f"[OK] Resultados guardados en: {output_file}")
         print()
         print("=" * 60)
         print("Proceso completado exitosamente")
         print("=" * 60)
         
     except FileNotFoundError as e:
-        print(f"❌ Error: {e}")
+        print(f"[ERROR] Error: {e}")
         print()
         print("Por favor, crea el archivo 'connectapi_config.json' con tus credenciales.")
         print("Puedes usar 'connectapi_config.json.example' como plantilla.")
         sys.exit(1)
     
     except Exception as e:
-        print(f"❌ Error al obtener llamadas: {e}")
+        print(f"[ERROR] Error al obtener llamadas: {e}")
         import traceback
         traceback.print_exc()
         sys.exit(1)
@@ -95,4 +95,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

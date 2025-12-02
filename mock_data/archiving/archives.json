@@ -1,0 +1,182 @@
+[
+  {
+    "archiveId": "archive_16e55a85d04b1815",
+    "archiveType": "Transcript",
+    "status": "Archived",
+    "size": 60962762,
+    "archivedAt": "2024-12-31T08:28:32.241751",
+    "storageLocation": "/archive/archive_16e55a85d04b1815",
+    "compressionRatio": 0.57
+  },
+  {
+    "archiveId": "archive_de24f515d7b60543",
+    "archiveType": "Call",
+    "status": "Archived",
+    "size": 39911407,
+    "archivedAt": "2025-01-04T08:28:32.241751",
+    "storageLocation": "/archive/archive_de24f515d7b60543",
+    "compressionRatio": 0.65
+  },
+  {
+    "archiveId": "archive_edce57974a3def2a",
+    "archiveType": "Recording",
+    "status": "Restored",
+    "size": 72798435,
+    "archivedAt": "2025-07-31T08:28:32.241751",
+    "storageLocation": "/archive/archive_edce57974a3def2a",
+    "compressionRatio": 0.63
+  },
+  {
+    "archiveId": "archive_98c3d06918c50d8a",
+    "archiveType": "Recording",
+    "status": "Restoring",
+    "size": 8377232,
+    "archivedAt": "2025-06-18T08:28:32.241751",
+    "storageLocation": "/archive/archive_98c3d06918c50d8a",
+    "compressionRatio": 0.33
+  },
+  {
+    "archiveId": "archive_34abb27a8a0d2711",
+    "archiveType": "Report",
+    "status": "Restoring",
+    "size": 68510305,
+    "archivedAt": "2025-08-02T08:28:32.241751",
+    "storageLocation": "/archive/archive_34abb27a8a0d2711",
+    "compressionRatio": 0.62
+  },
+  {
+    "archiveId": "archive_fdbf9a8578adf104",
+    "archiveType": "Transcript",
+    "status": "Archived",
+    "size": 37761903,
+    "archivedAt": "2025-06-26T08:28:32.241751",
+    "storageLocation": "/archive/archive_fdbf9a8578adf104",
+    "compressionRatio": 0.68
+  },
+  {
+    "archiveId": "archive_db604482ad435b76",
+    "archiveType": "Transcript",
+    "status": "Archived",
+    "size": 52200100,
+    "archivedAt": "2025-08-27T08:28:32.241751",
+    "storageLocation": "/archive/archive_db604482ad435b76",
+    "compressionRatio": 0.49
+  },
+  {
+    "archiveId": "archive_92c8a7207c66af0b",
+    "archiveType": "Call",
+    "status": "Restoring",
+    "size": 81602621,
+    "archivedAt": "2025-07-25T08:28:32.241751",
+    "storageLocation": "/archive/archive_92c8a7207c66af0b",
+    "compressionRatio": 0.4
+  },
+  {
+    "archiveId": "archive_21e7c8ad449dd778",
+    "archiveType": "Call",
+    "status": "Restoring",
+    "size": 16401177,
+    "archivedAt": "2025-06-13T08:28:32.241751",
+    "storageLocation": "/archive/archive_21e7c8ad449dd778",
+    "compressionRatio": 0.46
+  },
+  {
+    "archiveId": "archive_f67e4f501775ea9c",
+    "archiveType": "Transcript",
+    "status": "Archived",
+    "size": 9201945,
+    "archivedAt": "2025-04-25T08:28:32.241751",
+    "storageLocation": "/archive/archive_f67e4f501775ea9c",
+    "compressionRatio": 0.45
+  },
+  {
+    "archiveId": "archive_b625ce633f2647ec",
+    "archiveType": "Call",
+    "status": "Restored",
+    "size": 11188462,
+    "archivedAt": "2025-07-03T08:28:32.241751",
+    "storageLocation": "/archive/archive_b625ce633f2647ec",
+    "compressionRatio": 0.73
+  },
+  {
+    "archiveId": "archive_53333d6ae02035ea",
+    "archiveType": "Call",
+    "status": "Deleted",
+    "size": 13775167,
+    "archivedAt": "2025-07-06T08:28:32.241751",
+    "storageLocation": "/archive/archive_53333d6ae02035ea",
+    "compressionRatio": 0.51
+  },
+  {
+    "archiveId": "archive_47c0c5ddcae0050d",
+    "archiveType": "Report",
+    "status": "Restoring",
+    "size": 44911447,
+    "archivedAt": "2025-07-28T08:28:32.241751",
+    "storageLocation": "/archive/archive_47c0c5ddcae0050d",
+    "compressionRatio": 0.31
+  },
+  {
+    "archiveId": "archive_0d706912e97ef57f",
+    "archiveType": "Recording",
+    "status": "Restoring",
+    "size": 8486040,
+    "archivedAt": "2025-08-31T08:28:32.241751",
+    "storageLocation": "/archive/archive_0d706912e97ef57f",
+    "compressionRatio": 0.71
+  },
+  {
+    "archiveId": "archive_1ab4c041c2b7da9e",
+    "archiveType": "Report",
+    "status": "Restoring",
+    "size": 91054938,
+    "archivedAt": "2025-08-23T08:28:32.241751",
+    "storageLocation": "/archive/archive_1ab4c041c2b7da9e",
+    "compressionRatio": 0.62
+  },
+  {
+    "archiveId": "archive_99596a77c512f028",
+    "archiveType": "Report",
+    "status": "Archived",
+    "size": 44779368,
+    "archivedAt": "2025-02-26T08:28:32.241751",
+    "storageLocation": "/archive/archive_99596a77c512f028",
+    "compressionRatio": 0.65
+  },
+  {
+    "archiveId": "archive_bdeb1a12b7674fef",
+    "archiveType": "Recording",
+    "status": "Restored",
+    "size": 35742681,
+    "archivedAt": "2025-02-11T08:28:32.241751",
+    "storageLocation": "/archive/archive_bdeb1a12b7674fef",
+    "compressionRatio": 0.72
+  },
+  {
+    "archiveId": "archive_0396a6a399e5f6f1",
+    "archiveType": "Recording",
+    "status": "Archived",
+    "size": 84685010,
+    "archivedAt": "2025-10-01T08:28:32.241751",
+    "storageLocation": "/archive/archive_0396a6a399e5f6f1",
+    "compressionRatio": 0.77
+  },
+  {
+    "archiveId": "archive_2dfbe1bf2f8a2e7b",
+    "archiveType": "Call",
+    "status": "Archived",
+    "size": 85103620,
+    "archivedAt": "2025-07-25T08:28:32.241751",
+    "storageLocation": "/archive/archive_2dfbe1bf2f8a2e7b",
+    "compressionRatio": 0.43
+  },
+  {
+    "archiveId": "archive_d33554b3c6072319",
+    "archiveType": "Recording",
+    "status": "Restored",
+    "size": 86665476,
+    "archivedAt": "2025-03-10T08:28:32.241751",
+    "storageLocation": "/archive/archive_d33554b3c6072319",
+    "compressionRatio": 0.45
+  }
+]

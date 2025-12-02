@@ -1,0 +1,227 @@
+[
+  {
+    "sessionId": "playback_87ee7e8a30b62f95",
+    "callId": "call_800b338ad87f7a67",
+    "status": "Paused",
+    "currentPosition": 283,
+    "totalDuration": 389,
+    "startTime": "2025-12-02T08:15:32.240426",
+    "userId": "user_10049"
+  },
+  {
+    "sessionId": "playback_643f95243e2522d1",
+    "callId": "call_e003ed6809c4037a",
+    "status": "Playing",
+    "currentPosition": 452,
+    "totalDuration": 2425,
+    "startTime": "2025-12-02T08:11:32.240426",
+    "userId": "user_10004"
+  },
+  {
+    "sessionId": "playback_a1490fbf3b88a43d",
+    "callId": "call_59d8e8116d6afa49",
+    "status": "Playing",
+    "currentPosition": 1040,
+    "totalDuration": 777,
+    "startTime": "2025-12-02T08:27:32.240426",
+    "userId": "user_10024"
+  },
+  {
+    "sessionId": "playback_824673e3709c1381",
+    "callId": "call_bbbf58be38c4a05f",
+    "status": "Stopped",
+    "currentPosition": 540,
+    "totalDuration": 3473,
+    "startTime": "2025-12-02T08:25:32.240426",
+    "userId": "user_10021"
+  },
+  {
+    "sessionId": "playback_2f21e78ce12552bb",
+    "callId": "call_0a6199cd46c1bb80",
+    "status": "Completed",
+    "currentPosition": 2811,
+    "totalDuration": 1227,
+    "startTime": "2025-12-02T07:57:32.240426",
+    "userId": "user_10005"
+  },
+  {
+    "sessionId": "playback_c67283af6de086a1",
+    "callId": "call_557615592a844f3c",
+    "status": "Playing",
+    "currentPosition": 749,
+    "totalDuration": 2544,
+    "startTime": "2025-12-02T08:14:32.240426",
+    "userId": "user_10031"
+  },
+  {
+    "sessionId": "playback_5adb606dda657104",
+    "callId": "call_0a11c583adf0e368",
+    "status": "Paused",
+    "currentPosition": 3176,
+    "totalDuration": 3406,
+    "startTime": "2025-12-02T07:46:32.240426",
+    "userId": "user_10029"
+  },
+  {
+    "sessionId": "playback_8b81fb2bd955154c",
+    "callId": "call_9ab06622ef078f92",
+    "status": "Paused",
+    "currentPosition": 237,
+    "totalDuration": 2133,
+    "startTime": "2025-12-02T07:34:32.240426",
+    "userId": "user_10007"
+  },
+  {
+    "sessionId": "playback_d1b36626dbb536ac",
+    "callId": "call_9ffa898f7f51f460",
+    "status": "Paused",
+    "currentPosition": 612,
+    "totalDuration": 141,
+    "startTime": "2025-12-02T07:29:32.240426",
+    "userId": "user_10047"
+  },
+  {
+    "sessionId": "playback_fed57a2ad1296aed",
+    "callId": "call_8d3f4555837015b2",
+    "status": "Stopped",
+    "currentPosition": 1758,
+    "totalDuration": 3433,
+    "startTime": "2025-12-02T07:56:32.240426",
+    "userId": "user_10009"
+  },
+  {
+    "sessionId": "playback_de7237042bc9b30d",
+    "callId": "call_7d1eabc5c31f772e",
+    "status": "Completed",
+    "currentPosition": 638,
+    "totalDuration": 490,
+    "startTime": "2025-12-02T08:14:32.240426",
+    "userId": "user_10003"
+  },
+  {
+    "sessionId": "playback_2bb989519587b79f",
+    "callId": "call_557086303ff553fd",
+    "status": "Paused",
+    "currentPosition": 52,
+    "totalDuration": 2357,
+    "startTime": "2025-12-02T08:02:32.240426",
+    "userId": "user_10025"
+  },
+  {
+    "sessionId": "playback_b162bf51004155ba",
+    "callId": "call_c4138d3426093532",
+    "status": "Playing",
+    "currentPosition": 1397,
+    "totalDuration": 3510,
+    "startTime": "2025-12-02T08:12:32.240426",
+    "userId": "user_10023"
+  },
+  {
+    "sessionId": "playback_0ae81962f03efabc",
+    "callId": "call_cd011dbaf2757121",
+    "status": "Completed",
+    "currentPosition": 2755,
+    "totalDuration": 1558,
+    "startTime": "2025-12-02T07:43:32.240426",
+    "userId": "user_10045"
+  },
+  {
+    "sessionId": "playback_d5580a1bdfa8d276",
+    "callId": "call_d40296ad2cccf5d7",
+    "status": "Stopped",
+    "currentPosition": 2888,
+    "totalDuration": 2931,
+    "startTime": "2025-12-02T07:31:32.240426",
+    "userId": "user_10035"
+  },
+  {
+    "sessionId": "playback_844488ad4c3fcbbe",
+    "callId": "call_50b2ef4a7ea4a095",
+    "status": "Completed",
+    "currentPosition": 3526,
+    "totalDuration": 65,
+    "startTime": "2025-12-02T07:31:32.240426",
+    "userId": "user_10011"
+  },
+  {
+    "sessionId": "playback_adf5c2b8a3bd9654",
+    "callId": "call_32a2d351f4893f3d",
+    "status": "Stopped",
+    "currentPosition": 622,
+    "totalDuration": 3030,
+    "startTime": "2025-12-02T08:20:32.240426",
+    "userId": "user_10025"
+  },
+  {
+    "sessionId": "playback_c9b07fc0614c328c",
+    "callId": "call_ea2be1191e98bdb8",
+    "status": "Paused",
+    "currentPosition": 1635,
+    "totalDuration": 3451,
+    "startTime": "2025-12-02T07:36:32.240426",
+    "userId": "user_10007"
+  },
+  {
+    "sessionId": "playback_75167235e06a8215",
+    "callId": "call_3939b5e98f7bd932",
+    "status": "Paused",
+    "currentPosition": 2867,
+    "totalDuration": 2954,
+    "startTime": "2025-12-02T07:41:32.240426",
+    "userId": "user_10049"
+  },
+  {
+    "sessionId": "playback_a959de4018982fbc",
+    "callId": "call_4d151fb0b589ee89",
+    "status": "Completed",
+    "currentPosition": 3360,
+    "totalDuration": 975,
+    "startTime": "2025-12-02T08:11:32.240426",
+    "userId": "user_10026"
+  },
+  {
+    "sessionId": "playback_b3b8ca8ac9697c43",
+    "callId": "call_356c1c693ef2b737",
+    "status": "Stopped",
+    "currentPosition": 3311,
+    "totalDuration": 702,
+    "startTime": "2025-12-02T08:08:32.240426",
+    "userId": "user_10037"
+  },
+  {
+    "sessionId": "playback_fd5b5272c8da12ba",
+    "callId": "call_417c3b3ef0a9979b",
+    "status": "Playing",
+    "currentPosition": 2710,
+    "totalDuration": 1228,
+    "startTime": "2025-12-02T07:28:32.240426",
+    "userId": "user_10021"
+  },
+  {
+    "sessionId": "playback_fd1c6d82c1ffb6f7",
+    "callId": "call_9de0caf19a687f09",
+    "status": "Completed",
+    "currentPosition": 1301,
+    "totalDuration": 1011,
+    "startTime": "2025-12-02T08:10:32.240426",
+    "userId": "user_10005"
+  },
+  {
+    "sessionId": "playback_4bc3209641f3ccb9",
+    "callId": "call_63ba653f33a18ebc",
+    "status": "Paused",
+    "currentPosition": 2909,
+    "totalDuration": 827,
+    "startTime": "2025-12-02T07:57:32.240426",
+    "userId": "user_10011"
+  },
+  {
+    "sessionId": "playback_aa1d58848d355ed2",
+    "callId": "call_0b8d75bcb0650f8a",
+    "status": "Playing",
+    "currentPosition": 3516,
+    "totalDuration": 965,
+    "startTime": "2025-12-02T07:32:32.240426",
+    "userId": "user_10022"
+  }
+]

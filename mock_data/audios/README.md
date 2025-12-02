@@ -48,3 +48,4 @@ El script generará archivos MP4 para todas las conversaciones definidas en el s
 - Los archivos se guardan con el formato: `{categoria}_{idioma}_{numero}_{titulo}.mp4`
 - Si ffmpeg no está disponible, los archivos se guardan como MP3 pero con extensión MP4
 
+

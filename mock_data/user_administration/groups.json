@@ -1,0 +1,82 @@
+[
+  {
+    "groupId": "group_1000",
+    "groupName": "Management Team 1",
+    "groupType": "Management",
+    "description": "Management department group",
+    "memberCount": 37,
+    "createdAt": "2025-02-26T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1001",
+    "groupName": "Support Team 2",
+    "groupType": "Support",
+    "description": "Support department group",
+    "memberCount": 6,
+    "createdAt": "2025-06-19T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1002",
+    "groupName": "Support Team 3",
+    "groupType": "Support",
+    "description": "Support department group",
+    "memberCount": 18,
+    "createdAt": "2025-05-19T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1003",
+    "groupName": "Support Team 4",
+    "groupType": "Support",
+    "description": "Support department group",
+    "memberCount": 37,
+    "createdAt": "2025-01-17T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1004",
+    "groupName": "Support Team 5",
+    "groupType": "Support",
+    "description": "Support department group",
+    "memberCount": 50,
+    "createdAt": "2025-09-19T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1005",
+    "groupName": "Compliance Team 6",
+    "groupType": "Compliance",
+    "description": "Compliance department group",
+    "memberCount": 26,
+    "createdAt": "2025-03-23T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1006",
+    "groupName": "Support Team 7",
+    "groupType": "Support",
+    "description": "Support department group",
+    "memberCount": 33,
+    "createdAt": "2025-05-11T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1007",
+    "groupName": "Technical Team 8",
+    "groupType": "Technical",
+    "description": "Technical department group",
+    "memberCount": 49,
+    "createdAt": "2025-02-07T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1008",
+    "groupName": "Sales Team 9",
+    "groupType": "Sales",
+    "description": "Sales department group",
+    "memberCount": 44,
+    "createdAt": "2025-08-01T08:28:32.231368"
+  },
+  {
+    "groupId": "group_1009",
+    "groupName": "Support Team 10",
+    "groupType": "Support",
+    "description": "Support department group",
+    "memberCount": 15,
+    "createdAt": "2025-03-16T08:28:32.231368"
+  }
+]

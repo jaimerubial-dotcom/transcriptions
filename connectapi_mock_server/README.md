@@ -142,3 +142,4 @@ client.download_call_recording("call_abc123", "output.mp4")
 - El servidor es compatible con CORS para desarrollo frontend
 - Los archivos de audio deben estar en `../audios/` relativo al servidor
 
+

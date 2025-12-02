@@ -5,6 +5,14 @@
   "token_url": "/oauth/token",
   "api_version": "v1",
   "timeout": 30,
-  "verify_ssl": true
+  "verify_ssl": true,
+  "singlestore": {
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "your_password_here",
+    "database": "connectapi"
+  }
 }
+
 

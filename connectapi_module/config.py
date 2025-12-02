@@ -62,7 +62,14 @@ class ConnectAPIConfig:
             "token_url": "/oauth/token",
             "api_version": "v1",
             "timeout": 30,
-            "verify_ssl": True
+            "verify_ssl": True,
+            "singlestore": {
+                "host": "localhost",
+                "port": 3306,
+                "user": "root",
+                "password": "",
+                "database": "connectapi"
+            }
         }
     
     @property
@@ -102,6 +109,36 @@ class ConnectAPIConfig:
     def verify_ssl(self) -> bool:
         """Si se debe verificar el certificado SSL"""
         return self.config.get('verify_ssl', True)
+    
+    @property
+    def singlestore(self) -> Dict:
+        """Configuración de SingleStore"""
+        return self.config.get('singlestore', {})
+    
+    @property
+    def singlestore_host(self) -> str:
+        """Host de SingleStore"""
+        return self.singlestore.get('host', 'localhost')
+    
+    @property
+    def singlestore_port(self) -> int:
+        """Puerto de SingleStore"""
+        return self.singlestore.get('port', 3306)
+    
+    @property
+    def singlestore_user(self) -> str:
+        """Usuario de SingleStore"""
+        return self.singlestore.get('user', 'root')
+    
+    @property
+    def singlestore_password(self) -> str:
+        """Contraseña de SingleStore"""
+        return self.singlestore.get('password', '')
+    
+    @property
+    def singlestore_database(self) -> str:
+        """Esquema/base de datos de SingleStore"""
+        return self.singlestore.get('database', 'connectapi')
 
 
 def load_config(config_path: Optional[str] = None) -> ConnectAPIConfig:
@@ -115,4 +152,5 @@ def load_config(config_path: Optional[str] = None) -> ConnectAPIConfig:
         ConnectAPIConfig: Instancia de configuración cargada
     """
     return ConnectAPIConfig(config_path)
+
 

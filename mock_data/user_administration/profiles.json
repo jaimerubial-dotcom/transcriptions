@@ -1,0 +1,296 @@
+[
+  {
+    "profileId": "profile_100",
+    "profileName": "Custom Profile 1",
+    "profileType": "Premium",
+    "permissions": [
+      "StartRecording",
+      "ManageUsers",
+      "DownloadRecordings",
+      "ManageSettings"
+    ],
+    "createdAt": "2025-11-21T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_101",
+    "profileName": "Premium Profile 2",
+    "profileType": "Premium",
+    "permissions": [
+      "DownloadRecordings",
+      "ViewCalls",
+      "ManageGroups",
+      "StartRecording",
+      "StopRecording",
+      "ExportData"
+    ],
+    "createdAt": "2025-10-01T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_102",
+    "profileName": "Custom Profile 3",
+    "profileType": "Premium",
+    "permissions": [
+      "ExportData",
+      "DownloadRecordings",
+      "ViewReports",
+      "ViewRecordings",
+      "ManageUsers",
+      "StartRecording",
+      "StopRecording",
+      "ManageGroups"
+    ],
+    "createdAt": "2025-07-08T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_103",
+    "profileName": "Custom Profile 4",
+    "profileType": "Premium",
+    "permissions": [
+      "ViewReports",
+      "ManageUsers",
+      "ViewTranscripts",
+      "StopRecording",
+      "ViewRecordings",
+      "DownloadRecordings",
+      "ManageSettings",
+      "ManageGroups"
+    ],
+    "createdAt": "2025-11-06T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_104",
+    "profileName": "Standard Profile 5",
+    "profileType": "ReadOnly",
+    "permissions": [
+      "ViewReports",
+      "ViewRecordings",
+      "ManageUsers",
+      "StopRecording",
+      "StartRecording",
+      "ViewTranscripts",
+      "ViewCalls"
+    ],
+    "createdAt": "2025-06-19T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_105",
+    "profileName": "ReadOnly Profile 6",
+    "profileType": "Custom",
+    "permissions": [
+      "ManageGroups",
+      "StopRecording",
+      "ViewTranscripts",
+      "ViewRecordings",
+      "StartRecording",
+      "DownloadRecordings",
+      "ViewCalls",
+      "ManageUsers"
+    ],
+    "createdAt": "2025-10-04T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_106",
+    "profileName": "Standard Profile 7",
+    "profileType": "ReadOnly",
+    "permissions": [
+      "StopRecording",
+      "ManageUsers",
+      "DownloadRecordings",
+      "ExportData",
+      "ViewCalls",
+      "ViewTranscripts"
+    ],
+    "createdAt": "2025-07-10T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_107",
+    "profileName": "Premium Profile 8",
+    "profileType": "Admin",
+    "permissions": [
+      "DownloadRecordings",
+      "ViewCalls",
+      "ExportData",
+      "StartRecording"
+    ],
+    "createdAt": "2025-06-16T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_108",
+    "profileName": "Custom Profile 9",
+    "profileType": "Standard",
+    "permissions": [
+      "ExportData",
+      "ManageGroups",
+      "ManageUsers",
+      "ViewTranscripts",
+      "StartRecording",
+      "ViewRecordings",
+      "StopRecording",
+      "ViewReports",
+      "ManageSettings",
+      "ViewCalls"
+    ],
+    "createdAt": "2025-11-29T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_109",
+    "profileName": "Premium Profile 10",
+    "profileType": "Premium",
+    "permissions": [
+      "ManageUsers",
+      "ViewReports",
+      "ExportData"
+    ],
+    "createdAt": "2025-08-15T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_110",
+    "profileName": "Admin Profile 11",
+    "profileType": "Standard",
+    "permissions": [
+      "DownloadRecordings",
+      "ManageSettings",
+      "ViewRecordings"
+    ],
+    "createdAt": "2025-11-30T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_111",
+    "profileName": "Premium Profile 12",
+    "profileType": "Standard",
+    "permissions": [
+      "ManageUsers",
+      "ViewCalls",
+      "ManageGroups",
+      "ViewReports",
+      "StopRecording",
+      "ExportData",
+      "ViewTranscripts"
+    ],
+    "createdAt": "2025-10-27T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_112",
+    "profileName": "Custom Profile 13",
+    "profileType": "ReadOnly",
+    "permissions": [
+      "ViewCalls",
+      "DownloadRecordings",
+      "ManageUsers",
+      "ExportData",
+      "StopRecording",
+      "ViewTranscripts",
+      "ManageGroups",
+      "StartRecording",
+      "ViewRecordings",
+      "ViewReports",
+      "ManageSettings"
+    ],
+    "createdAt": "2025-09-08T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_113",
+    "profileName": "ReadOnly Profile 14",
+    "profileType": "Standard",
+    "permissions": [
+      "StartRecording",
+      "StopRecording",
+      "ManageGroups",
+      "ViewCalls"
+    ],
+    "createdAt": "2025-09-14T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_114",
+    "profileName": "Standard Profile 15",
+    "profileType": "Standard",
+    "permissions": [
+      "ViewTranscripts",
+      "ViewCalls",
+      "ExportData",
+      "ManageUsers",
+      "ViewReports",
+      "DownloadRecordings",
+      "ViewRecordings"
+    ],
+    "createdAt": "2025-11-27T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_115",
+    "profileName": "ReadOnly Profile 16",
+    "profileType": "Standard",
+    "permissions": [
+      "ViewRecordings",
+      "ViewReports",
+      "StopRecording",
+      "ViewCalls",
+      "ManageSettings",
+      "DownloadRecordings"
+    ],
+    "createdAt": "2025-10-06T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_116",
+    "profileName": "Admin Profile 17",
+    "profileType": "Custom",
+    "permissions": [
+      "ViewCalls",
+      "ExportData",
+      "StopRecording",
+      "ViewTranscripts",
+      "StartRecording",
+      "ManageSettings"
+    ],
+    "createdAt": "2025-06-21T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_117",
+    "profileName": "Custom Profile 18",
+    "profileType": "ReadOnly",
+    "permissions": [
+      "ViewRecordings",
+      "StartRecording",
+      "ManageUsers",
+      "ViewCalls",
+      "ManageSettings",
+      "DownloadRecordings",
+      "ExportData",
+      "StopRecording",
+      "ViewTranscripts",
+      "ViewReports"
+    ],
+    "createdAt": "2025-09-30T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_118",
+    "profileName": "ReadOnly Profile 19",
+    "profileType": "Standard",
+    "permissions": [
+      "ViewCalls",
+      "ViewReports",
+      "ViewRecordings",
+      "ManageGroups",
+      "StartRecording",
+      "ManageUsers",
+      "StopRecording",
+      "ManageSettings",
+      "DownloadRecordings",
+      "ExportData"
+    ],
+    "createdAt": "2025-06-13T08:28:32.231368"
+  },
+  {
+    "profileId": "profile_119",
+    "profileName": "Admin Profile 20",
+    "profileType": "Custom",
+    "permissions": [
+      "DownloadRecordings",
+      "ExportData",
+      "StopRecording",
+      "ViewReports",
+      "ViewRecordings",
+      "ManageSettings"
+    ],
+    "createdAt": "2025-07-24T08:28:32.231368"
+  }
+]
