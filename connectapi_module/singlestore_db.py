@@ -11,26 +11,36 @@ import json
 from typing import Dict, List, Optional, Any, TYPE_CHECKING
 from datetime import datetime
 
-if TYPE_CHECKING:
+# Import con fallback para compatibilidad Windows/Linux
+try:
     from .config import ConnectAPIConfig
-else:
-    # Import absoluto para evitar problemas en Linux
+except ImportError:
+    # Fallback para cuando se ejecuta como script o path diferente
     try:
-        from .config import ConnectAPIConfig
+        from connectapi_module.config import ConnectAPIConfig
     except ImportError:
+        import sys
+        from pathlib import Path
+        # Agregar el directorio padre al path si es necesario
+        module_dir = Path(__file__).parent.parent
+        if str(module_dir) not in sys.path:
+            sys.path.insert(0, str(module_dir))
         from connectapi_module.config import ConnectAPIConfig
 
 
 class SingleStoreDB:
     """Clase para manejar operaciones con SingleStore"""
     
-    def __init__(self, config: 'ConnectAPIConfig'):
+    def __init__(self, config):
         """
         Inicializa la conexión a SingleStore
         
         Args:
             config: Instancia de ConnectAPIConfig con la configuración
         """
+        # Verificar que config sea una instancia de ConnectAPIConfig
+        if not isinstance(config, ConnectAPIConfig):
+            raise TypeError(f"config debe ser una instancia de ConnectAPIConfig, recibido: {type(config)}")
         self.config = config
         self.connection = None
     
