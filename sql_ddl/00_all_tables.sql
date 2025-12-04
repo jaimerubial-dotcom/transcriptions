@@ -270,3 +270,4 @@ CREATE TABLE IF NOT EXISTS api_requests (
     -- No crear KEY adicional en id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (timestamp) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha'
 ) COMMENT = 'Tabla de logging de requests al API de ConnectAPI. Almacena un log de todas las peticiones realizadas al API para auditoría, análisis de uso y debugging. PRIMARY KEY autoincremental (id) ya que no hay una columna única natural.';
+

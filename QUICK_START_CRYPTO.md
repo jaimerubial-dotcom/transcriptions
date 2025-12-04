@@ -96,3 +96,4 @@ print(config.connectapi_client_secret)
 - El archivo solo se crea si eliges guardarlo en el script
 - La variable de entorno tiene prioridad sobre el archivo
 - Sin la clave, NO puedes desencriptar los valores
+

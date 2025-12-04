@@ -153,3 +153,4 @@ def decrypt_value(value: str) -> str:
 def generate_encryption_key() -> str:
     """Función helper para generar una nueva clave"""
     return CryptoManager.generate_key()
+

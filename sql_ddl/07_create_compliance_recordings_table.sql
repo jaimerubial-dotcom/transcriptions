@@ -23,3 +23,4 @@ CREATE TABLE IF NOT EXISTS compliance_recordings (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
 ) COMMENT = 'Tabla de grabaciones de compliance del sistema ConnectAPI. Almacena información sobre grabaciones de compliance (regulatorias, legales, etc.). Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es recording_id directamente.';
+

@@ -243,3 +243,4 @@ export ENCRYPTION_KEY="tu_clave"
 
 - [cryptography - Fernet](https://cryptography.io/en/latest/fernet/)
 - [Fernet Specification](https://github.com/fernet/spec/blob/master/Spec.md)
+

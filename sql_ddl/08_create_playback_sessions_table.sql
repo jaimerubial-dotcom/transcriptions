@@ -24,3 +24,4 @@ CREATE TABLE IF NOT EXISTS playback_sessions (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
 ) COMMENT = 'Tabla de sesiones de reproducción del sistema ConnectAPI. Almacena información sobre sesiones de reproducción de audio iniciadas mediante el Playback Service. Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es session_id directamente.';
+

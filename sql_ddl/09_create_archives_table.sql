@@ -25,3 +25,4 @@ CREATE TABLE IF NOT EXISTS archives (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
 ) COMMENT = 'Tabla de archivos archivados del sistema ConnectAPI. Almacena información sobre archivos archivados mediante el Archiving Service. Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es archive_id directamente.';
+

@@ -145,3 +145,4 @@ Esta documentación permite a herramientas de AI y análisis entender la estruct
 - La tabla `interactions` es la tabla central que relaciona lógicamente con todas las demás
 - **Case-sensitive**: SingleStore es case-sensitive. Todos los nombres de tablas y columnas deben coincidir exactamente.
 - **Integridad referencial**: Debe implementarse en el código de la aplicación (por ejemplo, en `connectapi_module/singlestore_db.py`)
+

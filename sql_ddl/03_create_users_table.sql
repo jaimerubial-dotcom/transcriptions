@@ -24,3 +24,4 @@ CREATE REFERENCE TABLE IF NOT EXISTS users (
     -- No crear KEY adicionales en estas columnas para evitar "Multiple HASH indices on the same columns"
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
 ) COMMENT = 'Tabla de usuarios del sistema ConnectAPI. Almacena información de usuarios que pueden iniciar sesión y realizar llamadas. Relación lógica con interactions mediante user_id y os_login. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
+

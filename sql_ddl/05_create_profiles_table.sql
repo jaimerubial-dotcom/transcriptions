@@ -15,3 +15,4 @@ CREATE REFERENCE TABLE IF NOT EXISTS profiles (
     KEY (profile_name) COMMENT 'Índice para búsquedas por nombre',
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
 ) COMMENT = 'Tabla de perfiles de usuarios del sistema ConnectAPI. Almacena información de perfiles/roles que definen permisos y configuraciones para los usuarios. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
+

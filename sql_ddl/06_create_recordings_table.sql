@@ -26,3 +26,4 @@ CREATE TABLE IF NOT EXISTS recordings (
     -- Las relaciones interaction_id -> interactions(interaction_id) y call_id -> interactions(call_id)
     -- son lógicas y deben manejarse a nivel de aplicación.
 ) COMMENT = 'Tabla de grabaciones de llamadas del sistema ConnectAPI. Almacena información sobre grabaciones de audio iniciadas/controladas mediante el Recording Control Service. Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es recording_id directamente.';
+

@@ -15,3 +15,4 @@ CREATE REFERENCE TABLE IF NOT EXISTS groups (
     KEY (group_name) COMMENT 'Índice para búsquedas por nombre',
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
 ) COMMENT = 'Tabla de grupos de usuarios del sistema ConnectAPI. Almacena información de grupos organizacionales a los que pueden pertenecer los usuarios. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
+

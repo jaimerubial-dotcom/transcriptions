@@ -387,3 +387,4 @@ def get_config(config_path: Optional[str] = None) -> Config:
     if _config_instance is None:
         _config_instance = Config(config_path)
     return _config_instance
+

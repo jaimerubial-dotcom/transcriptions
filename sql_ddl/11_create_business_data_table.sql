@@ -20,3 +20,4 @@ CREATE TABLE IF NOT EXISTS business_data (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
 ) COMMENT = 'Tabla de business data del sistema ConnectAPI. Almacena datos de negocio adicionales asociados a interacciones en formato key-value. Relación lógica con interactions mediante interaction_id. PRIMARY KEY compuesto (interaction_id, business_data_key).';
+

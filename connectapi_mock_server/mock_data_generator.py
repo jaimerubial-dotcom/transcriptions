@@ -173,3 +173,4 @@ if __name__ == '__main__':
     # Obtener el directorio base (donde está este script)
     base_path = Path(__file__).parent.parent
     create_mock_data_structure(base_path)
+

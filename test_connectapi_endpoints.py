@@ -795,3 +795,4 @@ Ejemplos de uso:
     
     success = test_authentication_and_audio_consumption(persist_to_db=persist_to_db)
     sys.exit(0 if success else 1)
+

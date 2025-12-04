@@ -47,3 +47,4 @@ CREATE TABLE IF NOT EXISTS interactions (
     -- Las relaciones user_id -> users(user_id) y os_login -> users(os_login)
     -- son lógicas y deben manejarse a nivel de aplicación.
 ) COMMENT = 'Tabla principal de interacciones del sistema ConnectAPI. Almacena todas las interacciones (llamadas, chats, emails, etc.). Esta es la tabla central que relaciona lógicamente con recordings, events, archives, business_data, etc. mediante interaction_id. PRIMARY KEY es interaction_id directamente.';
+

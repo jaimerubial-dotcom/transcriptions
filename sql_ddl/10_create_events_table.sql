@@ -30,3 +30,4 @@ CREATE TABLE IF NOT EXISTS events (
     -- Las relaciones interaction_id -> interactions(interaction_id) y user_id -> users(user_id)
     -- son lógicas y deben manejarse a nivel de aplicación.
 ) COMMENT = 'Tabla de eventos del sistema ConnectAPI. Almacena eventos y notificaciones del sistema. Relación lógica con interactions mediante interaction_id y call_id, y con users mediante user_id. PRIMARY KEY es event_id directamente.';
+
