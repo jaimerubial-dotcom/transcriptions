@@ -6,6 +6,12 @@ IMPORTANTE: SingleStore es case-sensitive. Todos los nombres de tablas y columna
 deben coincidir exactamente con los definidos en los DDLs (sql_ddl/).
 """
 
+import singlestoredb as s2
+import json
+from typing import Dict, List, Optional, Any
+from datetime import datetime
+from .config import ConnectAPIConfig
+
 
 class SingleStoreDB:
     """Clase para manejar operaciones con SingleStore"""
@@ -344,7 +350,6 @@ class SingleStoreDB:
         )
         """
         
-        import json
         metadata = json.dumps(event.get('metadata', {})) if event.get('metadata') else None
         
         params = (
@@ -387,7 +392,6 @@ class SingleStoreDB:
         )
         """
         
-        import json
         params_json = json.dumps(params) if params else None
         response_json = json.dumps(response) if response else None
         
