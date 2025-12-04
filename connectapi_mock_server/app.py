@@ -350,7 +350,14 @@ def get_interaction_by_id(interaction_id):
 @app.route('/v1/interactions/<interaction_id>/businessData', methods=['GET'])
 @require_auth
 def get_business_data_by_interaction_id(interaction_id):
-    """Obtiene los business data de una interacción (equivalente a GetBusinessDataByInteractionId)"""
+    """
+    Obtiene los business data de una interacción (equivalente a GetBusinessDataByInteractionId)
+    
+    NOTA: Según la documentación del API real, este endpoint devuelve:
+    - Category: Categoría de la interacción
+    - Title: Título de la interacción
+    - InteractionId: ID de la interacción
+    """
     calls = get_mock_calls()
     
     # Buscar interacción por ID
@@ -359,14 +366,12 @@ def get_business_data_by_interaction_id(interaction_id):
     if not interaction:
         return jsonify({'error': 'NotFound', 'message': f'Interaction {interaction_id} not found'}), 404
     
-    # Retornar business data (simulado: category, title, etc.)
+    # Retornar business data según la estructura real del API
+    # (basado en la implementación SOAP GetBusinessDataByInteractionId)
     business_data = {
-        'interactionId': interaction.get('interactionId') or interaction.get('id'),
-        'category': interaction.get('category'),
-        'title': interaction.get('title'),
-        'language': interaction.get('language'),
-        'direction': interaction.get('direction'),
-        'status': interaction.get('status')
+        'Category': interaction.get('category', ''),
+        'Title': interaction.get('title', ''),
+        'InteractionId': interaction.get('interactionId') or interaction.get('id', '')
     }
     
     return jsonify(business_data)
@@ -513,13 +518,16 @@ def get_interactions():
     # Filtrar interacciones
     filtered_interactions = []
     for interaction in calls:
-        # Filtrar por osLogin (simulado: buscar en metadata)
+        # Filtrar por osLogin
         if os_login and interaction.get('osLogin') != os_login:
             continue
         
-        # Filtrar por externalCallId (simulado: usar callId)
-        if external_call_id and interaction.get('callId') != external_call_id and interaction.get('id') != external_call_id:
-            continue
+        # Filtrar por externalCallId
+        if external_call_id:
+            # Buscar en el campo externalCallId del objeto
+            interaction_external_id = interaction.get('externalCallId')
+            if interaction_external_id != external_call_id:
+                continue
         
         # Filtrar por businessData (simulado: buscar en category o title)
         if business_data and business_data.lower() not in interaction.get('category', '').lower() and business_data.lower() not in interaction.get('title', '').lower():

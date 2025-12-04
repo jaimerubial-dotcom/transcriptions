@@ -222,13 +222,59 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
                 print()
             
             # 7b. GET /v1/interactions?externalCallId=... - Filtrar por External Call ID
-            if interactions[0].get('externalCallId'):
-                external_call_id = interactions[0].get('externalCallId')
+            external_call_id = interactions[0].get('externalCallId')
+            if external_call_id:
                 print(f"7b. Probando GET /v1/interactions?externalCallId=... (GetInteractionListByExternalCallId: {external_call_id})...")
-                filtered_response = client.get_interactions(externalCallId=external_call_id, limit=5)
-                filtered_interactions = filtered_response.get('data', [])
-                print(f"   [OK] Interacciones filtradas por External Call ID: {len(filtered_interactions)}")
-                test_results['get_interactions_by_external_call_id'] = len(filtered_interactions) > 0
+                try:
+                    filtered_response = client.get_interactions(externalCallId=external_call_id, limit=5)
+                    filtered_interactions = filtered_response.get('data', [])
+                    total_filtered = filtered_response.get('total', 0)
+                    print(f"   [OK] Interacciones filtradas por External Call ID: {len(filtered_interactions)} (total: {total_filtered})")
+                    
+                    # Verificar que al menos se encontró una interacción con ese externalCallId
+                    if len(filtered_interactions) > 0:
+                        # Verificar que la interacción encontrada tiene el externalCallId correcto
+                        found_match = any(
+                            item.get('externalCallId') == external_call_id 
+                            for item in filtered_interactions
+                        )
+                        if found_match:
+                            print(f"   [OK] Se encontró al menos una interacción con externalCallId={external_call_id}")
+                            test_results['get_interactions_by_external_call_id'] = True
+                        else:
+                            print(f"   [WARNING] Se encontraron interacciones pero ninguna tiene externalCallId={external_call_id}")
+                            print(f"   - ExternalCallIds encontrados: {[item.get('externalCallId') for item in filtered_interactions[:3]]}")
+                            test_results['get_interactions_by_external_call_id'] = False
+                    else:
+                        print(f"   [WARNING] No se encontraron interacciones con externalCallId={external_call_id}")
+                        print(f"   - Verificando si el externalCallId existe en las interacciones disponibles...")
+                        # Buscar en todas las interacciones si existe ese externalCallId
+                        all_external_ids = [item.get('externalCallId') for item in interactions if item.get('externalCallId')]
+                        if external_call_id in all_external_ids:
+                            print(f"   [ERROR] El externalCallId existe pero el filtro no lo encontró")
+                            test_results['get_interactions_by_external_call_id'] = False
+                        else:
+                            print(f"   [WARNING] El externalCallId no existe en ninguna interacción disponible")
+                            # La prueba pasa si el endpoint responde correctamente
+                            test_results['get_interactions_by_external_call_id'] = True
+                except Exception as e:
+                    print(f"   [ERROR] Error al obtener interacciones por externalCallId: {e}")
+                    test_results['get_interactions_by_external_call_id'] = False
+                print()
+            else:
+                print("7b. Probando GET /v1/interactions?externalCallId=... (GetInteractionListByExternalCallId)...")
+                print(f"   [WARNING] No hay externalCallId en la primera interacción, probando con un valor de prueba...")
+                # Probar con un externalCallId que no existe para verificar que el filtro funciona
+                test_external_id = "test_external_id_12345"
+                try:
+                    filtered_response = client.get_interactions(externalCallId=test_external_id, limit=5)
+                    filtered_interactions = filtered_response.get('data', [])
+                    # La prueba pasa si el endpoint responde correctamente (aunque no encuentre resultados)
+                    test_results['get_interactions_by_external_call_id'] = True
+                    print(f"   [OK] Endpoint responde correctamente (0 resultados para externalCallId inexistente)")
+                except Exception as e:
+                    print(f"   [ERROR] Error al probar endpoint: {e}")
+                    test_results['get_interactions_by_external_call_id'] = False
                 print()
             
             # 7c. GET /v1/interactions/<id> - Detalles de interacci?n
@@ -242,10 +288,19 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
             
             # 7d. GET /v1/interactions/<id>/businessData
             print(f"7d. Probando GET /v1/interactions/<id>/businessData (GetBusinessDataByInteractionId: {interaction_id})...")
-            business_data = client.get_business_data_by_interaction_id(interaction_id)
+            business_data_response = client.get_business_data_by_interaction_id(interaction_id)
             print(f"   [OK] Business data obtenido")
-            print(f"   - Tiene business data: {bool(business_data.get('businessData'))}")
-            test_results['get_business_data'] = True
+            # El API real devuelve Category, Title, InteractionId (según implementación SOAP)
+            category = business_data_response.get('Category') or business_data_response.get('category')
+            title = business_data_response.get('Title') or business_data_response.get('title')
+            interaction_id_bd = business_data_response.get('InteractionId') or business_data_response.get('interactionId')
+            print(f"   - Interaction ID: {interaction_id_bd}")
+            print(f"   - Category: {category}")
+            print(f"   - Title: {title}")
+            # La prueba pasa si se obtienen los campos esperados
+            has_business_data = bool(category or title or interaction_id_bd)
+            print(f"   - Tiene business data: {has_business_data}")
+            test_results['get_business_data'] = has_business_data
             print()
             
             # 7e. GET /v1/interactions/<id>/userInfo
