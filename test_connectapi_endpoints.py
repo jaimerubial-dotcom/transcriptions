@@ -6,6 +6,7 @@ disponibles en el servidor mock (REST y SOAP)
 
 import sys
 import os
+import argparse
 import requests
 from pathlib import Path
 
@@ -59,12 +60,22 @@ def test_oauth_token(base_url, client_id, client_secret):
         return None
 
 
-def test_authentication_and_audio_consumption():
-    """Prueba la autenticaci?n y consumo de audios usando el m?dulo"""
+def test_authentication_and_audio_consumption(persist_to_db: bool = False):
+    """
+    Prueba la autenticaci?n y consumo de audios usando el m?dulo
+    
+    Args:
+        persist_to_db: Si es True, intenta persistir los datos en SingleStore DB.
+                      Si es False, omite la persistencia en base de datos.
+    """
     
     print("=" * 70)
     print("Prueba COMPLETA de TODOS los Endpoints del Servidor Mock")
     print("=" * 70)
+    if persist_to_db:
+        print("[INFO] Modo de persistencia en SingleStore DB: HABILITADO")
+    else:
+        print("[INFO] Modo de persistencia en SingleStore DB: DESHABILITADO")
     print()
     
     # Configurar el cliente para usar el servidor mock
@@ -111,24 +122,28 @@ def test_authentication_and_audio_consumption():
         test_results['module_auth'] = True
         print()
         
-        # 4b. Inicializar conexi?n a SingleStore para persistencia
-        print("4b. Inicializando conexi?n a SingleStore para persistencia...")
+        # 4b. Inicializar conexi?n a SingleStore para persistencia (opcional)
         db = None
-        try:
-            db = SingleStoreDB(client.config)
-            db.connect()
-            print(f"   [OK] Conexi?n a SingleStore establecida")
-            print(f"   - Host: {client.config.singlestore_host}")
-            print(f"   - Puerto: {client.config.singlestore_port}")
-            print(f"   - Base de datos: {client.config.singlestore_database}")
-            test_results['db_connection'] = True
-        except Exception as e:
-            print(f"   [WARNING] No se pudo conectar a SingleStore: {e}")
-            print(f"   - Los datos no se persistir?n en la base de datos")
-            print(f"   - Verifica la configuraci?n en connectapi_config_mock.json")
-            test_results['db_connection'] = False
-            db = None
-        print()
+        if persist_to_db:
+            print("4b. Inicializando conexi?n a SingleStore para persistencia...")
+            try:
+                db = SingleStoreDB(client.config)
+                db.connect()
+                print(f"   [OK] Conexi?n a SingleStore establecida")
+                print(f"   - Host: {client.config.singlestore_host}")
+                print(f"   - Puerto: {client.config.singlestore_port}")
+                print(f"   - Base de datos: {client.config.singlestore_database}")
+                test_results['db_connection'] = True
+            except Exception as e:
+                print(f"   [WARNING] No se pudo conectar a SingleStore: {e}")
+                print(f"   - Los datos no se persistir?n en la base de datos")
+                print(f"   - Verifica la configuraci?n en connectapi_config_mock.json")
+                test_results['db_connection'] = False
+                db = None
+            print()
+        else:
+            print("4b. Persistencia en SingleStore DB: DESHABILITADA (usar --persist-db para habilitar)")
+            print()
         
         # 5. GET /v1/calls - Lista de llamadas (sin filtros de fecha para obtener todas)
         print("5. Probando GET /v1/calls (Lista de llamadas - TODAS)...")
@@ -677,5 +692,32 @@ def test_authentication_and_audio_consumption():
 
 
 if __name__ == "__main__":
-    success = test_authentication_and_audio_consumption()
+    parser = argparse.ArgumentParser(
+        description='Script de prueba para todos los endpoints de ConnectAPI',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Ejemplos de uso:
+  python test_connectapi_endpoints.py                    # Sin persistencia en DB
+  python test_connectapi_endpoints.py --persist-db        # Con persistencia en SingleStore DB
+  python test_connectapi_endpoints.py --no-persist-db     # Sin persistencia (explícito)
+        """
+    )
+    parser.add_argument(
+        '--persist-db',
+        action='store_true',
+        help='Habilita la persistencia de datos en SingleStore DB (requiere configuración de conexión)'
+    )
+    parser.add_argument(
+        '--no-persist-db',
+        action='store_true',
+        help='Deshabilita explícitamente la persistencia en SingleStore DB (por defecto)'
+    )
+    
+    args = parser.parse_args()
+    
+    # Determinar si se debe persistir en DB
+    # --persist-db tiene prioridad sobre --no-persist-db
+    persist_to_db = args.persist_db and not args.no_persist_db
+    
+    success = test_authentication_and_audio_consumption(persist_to_db=persist_to_db)
     sys.exit(0 if success else 1)
