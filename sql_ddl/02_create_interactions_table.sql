@@ -1,17 +1,15 @@
 -- Tabla principal para almacenar interacciones (llamadas, chats, emails, etc.)
 -- Esta es la tabla central que relaciona lógicamente con todas las demás
 -- Relación lógica: recordings.interaction_id -> interactions.interaction_id, events.interaction_id -> interactions.interaction_id, etc.
+-- PRIMARY KEY es interaction_id directamente (no id autoincremental) para evitar problemas con shard key
 --
 -- IMPORTANTE: 
 -- - SingleStore NO soporta FOREIGN KEY constraints. Las relaciones son lógicas.
 -- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
---   interaction_id es UNIQUE, por lo que ya tiene un índice implícito.
--- - Esta tabla es COLUMNSTORE (almacenada en disco, optimizada para análisis).
---   Se especifica con CREATE COLUMNSTORE TABLE.
+-- - PRIMARY KEY es interaction_id directamente para evitar problemas con shard key.
 
-CREATE COLUMNSTORE TABLE IF NOT EXISTS interactions (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    interaction_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único de la interacción en el sistema ConnectAPI (proporcionado por el API)',
+CREATE TABLE IF NOT EXISTS interactions (
+    interaction_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único de la interacción en el sistema ConnectAPI (proporcionado por el API)',
     call_id VARCHAR(255) COMMENT 'ID de la llamada asociada (puede ser igual a interaction_id)',
     external_call_id VARCHAR(255) COMMENT 'ID externo de la llamada (proporcionado por sistemas externos)',
     title VARCHAR(500) COMMENT 'Título o asunto de la interacción',
@@ -48,4 +46,4 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS interactions (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- Las relaciones user_id -> users(user_id) y os_login -> users(os_login)
     -- son lógicas y deben manejarse a nivel de aplicación.
-) COMMENT = 'Tabla principal de interacciones del sistema ConnectAPI. Almacena todas las interacciones (llamadas, chats, emails, etc.). Esta es la tabla central que relaciona lógicamente con recordings, events, archives, business_data, etc. mediante interaction_id.';
+) COMMENT = 'Tabla principal de interacciones del sistema ConnectAPI. Almacena todas las interacciones (llamadas, chats, emails, etc.). Esta es la tabla central que relaciona lógicamente con recordings, events, archives, business_data, etc. mediante interaction_id. PRIMARY KEY es interaction_id directamente.';

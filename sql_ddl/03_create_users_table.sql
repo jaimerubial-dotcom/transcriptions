@@ -1,16 +1,15 @@
 -- Tabla para almacenar usuarios del sistema ConnectAPI
 -- Almacena información de usuarios que pueden iniciar sesión y realizar llamadas
 -- Relación lógica: interactions.user_id -> users.user_id, interactions.os_login -> users.os_login
+-- REFERENCE TABLE: Tabla pequeña replicada en todos los nodos, no necesita shard key
 --
 -- IMPORTANTE: 
 -- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
---   Las columnas UNIQUE (user_id, os_login) ya crean índices implícitos.
--- - Esta tabla es COLUMNSTORE (almacenada en disco, optimizada para análisis).
---   Se especifica con CREATE COLUMNSTORE TABLE.
+--   user_id es PRIMARY KEY, os_login es UNIQUE.
+-- - REFERENCE TABLE (replicada) para evitar problemas con shard keys en tablas pequeñas.
 
-CREATE COLUMNSTORE TABLE IF NOT EXISTS users (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    user_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único del usuario en el sistema ConnectAPI (proporcionado por el API)',
+CREATE REFERENCE TABLE IF NOT EXISTS users (
+    user_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único del usuario en el sistema ConnectAPI (proporcionado por el API)',
     os_login VARCHAR(255) NOT NULL UNIQUE COMMENT 'Login del sistema operativo del usuario (usado para autenticación)',
     user_name VARCHAR(255) COMMENT 'Nombre completo o display name del usuario',
     email VARCHAR(255) COMMENT 'Dirección de correo electrónico del usuario',
@@ -21,5 +20,6 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS users (
     last_login DATETIME COMMENT 'Fecha y hora del último inicio de sesión del usuario',
     KEY (email) COMMENT 'Índice para búsquedas por email',
     KEY (status) COMMENT 'Índice para filtrar por estado',
+    KEY (os_login) COMMENT 'Índice para búsquedas por os_login',
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
-) COMMENT = 'Tabla de usuarios del sistema ConnectAPI. Almacena información de usuarios que pueden iniciar sesión y realizar llamadas. Relación lógica con interactions mediante user_id y os_login.';
+) COMMENT = 'Tabla de usuarios del sistema ConnectAPI. Almacena información de usuarios que pueden iniciar sesión y realizar llamadas. Relación lógica con interactions mediante user_id y os_login. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';

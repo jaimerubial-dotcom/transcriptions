@@ -1,11 +1,12 @@
 -- Tabla para logging de requests al API
 -- Almacena un log de todas las peticiones realizadas al API de ConnectAPI para auditoría y análisis
+-- PRIMARY KEY autoincremental (id) ya que no hay una columna única natural para esta tabla de logging
 --
 -- IMPORTANTE: 
--- - Esta tabla es COLUMNSTORE (almacenada en disco, optimizada para análisis).
---   Se especifica con CREATE COLUMNSTORE TABLE.
+-- - PRIMARY KEY autoincremental (id) ya que no hay una columna única natural para esta tabla de logging.
+--   El shard key será el id, y no hay UNIQUE keys adicionales que puedan causar problemas.
 
-CREATE COLUMNSTORE TABLE IF NOT EXISTS api_requests (
+CREATE TABLE IF NOT EXISTS api_requests (
     id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
     endpoint VARCHAR(500) NOT NULL COMMENT 'Endpoint del API que fue llamado (ej: /v1/calls, /v1/users)',
     method VARCHAR(10) NOT NULL COMMENT 'Método HTTP utilizado (GET, POST, PUT, DELETE)',
@@ -17,4 +18,4 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS api_requests (
     KEY (method) COMMENT 'Índice para filtrar por método HTTP',
     KEY (status_code) COMMENT 'Índice para filtrar por código de estado',
     SORT KEY (timestamp) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha'
-) COMMENT = 'Tabla de logging de requests al API de ConnectAPI. Almacena un log de todas las peticiones realizadas al API para auditoría, análisis de uso y debugging.';
+) COMMENT = 'Tabla de logging de requests al API de ConnectAPI. Almacena un log de todas las peticiones realizadas al API para auditoría, análisis de uso y debugging. PRIMARY KEY autoincremental (id) ya que no hay una columna única natural.';

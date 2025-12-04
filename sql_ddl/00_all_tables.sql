@@ -6,9 +6,11 @@
 --   Las relaciones entre tablas son lógicas y deben manejarse a nivel de aplicación.
 -- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
 --   Las columnas UNIQUE ya crean índices implícitos, no crear índices adicionales.
--- - Todas las tablas son COLUMNSTORE (almacenadas en disco, optimizadas para análisis).
---   Se especifica con CREATE COLUMNSTORE TABLE.
--- - Los índices se mantienen para mejorar el rendimiento de las consultas.
+-- - Todas las tablas son COLUMNSTORE por defecto (almacenadas en disco, optimizadas para análisis).
+--   No es necesario especificar COLUMNSTORE explícitamente.
+-- - Las UNIQUE keys deben incluir todas las columnas del SHARD KEY.
+--   Para tablas pequeñas usamos REFERENCE TABLE (replicada, no necesita shard key).
+--   Para tablas grandes usamos la columna única como PRIMARY KEY directamente.
 
 -- Crear base de datos
 CREATE DATABASE IF NOT EXISTS connectapi;
@@ -17,9 +19,9 @@ USE connectapi;
 -- Tabla de usuarios del sistema ConnectAPI
 -- Almacena información de usuarios que pueden iniciar sesión y realizar llamadas
 -- Relación lógica: interactions.user_id -> users.user_id, interactions.os_login -> users.os_login
-CREATE COLUMNSTORE TABLE IF NOT EXISTS users (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    user_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único del usuario en el sistema ConnectAPI (proporcionado por el API)',
+-- REFERENCE TABLE: Tabla pequeña replicada en todos los nodos, no necesita shard key
+CREATE REFERENCE TABLE IF NOT EXISTS users (
+    user_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único del usuario en el sistema ConnectAPI (proporcionado por el API)',
     os_login VARCHAR(255) NOT NULL UNIQUE COMMENT 'Login del sistema operativo del usuario (usado para autenticación)',
     user_name VARCHAR(255) COMMENT 'Nombre completo o display name del usuario',
     email VARCHAR(255) COMMENT 'Dirección de correo electrónico del usuario',
@@ -30,15 +32,16 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS users (
     last_login DATETIME COMMENT 'Fecha y hora del último inicio de sesión del usuario',
     KEY (email) COMMENT 'Índice para búsquedas por email',
     KEY (status) COMMENT 'Índice para filtrar por estado',
+    KEY (os_login) COMMENT 'Índice para búsquedas por os_login',
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
-) COMMENT = 'Tabla de usuarios del sistema ConnectAPI. Almacena información de usuarios que pueden iniciar sesión y realizar llamadas. Relación lógica con interactions mediante user_id y os_login.';
+) COMMENT = 'Tabla de usuarios del sistema ConnectAPI. Almacena información de usuarios que pueden iniciar sesión y realizar llamadas. Relación lógica con interactions mediante user_id y os_login. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
 
 -- Tabla principal de interacciones (llamadas, chats, emails, etc.)
 -- Almacena todas las interacciones del sistema ConnectAPI
 -- Esta es la tabla central que relaciona lógicamente con recordings, events, archives, etc.
-CREATE COLUMNSTORE TABLE IF NOT EXISTS interactions (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    interaction_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único de la interacción en el sistema ConnectAPI (proporcionado por el API)',
+-- PRIMARY KEY es interaction_id directamente (no id autoincremental) para evitar problemas con shard key
+CREATE TABLE IF NOT EXISTS interactions (
+    interaction_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único de la interacción en el sistema ConnectAPI (proporcionado por el API)',
     call_id VARCHAR(255) COMMENT 'ID de la llamada asociada (puede ser igual a interaction_id)',
     external_call_id VARCHAR(255) COMMENT 'ID externo de la llamada (proporcionado por sistemas externos)',
     title VARCHAR(500) COMMENT 'Título o asunto de la interacción',
@@ -75,38 +78,38 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS interactions (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- Las relaciones user_id -> users(user_id) y os_login -> users(os_login)
     -- son lógicas y deben manejarse a nivel de aplicación.
-) COMMENT = 'Tabla principal de interacciones del sistema ConnectAPI. Almacena todas las interacciones (llamadas, chats, emails, etc.). Esta es la tabla central que relaciona lógicamente con recordings, events, archives, business_data, etc. mediante interaction_id.';
+) COMMENT = 'Tabla principal de interacciones del sistema ConnectAPI. Almacena todas las interacciones (llamadas, chats, emails, etc.). Esta es la tabla central que relaciona lógicamente con recordings, events, archives, business_data, etc. mediante interaction_id. PRIMARY KEY es interaction_id directamente.';
 
 -- Tabla de grupos de usuarios
 -- Almacena información de grupos organizacionales a los que pertenecen los usuarios
-CREATE COLUMNSTORE TABLE IF NOT EXISTS groups (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    group_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único del grupo en el sistema ConnectAPI (proporcionado por el API)',
+-- REFERENCE TABLE: Tabla pequeña replicada en todos los nodos, no necesita shard key
+CREATE REFERENCE TABLE IF NOT EXISTS groups (
+    group_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único del grupo en el sistema ConnectAPI (proporcionado por el API)',
     group_name VARCHAR(255) NOT NULL COMMENT 'Nombre del grupo',
     description TEXT COMMENT 'Descripción del grupo y su propósito',
     created_at DATETIME COMMENT 'Fecha y hora de creación del grupo',
     KEY (group_name) COMMENT 'Índice para búsquedas por nombre',
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
-) COMMENT = 'Tabla de grupos de usuarios del sistema ConnectAPI. Almacena información de grupos organizacionales a los que pueden pertenecer los usuarios.';
+) COMMENT = 'Tabla de grupos de usuarios del sistema ConnectAPI. Almacena información de grupos organizacionales a los que pueden pertenecer los usuarios. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
 
 -- Tabla de perfiles de usuarios
 -- Almacena información de perfiles/roles que definen permisos y configuraciones
-CREATE COLUMNSTORE TABLE IF NOT EXISTS profiles (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    profile_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único del perfil en el sistema ConnectAPI (proporcionado por el API)',
+-- REFERENCE TABLE: Tabla pequeña replicada en todos los nodos, no necesita shard key
+CREATE REFERENCE TABLE IF NOT EXISTS profiles (
+    profile_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único del perfil en el sistema ConnectAPI (proporcionado por el API)',
     profile_name VARCHAR(255) NOT NULL COMMENT 'Nombre del perfil',
     description TEXT COMMENT 'Descripción del perfil y sus permisos',
     created_at DATETIME COMMENT 'Fecha y hora de creación del perfil',
     KEY (profile_name) COMMENT 'Índice para búsquedas por nombre',
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
-) COMMENT = 'Tabla de perfiles de usuarios del sistema ConnectAPI. Almacena información de perfiles/roles que definen permisos y configuraciones para los usuarios.';
+) COMMENT = 'Tabla de perfiles de usuarios del sistema ConnectAPI. Almacena información de perfiles/roles que definen permisos y configuraciones para los usuarios. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
 
 -- Tabla de grabaciones de llamadas
 -- Almacena información sobre grabaciones de audio iniciadas/controladas mediante el Recording Control Service
 -- Relación lógica: recordings.interaction_id -> interactions.interaction_id
-CREATE COLUMNSTORE TABLE IF NOT EXISTS recordings (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    recording_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único de la grabación en el sistema ConnectAPI (proporcionado por el API)',
+-- PRIMARY KEY es recording_id directamente (no id autoincremental) para evitar problemas con shard key
+CREATE TABLE IF NOT EXISTS recordings (
+    recording_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único de la grabación en el sistema ConnectAPI (proporcionado por el API)',
     call_id VARCHAR(255) COMMENT 'ID de la llamada que se está grabando (relación lógica con interactions.call_id)',
     interaction_id VARCHAR(255) COMMENT 'ID de la interacción asociada (relación lógica con interactions.interaction_id)',
     status VARCHAR(50) COMMENT 'Estado de la grabación (recording, stopped, paused, error)',
@@ -122,14 +125,14 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS recordings (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- Las relaciones interaction_id -> interactions(interaction_id) y call_id -> interactions(call_id)
     -- son lógicas y deben manejarse a nivel de aplicación.
-) COMMENT = 'Tabla de grabaciones de llamadas del sistema ConnectAPI. Almacena información sobre grabaciones de audio iniciadas/controladas mediante el Recording Control Service. Relación lógica con interactions mediante interaction_id y call_id.';
+) COMMENT = 'Tabla de grabaciones de llamadas del sistema ConnectAPI. Almacena información sobre grabaciones de audio iniciadas/controladas mediante el Recording Control Service. Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es recording_id directamente.';
 
 -- Tabla de grabaciones de compliance
 -- Almacena información sobre grabaciones de compliance (regulatorias, legales, etc.)
 -- Relación lógica: compliance_recordings.interaction_id -> interactions.interaction_id
-CREATE COLUMNSTORE TABLE IF NOT EXISTS compliance_recordings (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    recording_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único de la grabación de compliance en el sistema ConnectAPI (proporcionado por el API)',
+-- PRIMARY KEY es recording_id directamente (no id autoincremental) para evitar problemas con shard key
+CREATE TABLE IF NOT EXISTS compliance_recordings (
+    recording_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único de la grabación de compliance en el sistema ConnectAPI (proporcionado por el API)',
     compliance_type VARCHAR(100) COMMENT 'Tipo de compliance (ej: regulatory, legal, audit)',
     interaction_id VARCHAR(255) COMMENT 'ID de la interacción asociada (relación lógica con interactions.interaction_id)',
     call_id VARCHAR(255) COMMENT 'ID de la llamada asociada (relación lógica con interactions.call_id)',
@@ -142,14 +145,14 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS compliance_recordings (
     SORT KEY (archived_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de archivado'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
-) COMMENT = 'Tabla de grabaciones de compliance del sistema ConnectAPI. Almacena información sobre grabaciones de compliance (regulatorias, legales, etc.). Relación lógica con interactions mediante interaction_id y call_id.';
+) COMMENT = 'Tabla de grabaciones de compliance del sistema ConnectAPI. Almacena información sobre grabaciones de compliance (regulatorias, legales, etc.). Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es recording_id directamente.';
 
 -- Tabla de sesiones de reproducción
 -- Almacena información sobre sesiones de reproducción de audio iniciadas mediante el Playback Service
 -- Relación lógica: playback_sessions.interaction_id -> interactions.interaction_id
-CREATE COLUMNSTORE TABLE IF NOT EXISTS playback_sessions (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    session_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único de la sesión de reproducción en el sistema ConnectAPI (proporcionado por el API)',
+-- PRIMARY KEY es session_id directamente (no id autoincremental) para evitar problemas con shard key
+CREATE TABLE IF NOT EXISTS playback_sessions (
+    session_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único de la sesión de reproducción en el sistema ConnectAPI (proporcionado por el API)',
     call_id VARCHAR(255) COMMENT 'ID de la llamada que se está reproduciendo (relación lógica con interactions.call_id)',
     interaction_id VARCHAR(255) COMMENT 'ID de la interacción asociada (relación lógica con interactions.interaction_id)',
     status VARCHAR(50) COMMENT 'Estado de la sesión de reproducción (playing, stopped, paused, error)',
@@ -163,14 +166,14 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS playback_sessions (
     SORT KEY (start_time) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de inicio'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
-) COMMENT = 'Tabla de sesiones de reproducción del sistema ConnectAPI. Almacena información sobre sesiones de reproducción de audio iniciadas mediante el Playback Service. Relación lógica con interactions mediante interaction_id y call_id.';
+) COMMENT = 'Tabla de sesiones de reproducción del sistema ConnectAPI. Almacena información sobre sesiones de reproducción de audio iniciadas mediante el Playback Service. Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es session_id directamente.';
 
 -- Tabla de archivos archivados
 -- Almacena información sobre archivos archivados mediante el Archiving Service
 -- Relación lógica: archives.interaction_id -> interactions.interaction_id
-CREATE COLUMNSTORE TABLE IF NOT EXISTS archives (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    archive_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único del archivo archivado en el sistema ConnectAPI (proporcionado por el API)',
+-- PRIMARY KEY es archive_id directamente (no id autoincremental) para evitar problemas con shard key
+CREATE TABLE IF NOT EXISTS archives (
+    archive_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único del archivo archivado en el sistema ConnectAPI (proporcionado por el API)',
     archive_type VARCHAR(100) COMMENT 'Tipo de archivo archivado (ej: audio, transcript, metadata)',
     call_id VARCHAR(255) COMMENT 'ID de la llamada archivada (relación lógica con interactions.call_id)',
     interaction_id VARCHAR(255) COMMENT 'ID de la interacción archivada (relación lógica con interactions.interaction_id)',
@@ -185,14 +188,14 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS archives (
     SORT KEY (archived_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de archivado'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
-) COMMENT = 'Tabla de archivos archivados del sistema ConnectAPI. Almacena información sobre archivos archivados mediante el Archiving Service. Relación lógica con interactions mediante interaction_id y call_id.';
+) COMMENT = 'Tabla de archivos archivados del sistema ConnectAPI. Almacena información sobre archivos archivados mediante el Archiving Service. Relación lógica con interactions mediante interaction_id y call_id. PRIMARY KEY es archive_id directamente.';
 
 -- Tabla de eventos del sistema
 -- Almacena eventos y notificaciones del sistema ConnectAPI
 -- Relación lógica: events.interaction_id -> interactions.interaction_id, events.user_id -> users.user_id
-CREATE COLUMNSTORE TABLE IF NOT EXISTS events (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
-    event_id VARCHAR(255) NOT NULL UNIQUE COMMENT 'ID único del evento en el sistema ConnectAPI (proporcionado por el API)',
+-- PRIMARY KEY es event_id directamente (no id autoincremental) para evitar problemas con shard key
+CREATE TABLE IF NOT EXISTS events (
+    event_id VARCHAR(255) NOT NULL PRIMARY KEY COMMENT 'ID único del evento en el sistema ConnectAPI (proporcionado por el API)',
     event_type VARCHAR(100) COMMENT 'Tipo de evento (ej: call_started, call_ended, recording_started, error)',
     severity VARCHAR(50) COMMENT 'Severidad del evento (info, warning, error, critical)',
     message TEXT COMMENT 'Mensaje descriptivo del evento',
@@ -212,27 +215,28 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS events (
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- Las relaciones interaction_id -> interactions(interaction_id) y user_id -> users(user_id)
     -- son lógicas y deben manejarse a nivel de aplicación.
-) COMMENT = 'Tabla de eventos del sistema ConnectAPI. Almacena eventos y notificaciones del sistema. Relación lógica con interactions mediante interaction_id y call_id, y con users mediante user_id.';
+) COMMENT = 'Tabla de eventos del sistema ConnectAPI. Almacena eventos y notificaciones del sistema. Relación lógica con interactions mediante interaction_id y call_id, y con users mediante user_id. PRIMARY KEY es event_id directamente.';
 
 -- Tabla de business data relacionado con interacciones
 -- Almacena datos de negocio adicionales asociados a interacciones (key-value pairs)
 -- Relación lógica: business_data.interaction_id -> interactions.interaction_id
-CREATE COLUMNSTORE TABLE IF NOT EXISTS business_data (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
+-- PRIMARY KEY compuesto (interaction_id, business_data_key) para evitar problemas con shard key
+CREATE TABLE IF NOT EXISTS business_data (
     interaction_id VARCHAR(255) NOT NULL COMMENT 'ID de la interacción asociada (relación lógica con interactions.interaction_id)',
-    business_data_key VARCHAR(255) COMMENT 'Clave del dato de negocio (ej: customer_id, order_id, campaign_id)',
+    business_data_key VARCHAR(255) NOT NULL COMMENT 'Clave del dato de negocio (ej: customer_id, order_id, campaign_id)',
     business_data_value TEXT COMMENT 'Valor del dato de negocio (puede ser texto, JSON, etc.)',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha y hora de creación del registro',
+    PRIMARY KEY (interaction_id, business_data_key) COMMENT 'Clave primaria compuesta para garantizar unicidad por interacción y clave',
     KEY (business_data_key) COMMENT 'Índice para búsquedas por clave',
-    UNIQUE KEY unique_interaction_key (interaction_id, business_data_key) COMMENT 'Índice único compuesto para evitar duplicados de la misma clave por interacción',
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
-) COMMENT = 'Tabla de business data del sistema ConnectAPI. Almacena datos de negocio adicionales asociados a interacciones en formato key-value. Relación lógica con interactions mediante interaction_id.';
+) COMMENT = 'Tabla de business data del sistema ConnectAPI. Almacena datos de negocio adicionales asociados a interacciones en formato key-value. Relación lógica con interactions mediante interaction_id. PRIMARY KEY compuesto (interaction_id, business_data_key).';
 
 -- Tabla de logging de requests al API
 -- Almacena un log de todas las peticiones realizadas al API de ConnectAPI para auditoría y análisis
-CREATE COLUMNSTORE TABLE IF NOT EXISTS api_requests (
+-- PRIMARY KEY autoincremental (id) ya que no hay una columna única natural para esta tabla de logging
+CREATE TABLE IF NOT EXISTS api_requests (
     id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'ID interno autoincremental de la tabla',
     endpoint VARCHAR(500) NOT NULL COMMENT 'Endpoint del API que fue llamado (ej: /v1/calls, /v1/users)',
     method VARCHAR(10) NOT NULL COMMENT 'Método HTTP utilizado (GET, POST, PUT, DELETE)',
@@ -244,4 +248,4 @@ CREATE COLUMNSTORE TABLE IF NOT EXISTS api_requests (
     KEY (method) COMMENT 'Índice para filtrar por método HTTP',
     KEY (status_code) COMMENT 'Índice para filtrar por código de estado',
     SORT KEY (timestamp) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha'
-) COMMENT = 'Tabla de logging de requests al API de ConnectAPI. Almacena un log de todas las peticiones realizadas al API para auditoría, análisis de uso y debugging.';
+) COMMENT = 'Tabla de logging de requests al API de ConnectAPI. Almacena un log de todas las peticiones realizadas al API para auditoría, análisis de uso y debugging. PRIMARY KEY autoincremental (id) ya que no hay una columna única natural.';

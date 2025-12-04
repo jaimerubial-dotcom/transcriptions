@@ -22,10 +22,25 @@ Deben coincidir **exactamente** (incluyendo mayúsculas/minúsculas) entre:
 ### Tipo de Tabla: COLUMNSTORE
 
 **Todas las tablas son COLUMNSTORE** (almacenadas en disco, optimizadas para análisis):
-- Se especifica con `CREATE COLUMNSTORE TABLE` (sintaxis correcta de SingleStore)
+- Por defecto, SingleStore crea tablas COLUMNSTORE, no es necesario especificarlo explícitamente
+- Se usa `CREATE TABLE` (sin especificar COLUMNSTORE, es el default)
 - Optimizadas para consultas analíticas y grandes volúmenes de datos
 - Los datos se almacenan en formato columnar para mejor compresión y rendimiento
 - No son tablas en memoria, se almacenan en disco de forma persistente
+
+### REFERENCE TABLES vs SHARDED TABLES
+
+**REFERENCE TABLES** (para tablas pequeñas):
+- Tablas pequeñas (users, groups, profiles) usan `CREATE REFERENCE TABLE`
+- Se replican en todos los nodos del cluster
+- No necesitan shard key
+- Permiten UNIQUE keys sin restricciones de shard key
+
+**SHARDED TABLES** (para tablas grandes):
+- Tablas grandes (interactions, recordings, events, etc.) usan `CREATE TABLE`
+- Se distribuyen entre nodos usando shard key (automáticamente el PRIMARY KEY)
+- Las UNIQUE keys deben incluir todas las columnas del shard key
+- Solución: Usar la columna única como PRIMARY KEY directamente (no id autoincremental + UNIQUE)
 
 ### Restricciones de Índices
 
@@ -33,6 +48,16 @@ Deben coincidir **exactamente** (incluyendo mayúsculas/minúsculas) entre:
 - Las columnas con `UNIQUE` ya crean un índice implícito
 - No se deben crear índices adicionales en columnas UNIQUE
 - Ejemplo: `user_id VARCHAR(255) NOT NULL UNIQUE` ya tiene índice, no crear `INDEX idx_user_id (user_id)`
+
+### Restricciones de UNIQUE Keys con SHARD KEY
+
+**Las UNIQUE keys deben incluir todas las columnas del SHARD KEY**:
+- El SHARD KEY se crea automáticamente usando el PRIMARY KEY
+- Si tienes `PRIMARY KEY (id)` y `UNIQUE KEY (user_id)`, causará error
+- Solución 1: Para tablas pequeñas, usar `CREATE REFERENCE TABLE` (replicada, no necesita shard key)
+- Solución 2: Para tablas grandes, usar la columna única como PRIMARY KEY directamente
+  - En lugar de: `id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id VARCHAR(255) UNIQUE`
+  - Usar: `user_id VARCHAR(255) PRIMARY KEY`
 
 ### Foreign Keys
 
@@ -109,7 +134,9 @@ Esta documentación permite a herramientas de AI y análisis entender la estruct
 ## Notas Importantes
 
 - **SingleStore NO soporta FOREIGN KEY constraints**: Aunque puedes definir foreign keys en el esquema, SingleStore NO las ejecuta. Las relaciones son lógicas y deben manejarse a nivel de aplicación.
-- **Sintaxis correcta**: Todas las tablas usan `CREATE COLUMNSTORE TABLE` (no `CREATE TABLE ... USING CLUSTERED COLUMNSTORE`)
+- **Sintaxis correcta**: 
+  - Tablas pequeñas (users, groups, profiles): `CREATE REFERENCE TABLE` (replicada, no necesita shard key)
+  - Tablas grandes (interactions, recordings, events, etc.): `CREATE TABLE` (COLUMNSTORE es el default, no es necesario especificarlo)
 - Todas las tablas usan `utf8mb4` para soportar caracteres Unicode completos
 - Los índices están optimizados para las consultas más comunes (JOINs, filtros, etc.)
 - La tabla `interactions` es la tabla central que relaciona lógicamente con todas las demás
