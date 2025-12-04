@@ -1,4 +1,8 @@
 -- Tabla para almacenar usuarios
+--
+-- IMPORTANTE: SingleStore NO soporta múltiples índices HASH en las mismas columnas.
+-- Las columnas UNIQUE (user_id, os_login) ya crean índices implícitos.
+-- Esta tabla es COLUMNSTORE (almacenada en disco, no en memoria).
 
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -11,8 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     status VARCHAR(50),
     created_at DATETIME,
     last_login DATETIME,
-    INDEX idx_user_id (user_id),
-    INDEX idx_os_login (os_login),
-    INDEX idx_email (email),
-    INDEX idx_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    KEY (email),
+    KEY (status),
+    SORT KEY (created_at)
+) USING CLUSTERED COLUMNSTORE;

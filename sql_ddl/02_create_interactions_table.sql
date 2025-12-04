@@ -1,5 +1,11 @@
 -- Tabla principal para almacenar interacciones/llamadas
 -- Esta es la tabla central que relaciona con todas las demás
+--
+-- IMPORTANTE: 
+-- - SingleStore NO soporta FOREIGN KEY constraints. Las relaciones son lógicas.
+-- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
+-- - interaction_id es UNIQUE, por lo que ya tiene un índice implícito.
+-- - Esta tabla es COLUMNSTORE (almacenada en disco, no en memoria).
 
 CREATE TABLE IF NOT EXISTS interactions (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -29,15 +35,15 @@ CREATE TABLE IF NOT EXISTS interactions (
     complete_id VARCHAR(255),
     created_at DATETIME,
     updated_at DATETIME,
-    INDEX idx_interaction_id (interaction_id),
-    INDEX idx_call_id (call_id),
-    INDEX idx_external_call_id (external_call_id),
-    INDEX idx_os_login (os_login),
-    INDEX idx_user_id (user_id),
-    INDEX idx_complete_id (complete_id),
-    INDEX idx_start_time (start_time),
-    INDEX idx_category (category),
-    INDEX idx_status (status),
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL ON UPDATE CASCADE,
-    FOREIGN KEY (os_login) REFERENCES users(os_login) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    KEY (call_id),
+    KEY (external_call_id),
+    KEY (os_login),
+    KEY (user_id),
+    KEY (complete_id),
+    KEY (category),
+    KEY (status),
+    SORT KEY (start_time)
+    -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
+    -- Las relaciones user_id -> users(user_id) y os_login -> users(os_login)
+    -- son lógicas y deben manejarse a nivel de aplicación.
+) USING CLUSTERED COLUMNSTORE;

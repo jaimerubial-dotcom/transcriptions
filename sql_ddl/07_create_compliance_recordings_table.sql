@@ -1,4 +1,10 @@
 -- Tabla para almacenar grabaciones de compliance
+--
+-- IMPORTANTE: 
+-- - SingleStore NO soporta FOREIGN KEY constraints. Las relaciones son lógicas.
+-- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
+-- - recording_id es UNIQUE, por lo que ya tiene un índice implícito.
+-- - Esta tabla es COLUMNSTORE (almacenada en disco, no en memoria).
 
 CREATE TABLE IF NOT EXISTS compliance_recordings (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -9,9 +15,10 @@ CREATE TABLE IF NOT EXISTS compliance_recordings (
     status VARCHAR(50),
     archived_at DATETIME,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_recording_id (recording_id),
-    INDEX idx_compliance_type (compliance_type),
-    INDEX idx_interaction_id (interaction_id),
-    INDEX idx_call_id (call_id),
-    FOREIGN KEY (interaction_id) REFERENCES interactions(interaction_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    KEY (compliance_type),
+    KEY (interaction_id),
+    KEY (call_id),
+    SORT KEY (archived_at)
+    -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
+    -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
+) USING CLUSTERED COLUMNSTORE;

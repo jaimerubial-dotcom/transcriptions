@@ -1,4 +1,10 @@
 -- Tabla para almacenar eventos
+--
+-- IMPORTANTE: 
+-- - SingleStore NO soporta FOREIGN KEY constraints. Las relaciones son lógicas.
+-- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
+-- - event_id es UNIQUE, por lo que ya tiene un índice implícito.
+-- - Esta tabla es COLUMNSTORE (almacenada en disco, no en memoria).
 
 CREATE TABLE IF NOT EXISTS events (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -13,13 +19,13 @@ CREATE TABLE IF NOT EXISTS events (
     timestamp DATETIME,
     metadata JSON,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_event_id (event_id),
-    INDEX idx_event_type (event_type),
-    INDEX idx_severity (severity),
-    INDEX idx_interaction_id (interaction_id),
-    INDEX idx_call_id (call_id),
-    INDEX idx_user_id (user_id),
-    INDEX idx_timestamp (timestamp),
-    FOREIGN KEY (interaction_id) REFERENCES interactions(interaction_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    KEY (event_type),
+    KEY (severity),
+    KEY (interaction_id),
+    KEY (call_id),
+    KEY (user_id),
+    SORT KEY (timestamp)
+    -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
+    -- Las relaciones interaction_id -> interactions(interaction_id) y user_id -> users(user_id)
+    -- son lógicas y deben manejarse a nivel de aplicación.
+) USING CLUSTERED COLUMNSTORE;

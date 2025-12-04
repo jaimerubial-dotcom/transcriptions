@@ -2,14 +2,15 @@
 
 Este directorio contiene los scripts DDL para crear la estructura de base de datos en SingleStore.
 
-## IMPORTANTE: Case-Sensitive
+## IMPORTANTE: Características de SingleStore
+
+### Case-Sensitive
 
 **SingleStore es case-sensitive**. Todos los nombres de:
 - Bases de datos
 - Tablas
 - Columnas
 - Índices
-- Foreign keys
 
 Deben coincidir **exactamente** (incluyendo mayúsculas/minúsculas) entre:
 - Los DDLs en este directorio
@@ -17,6 +18,27 @@ Deben coincidir **exactamente** (incluyendo mayúsculas/minúsculas) entre:
 - La configuración de la base de datos
 
 **Ejemplo**: Si en el DDL se define `interactions` (minúsculas), NO usar `Interactions` o `INTERACTIONS` en las queries.
+
+### Tipo de Tabla: COLUMNSTORE
+
+**Todas las tablas son COLUMNSTORE** (almacenadas en disco, no en memoria):
+- Se especifica con `USING CLUSTERED COLUMNSTORE` al final de cada CREATE TABLE
+- Optimizadas para consultas analíticas y grandes volúmenes de datos
+- Los datos se almacenan en formato columnar para mejor compresión
+
+### Restricciones de Índices
+
+**SingleStore NO soporta múltiples índices HASH en las mismas columnas**:
+- Las columnas con `UNIQUE` ya crean un índice implícito
+- No se deben crear índices adicionales en columnas UNIQUE
+- Ejemplo: `user_id VARCHAR(255) NOT NULL UNIQUE` ya tiene índice, no crear `INDEX idx_user_id (user_id)`
+
+### Foreign Keys
+
+**SingleStore NO soporta la ejecución de FOREIGN KEY constraints**:
+- Aunque puedes definir foreign keys en el esquema, SingleStore NO las ejecuta
+- Las relaciones son lógicas y deben manejarse a nivel de aplicación
+- Los índices se mantienen para mejorar el rendimiento de JOINs
 
 ## Estructura de Tablas
 
@@ -36,11 +58,17 @@ Las tablas están diseñadas de forma relacional para permitir consultas eficien
 10. **business_data** - Datos de negocio relacionados con interacciones
 11. **api_requests** - Logging de requests al API
 
-### Relaciones
+### Relaciones Lógicas
 
-- `interactions` tiene foreign keys a `users` (user_id, os_login)
-- `recordings`, `compliance_recordings`, `playback_sessions`, `archives`, `events`, `business_data` tienen foreign keys a `interactions` (interaction_id)
-- `events` también tiene foreign key a `users` (user_id)
+**IMPORTANTE: SingleStore NO soporta la ejecución de FOREIGN KEY constraints.**
+
+Las relaciones entre tablas son **lógicas** y deben manejarse a nivel de aplicación:
+
+- `interactions` se relaciona con `users` mediante `user_id` y `os_login` (relaciones lógicas)
+- `recordings`, `compliance_recordings`, `playback_sessions`, `archives`, `events`, `business_data` se relacionan con `interactions` mediante `interaction_id` (relaciones lógicas)
+- `events` también se relaciona con `users` mediante `user_id` (relación lógica)
+
+Los índices se mantienen para mejorar el rendimiento de las consultas JOIN, pero la integridad referencial debe manejarse en el código de la aplicación.
 
 ## Instalación
 
@@ -67,9 +95,11 @@ Ejecutar en orden:
 11. `11_create_business_data_table.sql` - Crear tabla de business data
 12. `12_create_api_requests_table.sql` - Crear tabla de logging
 
-## Notas
+## Notas Importantes
 
+- **SingleStore NO soporta FOREIGN KEY constraints**: Aunque puedes definir foreign keys en el esquema, SingleStore NO las ejecuta. Las relaciones son lógicas y deben manejarse a nivel de aplicación.
 - Todas las tablas usan `utf8mb4` para soportar caracteres Unicode completos
-- Los índices están optimizados para las consultas más comunes
-- Las foreign keys están configuradas con `ON DELETE CASCADE` o `ON DELETE SET NULL` según corresponda
-- La tabla `interactions` es la tabla central que relaciona con todas las demás
+- Los índices están optimizados para las consultas más comunes (JOINs, filtros, etc.)
+- La tabla `interactions` es la tabla central que relaciona lógicamente con todas las demás
+- **Case-sensitive**: SingleStore es case-sensitive. Todos los nombres de tablas y columnas deben coincidir exactamente.
+- **Integridad referencial**: Debe implementarse en el código de la aplicación (por ejemplo, en `connectapi_module/singlestore_db.py`)

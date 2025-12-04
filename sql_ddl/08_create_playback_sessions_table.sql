@@ -1,4 +1,10 @@
 -- Tabla para almacenar sesiones de reproducción
+--
+-- IMPORTANTE: 
+-- - SingleStore NO soporta FOREIGN KEY constraints. Las relaciones son lógicas.
+-- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
+-- - session_id es UNIQUE, por lo que ya tiene un índice implícito.
+-- - Esta tabla es COLUMNSTORE (almacenada en disco, no en memoria).
 
 CREATE TABLE IF NOT EXISTS playback_sessions (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -10,9 +16,10 @@ CREATE TABLE IF NOT EXISTS playback_sessions (
     stop_time DATETIME,
     stream_url TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_session_id (session_id),
-    INDEX idx_call_id (call_id),
-    INDEX idx_interaction_id (interaction_id),
-    INDEX idx_status (status),
-    FOREIGN KEY (interaction_id) REFERENCES interactions(interaction_id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    KEY (call_id),
+    KEY (interaction_id),
+    KEY (status),
+    SORT KEY (start_time)
+    -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
+    -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
+) USING CLUSTERED COLUMNSTORE;
