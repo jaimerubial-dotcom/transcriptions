@@ -5,7 +5,8 @@
 -- - SingleStore NO soporta la ejecución de FOREIGN KEY constraints.
 --   Las relaciones entre tablas son lógicas y deben manejarse a nivel de aplicación.
 -- - SingleStore NO soporta múltiples índices HASH en las mismas columnas.
---   Las columnas UNIQUE ya crean índices implícitos, no crear índices adicionales.
+--   Las columnas PRIMARY KEY y UNIQUE ya crean índices HASH implícitos.
+--   NO crear índices adicionales (KEY) en columnas que ya tienen PRIMARY KEY o UNIQUE.
 -- - Todas las tablas son COLUMNSTORE por defecto (almacenadas en disco, optimizadas para análisis).
 --   No es necesario especificar COLUMNSTORE explícitamente.
 -- - Las UNIQUE keys deben incluir todas las columnas del SHARD KEY.
@@ -32,7 +33,8 @@ CREATE REFERENCE TABLE IF NOT EXISTS users (
     last_login DATETIME COMMENT 'Fecha y hora del último inicio de sesión del usuario',
     KEY (email) COMMENT 'Índice para búsquedas por email',
     KEY (status) COMMENT 'Índice para filtrar por estado',
-    KEY (os_login) COMMENT 'Índice para búsquedas por os_login',
+    -- NOTA: user_id tiene índice implícito por ser PRIMARY KEY, os_login tiene índice implícito por ser UNIQUE
+    -- No crear KEY adicionales en estas columnas para evitar "Multiple HASH indices on the same columns"
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
 ) COMMENT = 'Tabla de usuarios del sistema ConnectAPI. Almacena información de usuarios que pueden iniciar sesión y realizar llamadas. Relación lógica con interactions mediante user_id y os_login. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
 
@@ -74,6 +76,8 @@ CREATE TABLE IF NOT EXISTS interactions (
     KEY (complete_id) COMMENT 'Índice para búsquedas por complete_id',
     KEY (category) COMMENT 'Índice para filtrar por categoría',
     KEY (status) COMMENT 'Índice para filtrar por estado',
+    -- NOTA: interaction_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en interaction_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (start_time) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de inicio'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- Las relaciones user_id -> users(user_id) y os_login -> users(os_login)
@@ -89,6 +93,8 @@ CREATE REFERENCE TABLE IF NOT EXISTS groups (
     description TEXT COMMENT 'Descripción del grupo y su propósito',
     created_at DATETIME COMMENT 'Fecha y hora de creación del grupo',
     KEY (group_name) COMMENT 'Índice para búsquedas por nombre',
+    -- NOTA: group_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en group_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
 ) COMMENT = 'Tabla de grupos de usuarios del sistema ConnectAPI. Almacena información de grupos organizacionales a los que pueden pertenecer los usuarios. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
 
@@ -101,6 +107,8 @@ CREATE REFERENCE TABLE IF NOT EXISTS profiles (
     description TEXT COMMENT 'Descripción del perfil y sus permisos',
     created_at DATETIME COMMENT 'Fecha y hora de creación del perfil',
     KEY (profile_name) COMMENT 'Índice para búsquedas por nombre',
+    -- NOTA: profile_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en profile_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
 ) COMMENT = 'Tabla de perfiles de usuarios del sistema ConnectAPI. Almacena información de perfiles/roles que definen permisos y configuraciones para los usuarios. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';
 
@@ -121,6 +129,8 @@ CREATE TABLE IF NOT EXISTS recordings (
     KEY (call_id) COMMENT 'Índice para JOINs con interactions por call_id',
     KEY (interaction_id) COMMENT 'Índice para JOINs con interactions por interaction_id',
     KEY (status) COMMENT 'Índice para filtrar por estado',
+    -- NOTA: recording_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en recording_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (start_time) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de inicio'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- Las relaciones interaction_id -> interactions(interaction_id) y call_id -> interactions(call_id)
@@ -142,6 +152,8 @@ CREATE TABLE IF NOT EXISTS compliance_recordings (
     KEY (compliance_type) COMMENT 'Índice para filtrar por tipo de compliance',
     KEY (interaction_id) COMMENT 'Índice para JOINs con interactions por interaction_id',
     KEY (call_id) COMMENT 'Índice para JOINs con interactions por call_id',
+    -- NOTA: recording_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en recording_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (archived_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de archivado'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
@@ -163,6 +175,8 @@ CREATE TABLE IF NOT EXISTS playback_sessions (
     KEY (call_id) COMMENT 'Índice para JOINs con interactions por call_id',
     KEY (interaction_id) COMMENT 'Índice para JOINs con interactions por interaction_id',
     KEY (status) COMMENT 'Índice para filtrar por estado',
+    -- NOTA: session_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en session_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (start_time) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de inicio'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
@@ -185,6 +199,8 @@ CREATE TABLE IF NOT EXISTS archives (
     KEY (call_id) COMMENT 'Índice para JOINs con interactions por call_id',
     KEY (interaction_id) COMMENT 'Índice para JOINs con interactions por interaction_id',
     KEY (status) COMMENT 'Índice para filtrar por estado',
+    -- NOTA: archive_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en archive_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (archived_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de archivado'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
@@ -211,6 +227,8 @@ CREATE TABLE IF NOT EXISTS events (
     KEY (interaction_id) COMMENT 'Índice para JOINs con interactions por interaction_id',
     KEY (call_id) COMMENT 'Índice para JOINs con interactions por call_id',
     KEY (user_id) COMMENT 'Índice para JOINs con users por user_id',
+    -- NOTA: event_id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en event_id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (timestamp) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha del evento'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- Las relaciones interaction_id -> interactions(interaction_id) y user_id -> users(user_id)
@@ -227,7 +245,8 @@ CREATE TABLE IF NOT EXISTS business_data (
     business_data_value TEXT COMMENT 'Valor del dato de negocio (puede ser texto, JSON, etc.)',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha y hora de creación del registro',
     PRIMARY KEY (interaction_id, business_data_key) COMMENT 'Clave primaria compuesta para garantizar unicidad por interacción y clave',
-    KEY (business_data_key) COMMENT 'Índice para búsquedas por clave',
+    -- NOTA: interaction_id y business_data_key están en el PRIMARY KEY compuesto, tienen índices implícitos
+    -- No crear KEY adicionales en estas columnas para evitar "Multiple HASH indices on the same columns"
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
@@ -247,5 +266,7 @@ CREATE TABLE IF NOT EXISTS api_requests (
     KEY (endpoint) COMMENT 'Índice para filtrar por endpoint',
     KEY (method) COMMENT 'Índice para filtrar por método HTTP',
     KEY (status_code) COMMENT 'Índice para filtrar por código de estado',
+    -- NOTA: id tiene índice implícito por ser PRIMARY KEY
+    -- No crear KEY adicional en id para evitar "Multiple HASH indices on the same columns"
     SORT KEY (timestamp) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha'
 ) COMMENT = 'Tabla de logging de requests al API de ConnectAPI. Almacena un log de todas las peticiones realizadas al API para auditoría, análisis de uso y debugging. PRIMARY KEY autoincremental (id) ya que no hay una columna única natural.';

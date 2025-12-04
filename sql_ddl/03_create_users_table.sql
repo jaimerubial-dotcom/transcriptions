@@ -20,6 +20,7 @@ CREATE REFERENCE TABLE IF NOT EXISTS users (
     last_login DATETIME COMMENT 'Fecha y hora del último inicio de sesión del usuario',
     KEY (email) COMMENT 'Índice para búsquedas por email',
     KEY (status) COMMENT 'Índice para filtrar por estado',
-    KEY (os_login) COMMENT 'Índice para búsquedas por os_login',
+    -- NOTA: user_id tiene índice implícito por ser PRIMARY KEY, os_login tiene índice implícito por ser UNIQUE
+    -- No crear KEY adicionales en estas columnas para evitar "Multiple HASH indices on the same columns"
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
 ) COMMENT = 'Tabla de usuarios del sistema ConnectAPI. Almacena información de usuarios que pueden iniciar sesión y realizar llamadas. Relación lógica con interactions mediante user_id y os_login. REFERENCE TABLE (replicada) para evitar problemas con shard keys.';

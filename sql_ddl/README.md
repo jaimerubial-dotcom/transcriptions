@@ -45,9 +45,12 @@ Deben coincidir **exactamente** (incluyendo mayúsculas/minúsculas) entre:
 ### Restricciones de Índices
 
 **SingleStore NO soporta múltiples índices HASH en las mismas columnas**:
-- Las columnas con `UNIQUE` ya crean un índice implícito
-- No se deben crear índices adicionales en columnas UNIQUE
-- Ejemplo: `user_id VARCHAR(255) NOT NULL UNIQUE` ya tiene índice, no crear `INDEX idx_user_id (user_id)`
+- Las columnas con `PRIMARY KEY` ya crean un índice HASH implícito
+- Las columnas con `UNIQUE` ya crean un índice HASH implícito
+- **NO crear índices adicionales (`KEY`) en columnas que ya tienen PRIMARY KEY o UNIQUE**
+- Ejemplo: Si tienes `os_login VARCHAR(255) NOT NULL UNIQUE`, NO crear `KEY (os_login)` adicional
+- Ejemplo: Si tienes `PRIMARY KEY (interaction_id, business_data_key)`, NO crear `KEY (business_data_key)` adicional
+- Los índices en otras columnas (que no son PRIMARY KEY ni UNIQUE) están permitidos y son recomendados para JOINs y filtros
 
 ### Restricciones de UNIQUE Keys con SHARD KEY
 

@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS business_data (
     business_data_value TEXT COMMENT 'Valor del dato de negocio (puede ser texto, JSON, etc.)',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha y hora de creación del registro',
     PRIMARY KEY (interaction_id, business_data_key) COMMENT 'Clave primaria compuesta para garantizar unicidad por interacción y clave',
-    KEY (business_data_key) COMMENT 'Índice para búsquedas por clave',
+    -- NOTA: interaction_id y business_data_key están en el PRIMARY KEY compuesto, tienen índices implícitos
+    -- No crear KEY adicionales en estas columnas para evitar "Multiple HASH indices on the same columns"
     SORT KEY (created_at) COMMENT 'Clave de ordenamiento para optimizar consultas por fecha de creación'
     -- NOTA: SingleStore no soporta FOREIGN KEY constraints.
     -- La relación interaction_id -> interactions(interaction_id) es lógica y debe manejarse a nivel de aplicación.
