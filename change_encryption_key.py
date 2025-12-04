@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Dict, Any
 from cryptography.fernet import Fernet
+from crypto_utils import CryptoManager
 
 
 class EncryptionKeyChanger:
@@ -34,41 +35,22 @@ class EncryptionKeyChanger:
     
     def _get_old_encryption_key(self) -> bytes:
         """
-        Obtiene la clave de encriptaci?n actual desde variable de entorno o archivo
+        Obtiene la clave de encriptación actual desde variable de entorno o archivo
+        Usa CryptoManager para garantizar que usa exactamente la misma lógica que el resto del sistema
         
         Returns:
-            bytes: Clave de encriptaci?n Fernet actual
+            bytes: Clave de encriptación Fernet actual
         """
-        # Intentar desde variable de entorno
-        env_key = os.getenv('ENCRYPTION_KEY')
-        if env_key:
-            try:
-                return base64.urlsafe_b64decode(env_key.encode())
-            except Exception as e:
-                raise ValueError(f"ENCRYPTION_KEY inv?lida: {e}")
-        
-        # Intentar desde archivo
-        if self.key_file.exists():
-            try:
-                with open(self.key_file, 'rb') as f:
-                    key_data = f.read()
-                    # Eliminar espacios en blanco y saltos de l?nea (CRLF, LF, CR)
-                    key_data = key_data.strip()
-                    # Decodificar a string si es necesario, luego decodificar base64
-                    try:
-                        # Intentar decodificar como UTF-8 primero (por si fue escrito en modo texto)
-                        key_str = key_data.decode('utf-8').strip()
-                        return base64.urlsafe_b64decode(key_str.encode())
-                    except (UnicodeDecodeError, AttributeError):
-                        # Si falla, asumir que ya est? en bytes y decodificar directamente
-                        return base64.urlsafe_b64decode(key_data)
-            except Exception as e:
-                raise ValueError(f"Error leyendo archivo de clave: {e}")
-        
-        raise ValueError(
-            "No se encontr? clave de encriptaci?n actual. "
-            "Establece la variable de entorno ENCRYPTION_KEY o crea el archivo .encryption_key"
-        )
+        try:
+            # Usar CryptoManager para obtener la clave - esto garantiza compatibilidad total
+            return CryptoManager._get_encryption_key()
+        except ValueError as e:
+            # Si falla, proporcionar un mensaje de error más descriptivo
+            raise ValueError(
+                f"No se pudo obtener la clave de encriptación actual: {e}. "
+                "Verifica que el archivo .encryption_key existe y contiene una clave válida, "
+                "o que la variable de entorno ENCRYPTION_KEY está configurada correctamente."
+            )
     
     def _decrypt_with_old_key(self, encrypted_value: str) -> str:
         """
@@ -84,13 +66,23 @@ class EncryptionKeyChanger:
             return encrypted_value
         
         try:
+            # Verificar que tenemos una clave válida
+            if self.old_key is None:
+                raise ValueError("La clave antigua no ha sido cargada")
+            
+            # Verificar que la clave tiene el tamaño correcto (32 bytes para Fernet)
+            if len(self.old_key) != 32:
+                raise ValueError(f"La clave antigua tiene un tamaño inválido: {len(self.old_key)} bytes (esperado: 32 bytes)")
+            
             encrypted_data = encrypted_value.replace('ENCRYPTED:', '')
             encrypted_bytes = base64.urlsafe_b64decode(encrypted_data.encode())
             fernet = Fernet(self.old_key)
             decrypted = fernet.decrypt(encrypted_bytes)
             return decrypted.decode()
         except Exception as e:
-            raise ValueError(f"Error desencriptando valor con clave antigua: {e}")
+            # Proporcionar información de debug útil
+            key_info = f"Tamaño clave: {len(self.old_key) if self.old_key else 'None'} bytes"
+            raise ValueError(f"Error desencriptando valor con clave antigua: {e}. {key_info}")
     
     def _encrypt_with_new_key(self, value: str) -> str:
         """
@@ -207,7 +199,14 @@ class EncryptionKeyChanger:
         print("[1/5] Obteniendo clave de encriptaci?n actual...")
         try:
             self.old_key = self._get_old_encryption_key()
-            print("  [OK] Clave actual encontrada")
+            print(f"  [OK] Clave actual encontrada (tamaño: {len(self.old_key)} bytes)")
+            # Verificar que la clave es válida intentando crear un objeto Fernet
+            try:
+                Fernet(self.old_key)
+                print("  [OK] Clave válida para Fernet")
+            except Exception as e:
+                print(f"  [ERROR] La clave no es válida para Fernet: {e}")
+                return False
         except ValueError as e:
             print(f"  [ERROR] {e}")
             return False

@@ -5,6 +5,7 @@ Usa Fernet (symmetric encryption) de la librería cryptography
 
 import os
 import base64
+import re
 from pathlib import Path
 from typing import Optional
 from cryptography.fernet import Fernet
@@ -34,9 +35,22 @@ class CryptoManager:
         env_key = os.getenv('ENCRYPTION_KEY')
         if env_key:
             try:
-                return base64.urlsafe_b64decode(env_key.encode())
-            except Exception:
-                raise ValueError("ENCRYPTION_KEY inválida. Debe ser una clave Fernet en base64.")
+                # Limpiar espacios en blanco
+                env_key = env_key.strip()
+                # Limpiar caracteres no válidos para base64url
+                env_key = re.sub(r'[^A-Za-z0-9\-_=]', '', env_key)
+                # Agregar padding si es necesario
+                missing_padding = len(env_key) % 4
+                if missing_padding:
+                    env_key += '=' * (4 - missing_padding)
+                decoded_key = base64.urlsafe_b64decode(env_key.encode())
+                # Verificar tamaño
+                if len(decoded_key) == 32:
+                    return decoded_key
+                else:
+                    raise ValueError(f"ENCRYPTION_KEY tiene tamaño incorrecto: {len(decoded_key)} bytes (esperado: 32 bytes)")
+            except Exception as e:
+                raise ValueError(f"ENCRYPTION_KEY inválida: {e}. Debe ser una clave Fernet en base64.")
         
         # Intentar desde archivo
         root_dir = Path(__file__).parent
@@ -45,16 +59,37 @@ class CryptoManager:
             try:
                 with open(key_file, 'rb') as f:
                     key_data = f.read()
-                    # Eliminar espacios en blanco y saltos de línea (CRLF, LF, CR)
+                    # Eliminar espacios en blanco y saltos de línea (CRLF, LF, CR, espacios, tabs)
                     key_data = key_data.strip()
-                    # Decodificar a string si es necesario, luego decodificar base64
+                    
+                    # Decodificar a string y limpiar
                     try:
-                        # Intentar decodificar como UTF-8 primero (por si fue escrito en modo texto)
                         key_str = key_data.decode('utf-8').strip()
-                        return base64.urlsafe_b64decode(key_str.encode())
-                    except (UnicodeDecodeError, AttributeError):
-                        # Si falla, asumir que ya está en bytes y decodificar directamente
-                        return base64.urlsafe_b64decode(key_data)
+                    except UnicodeDecodeError:
+                        # Si no se puede decodificar como UTF-8, tratar como bytes directamente
+                        key_str = key_data.decode('latin-1').strip()
+                    
+                    # Limpiar caracteres no válidos para base64url
+                    # Base64url usa: A-Z, a-z, 0-9, -, _ (y = para padding)
+                    key_str = re.sub(r'[^A-Za-z0-9\-_=]', '', key_str)
+                    
+                    # Agregar padding si es necesario (base64 requiere longitud múltiplo de 4)
+                    missing_padding = len(key_str) % 4
+                    if missing_padding:
+                        key_str += '=' * (4 - missing_padding)
+                    
+                    # Decodificar base64
+                    try:
+                        decoded_key = base64.urlsafe_b64decode(key_str.encode())
+                        # Verificar que la clave tiene el tamaño correcto (32 bytes para Fernet)
+                        if len(decoded_key) == 32:
+                            return decoded_key
+                        else:
+                            raise ValueError(f"Clave decodificada tiene tamaño incorrecto: {len(decoded_key)} bytes (esperado: 32 bytes)")
+                    except Exception as decode_error:
+                        raise ValueError(f"Error decodificando clave base64: {decode_error}. Longitud de la cadena: {len(key_str)}")
+            except ValueError:
+                raise
             except Exception as e:
                 raise ValueError(f"Error leyendo archivo de clave: {e}")
         
