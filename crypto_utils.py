@@ -269,10 +269,55 @@ class CryptoManager:
         Genera una nueva clave de encriptación Fernet
         
         Returns:
-            str: Clave en base64 para usar en ENCRYPTION_KEY
+            str: Clave en base64 para usar en ENCRYPTION_KEY (exactamente 44 caracteres)
         """
-        key = Fernet.generate_key()
-        return base64.urlsafe_b64encode(key).decode()
+        # Fernet.generate_key() devuelve bytes raw de 32 bytes
+        key_bytes = Fernet.generate_key()
+        
+        # Verificar que son exactamente 32 bytes
+        if len(key_bytes) != 32:
+            raise ValueError(f"Fernet.generate_key() devolvió {len(key_bytes)} bytes, esperado 32")
+        
+        # Codificar en base64url
+        encoded_bytes = base64.urlsafe_b64encode(key_bytes)
+        encoded = encoded_bytes.decode('utf-8')
+        
+        # Verificar que tiene exactamente 44 caracteres
+        if len(encoded) != 44:
+            # Si no tiene 44 caracteres, algo está mal
+            # Intentar decodificar para verificar que es válida
+            try:
+                decoded = base64.urlsafe_b64decode(encoded.encode())
+                if len(decoded) == 32:
+                    # Es válida pero tiene longitud incorrecta, usar solo los primeros 44
+                    if len(encoded) > 44:
+                        encoded = encoded[:44]
+                    else:
+                        raise ValueError(
+                            f"La clave codificada tiene {len(encoded)} caracteres, esperado 44. "
+                            f"Clave: {encoded}"
+                        )
+                else:
+                    raise ValueError(
+                        f"La clave decodificada tiene {len(decoded)} bytes, esperado 32. "
+                        f"Clave codificada: {encoded}"
+                    )
+            except Exception as e:
+                raise ValueError(
+                    f"Error procesando clave generada: {e}. "
+                    f"Longitud: {len(encoded)} caracteres. Clave: {encoded}"
+                )
+        
+        # Verificar que la clave decodificada es válida
+        try:
+            decoded_key = base64.urlsafe_b64decode(encoded.encode())
+            if len(decoded_key) != 32:
+                raise ValueError(f"Clave decodificada tiene {len(decoded_key)} bytes, esperado 32")
+            Fernet(decoded_key)  # Validar que es una clave Fernet válida
+        except Exception as e:
+            raise ValueError(f"La clave generada no es válida: {e}")
+        
+        return encoded
 
 
 def encrypt_value(value: str) -> str:
