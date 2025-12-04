@@ -21,10 +21,11 @@ Deben coincidir **exactamente** (incluyendo mayúsculas/minúsculas) entre:
 
 ### Tipo de Tabla: COLUMNSTORE
 
-**Todas las tablas son COLUMNSTORE** (almacenadas en disco, no en memoria):
-- Se especifica con `USING CLUSTERED COLUMNSTORE` al final de cada CREATE TABLE
+**Todas las tablas son COLUMNSTORE** (almacenadas en disco, optimizadas para análisis):
+- Se especifica con `CREATE COLUMNSTORE TABLE` (sintaxis correcta de SingleStore)
 - Optimizadas para consultas analíticas y grandes volúmenes de datos
-- Los datos se almacenan en formato columnar para mejor compresión
+- Los datos se almacenan en formato columnar para mejor compresión y rendimiento
+- No son tablas en memoria, se almacenan en disco de forma persistente
 
 ### Restricciones de Índices
 
@@ -95,9 +96,20 @@ Ejecutar en orden:
 11. `11_create_business_data_table.sql` - Crear tabla de business data
 12. `12_create_api_requests_table.sql` - Crear tabla de logging
 
+## Documentación y Comentarios
+
+**Todas las tablas y columnas tienen documentación completa** para uso con AI y herramientas de análisis:
+
+- **Comentarios a nivel de tabla**: Cada tabla tiene un `COMMENT = '...'` que describe su propósito y relaciones lógicas
+- **Comentarios a nivel de columna**: Cada columna tiene un `COMMENT '...'` que describe su propósito, formato y relaciones
+- **Comentarios en índices**: Cada índice tiene un `COMMENT '...'` que explica su propósito de optimización
+
+Esta documentación permite a herramientas de AI y análisis entender la estructura y propósito de cada elemento sin necesidad de consultar código externo.
+
 ## Notas Importantes
 
 - **SingleStore NO soporta FOREIGN KEY constraints**: Aunque puedes definir foreign keys en el esquema, SingleStore NO las ejecuta. Las relaciones son lógicas y deben manejarse a nivel de aplicación.
+- **Sintaxis correcta**: Todas las tablas usan `CREATE COLUMNSTORE TABLE` (no `CREATE TABLE ... USING CLUSTERED COLUMNSTORE`)
 - Todas las tablas usan `utf8mb4` para soportar caracteres Unicode completos
 - Los índices están optimizados para las consultas más comunes (JOINs, filtros, etc.)
 - La tabla `interactions` es la tabla central que relaciona lógicamente con todas las demás
