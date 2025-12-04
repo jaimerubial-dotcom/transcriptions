@@ -255,20 +255,47 @@ class Config:
         """Credenciales del servidor mock"""
         return self._config.get('mock_server', {}).get('credentials', {})
     
+    @property
+    def mock_server_client_url(self) -> str:
+        """URL para que los clientes se conecten al servidor mock (siempre localhost)"""
+        host = self.mock_server_host
+        # Si el host es 0.0.0.0, usar localhost para conexiones del cliente
+        if host == '0.0.0.0':
+            host = 'localhost'
+        return f"http://{host}:{self.mock_server_port}"
+    
     # ========================================================================
     # Métodos helper para compatibilidad con código existente
     # ========================================================================
     
-    def get_connectapi_config_dict(self) -> Dict:
-        """Retorna un diccionario compatible con ConnectAPIConfig"""
+    def get_connectapi_config_dict(self, use_mock: bool = False) -> Dict:
+        """
+        Retorna un diccionario compatible con ConnectAPIConfig
+        
+        Args:
+            use_mock: Si es True, usa la URL del mock server en lugar de la URL de producción
+        """
+        base_url = self.mock_server_client_url if use_mock else self.connectapi_base_url
+        # Si usamos mock, también usar las credenciales del mock server
+        if use_mock:
+            # Obtener las primeras credenciales del mock server
+            mock_creds = list(self.mock_server_credentials.items())
+            client_id = mock_creds[0][0] if mock_creds else "test_client"
+            client_secret = mock_creds[0][1] if mock_creds else "test_secret"
+            verify_ssl = False  # Mock server no usa SSL
+        else:
+            client_id = self.connectapi_client_id
+            client_secret = self.connectapi_client_secret
+            verify_ssl = self.connectapi_verify_ssl
+        
         return {
-            'base_url': self.connectapi_base_url,
-            'client_id': self.connectapi_client_id,
-            'client_secret': self.connectapi_client_secret,
+            'base_url': base_url,
+            'client_id': client_id,
+            'client_secret': client_secret,
             'token_url': self._config.get('connectapi', {}).get('token_url', '/oauth/token'),
             'api_version': self.connectapi_api_version,
             'timeout': self.connectapi_timeout,
-            'verify_ssl': self.connectapi_verify_ssl,
+            'verify_ssl': verify_ssl,
             'singlestore': {
                 'host': self.singlestore_host,
                 'port': self.singlestore_port,

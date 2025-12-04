@@ -10,6 +10,10 @@ import argparse
 import requests
 from pathlib import Path
 
+# Establecer variable de entorno para indicar que usamos mock server
+# Esto debe hacerse ANTES de importar ConnectAPIClient
+os.environ['USE_MOCK_SERVER'] = 'true'
+
 # Agregar el directorio del m?dulo al path
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -87,7 +91,8 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
             sys.path.insert(0, str(root_dir))
         from config import get_config
         _config = get_config()
-        base_url = f"http://{_config.mock_server_host}:{_config.mock_server_port}"
+        # Usar mock_server_client_url que siempre usa localhost para conexiones del cliente
+        base_url = _config.mock_server_client_url
         # Crear configuración compatible con ConnectAPIConfig
         config_path = None  # Usar configuración central
     except ImportError:
@@ -115,7 +120,10 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         
         # 3. Inicializar cliente y obtener credenciales de seguridad
         print("3. Inicializando cliente ConnectAPI con configuracion mock...")
-        client = ConnectAPIClient(config_path=str(config_path))
+        # La variable de entorno USE_MOCK_SERVER ya está establecida al inicio del archivo
+        # Si config_path es None, pasar None directamente (no convertir a string)
+        client_config_path = config_path if config_path is not None else None
+        client = ConnectAPIClient(config_path=client_config_path)
         print(f"   [OK] Cliente inicializado")
         print(f"   - Base URL: {client.config.base_url}")
         print(f"   - Client ID: {client.config.client_id}")

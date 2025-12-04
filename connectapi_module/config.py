@@ -33,16 +33,24 @@ class ConnectAPIConfig:
             config_path: Ruta al archivo de configuración. 
                         Si es None, usa la configuración central (config.json)
         """
+        # Normalizar config_path: si es None o la cadena "None", tratarlo como None
+        if config_path is None or (isinstance(config_path, str) and config_path.lower() == 'none'):
+            config_path = None
+        
         # Si se usa configuración central y no se especifica un path, usar la central
         if _USE_CENTRAL_CONFIG and config_path is None:
             try:
                 central_config = get_config()
-                self.config = central_config.get_connectapi_config_dict()
+                # Detectar si debemos usar mock: verificar variable de entorno primero
+                use_mock = os.getenv('USE_MOCK_SERVER', 'false').lower() == 'true'
+                
+                self.config = central_config.get_connectapi_config_dict(use_mock=use_mock)
                 self.config_path = central_config.config_path
                 return
-            except Exception:
+            except Exception as e:
                 # Si falla, intentar con archivo local
-                pass
+                import warnings
+                warnings.warn(f"No se pudo cargar configuración central: {e}. Usando fallback a archivo local.")
         
         # Fallback a archivo local si no hay configuración central o se especifica un path
         if config_path is None:
