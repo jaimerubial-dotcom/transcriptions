@@ -156,23 +156,23 @@ def generate_mock_transcript(category: str, lang: str, title: str) -> str:
     transcripts = {
         'onboarding': {
             'en': "Banker: Good morning, thank you for choosing our bank. How can I assist you today? Client: I'm interested in opening an account. Banker: Excellent! Let me gather some information from you.",
-            'es': "Banquero: Buenos días, bienvenido a nuestro banco. ¿En qué puedo ayudarle? Cliente: Estoy interesado en abrir una cuenta. Banquero: Excelente, déjeme recopilar algunos datos."
+            'es': "Banquero: Buenos dias, bienvenido a nuestro banco. En que puedo ayudarle? Cliente: Estoy interesado en abrir una cuenta. Banquero: Excelente, dejeme recopilar algunos datos."
         },
         'transfers': {
             'en': "Agent: Thank you for calling. How can I help you? Client: I need to make a transfer. Agent: I can help you with that. What's the amount?",
-            'es': "Agente: Gracias por llamar. ¿Cómo puedo ayudarle? Cliente: Necesito hacer una transferencia. Agente: Con gusto le ayudo. ¿Cuál es el monto?"
+            'es': "Agente: Gracias por llamar. Como puedo ayudarle? Cliente: Necesito hacer una transferencia. Agente: Con gusto le ayudo. Cual es el monto?"
         },
         'activity_report': {
             'en': "Banker: Good afternoon. I understand you'd like to discuss your portfolio? Client: Yes, I've been thinking about diversifying. Banker: That's a valid concern. Let me review your current situation.",
-            'es': "Banquero: Buenas tardes. Entiendo que quiere revisar su portafolio. Cliente: Sí, he estado pensando en diversificar. Banquero: Es una preocupación válida. Déjeme revisar su situación."
+            'es': "Banquero: Buenas tardes. Entiendo que quiere revisar su portafolio. Cliente: Si, he estado pensando en diversificar. Banquero: Es una preocupacion valida. Dejeme revisar su situacion."
         },
         'app_support': {
             'en': "Support: Thank you for calling technical support. How can I help you? Client: I'm having trouble with the mobile app. Support: I understand. Let me help you resolve this.",
-            'es': "Soporte: Gracias por llamar al soporte técnico. ¿Cómo puedo ayudarle? Cliente: Tengo problemas con la aplicación móvil. Soporte: Entiendo, le ayudo a resolverlo."
+            'es': "Soporte: Gracias por llamar al soporte tecnico. Como puedo ayudarle? Cliente: Tengo problemas con la aplicacion movil. Soporte: Entiendo, le ayudo a resolverlo."
         },
         'regulatory': {
             'en': "Banker: Hello, this is the compliance department. We need to update some information for regulatory purposes. Client: What information do you need?",
-            'es': "Banquero: Hola, departamento de cumplimiento. Necesitamos actualizar información por requisitos regulatorios. Cliente: ¿Qué información necesitan?"
+            'es': "Banquero: Hola, departamento de cumplimiento. Necesitamos actualizar informacion por requisitos regulatorios. Cliente: Que informacion necesitan?"
         }
     }
     
@@ -1690,7 +1690,7 @@ if __name__ == '__main__':
             print()
         except Exception as e:
             print(f"Warning: No se pudo generar estructura de datos mock: {e}")
-            print("Los datos se generarán en memoria al iniciar el servidor.")
+            print("Los datos se generaran en memoria al iniciar el servidor.")
             print()
     
     # Generar interactions.json desde audios si no existe
@@ -1717,7 +1717,7 @@ if __name__ == '__main__':
     print(f"Mock credentials: {list(MOCK_CREDENTIALS.keys())}")
     print("=" * 60)
     print("\nEndpoints REST disponibles:")
-    print("  AUTENTICACIÓN:")
+    print("  AUTENTICACION:")
     print("    POST /oauth/token - Obtener token OAuth2")
     print("    GET  /health - Health check")
     print("  CALL DISCOVERY SERVICE:")
@@ -1725,7 +1725,7 @@ if __name__ == '__main__':
     print("    GET  /v1/calls/<id> - Detalles de llamada")
     print("    GET  /v1/calls/search?q=query - Buscar llamadas")
     print("    GET  /v1/interactions - Lista de interacciones")
-    print("    GET  /v1/interactions/<id> - Detalles de interacción")
+    print("    GET  /v1/interactions/<id> - Detalles de interaccion")
     print("    GET  /v1/interactions/<id>/businessData - Business data")
     print("    GET  /v1/interactions/<id>/userInfo - User info")
     print("    GET  /v1/interactions/<id>/completeId - Complete ID")
@@ -1743,12 +1743,12 @@ if __name__ == '__main__':
     print("    GET  /v1/users/<id>/info - User info por User ID")
     print("  RECORDING CONTROL SERVICE:")
     print("    GET  /v1/recordings - Lista de grabaciones")
-    print("    GET  /v1/recordings/<id> - Grabación por ID")
-    print("    POST /v1/recordings/start - Iniciar grabación")
-    print("    POST /v1/recordings/<id>/stop - Detener grabación")
+    print("    GET  /v1/recordings/<id> - Grabacion por ID")
+    print("    POST /v1/recordings/start - Iniciar grabacion")
+    print("    POST /v1/recordings/<id>/stop - Detener grabacion")
     print("  COMPLIANCE RECORDING SERVICE:")
     print("    GET  /v1/compliance/recordings - Lista de grabaciones de compliance")
-    print("    GET  /v1/compliance/recordings/<id> - Grabación de compliance por ID")
+    print("    GET  /v1/compliance/recordings/<id> - Grabacion de compliance por ID")
     print("  PLAYBACK SERVICE:")
     print("    GET  /v1/playback/sessions - Lista de sesiones de reproducción")
     print("    GET  /v1/playback/sessions/<id> - Sesión de reproducción por ID")
@@ -1764,7 +1764,7 @@ if __name__ == '__main__':
     print("    GET  /v1/events/<id> - Evento por ID")
     print("    POST /v1/events/subscribe - Suscribir a eventos")
     print("\nEndpoints SOAP disponibles (todos los servicios):")
-    print("  POST /NICEConnectAPI/<service>.svc - Endpoints SOAP genéricos")
+    print("  POST /NICEConnectAPI/<service>.svc - Endpoints SOAP genericos")
     print("    Servicios: Login, UserAdministration, CallDiscovery, UserDataDiscovery,")
     print("               RecordingControl, ComplianceRecordingControl, Playback,")
     print("               Archiving, Events")

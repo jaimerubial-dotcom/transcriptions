@@ -97,14 +97,14 @@ class SingleStoreDB:
     
     def execute_insert(self, query: str, params: Optional[tuple] = None) -> int:
         """
-        Ejecuta una inserción y retorna el ID generado
+        Ejecuta una inserción y retorna el ID generado o número de filas afectadas
         
         Args:
             query: Query SQL INSERT
             params: Parámetros para la query
             
         Returns:
-            int: ID del registro insertado
+            int: ID del registro insertado (para tablas con auto-increment) o número de filas afectadas
         """
         if not self.connection:
             self.connect()
@@ -116,7 +116,11 @@ class SingleStoreDB:
             else:
                 cursor.execute(query)
             self.connection.commit()
-            return cursor.lastrowid
+            # Para tablas con auto-increment, lastrowid retorna el ID generado
+            # Para tablas sin auto-increment, lastrowid puede ser 0, pero rowcount indica filas afectadas
+            # Retornamos lastrowid si es > 0, sino rowcount (que siempre será >= 0)
+            result = cursor.lastrowid if cursor.lastrowid > 0 else cursor.rowcount
+            return result if result > 0 else 1  # Retornar al menos 1 si la inserción fue exitosa
         except Exception as e:
             self.connection.rollback()
             raise Exception(f"Error en inserción: {e}")

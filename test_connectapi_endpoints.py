@@ -1,6 +1,6 @@
 """
 Script de prueba para todos los endpoints de ConnectAPI
-Verifica que la autenticaci?n funcione correctamente y prueba TODOS los endpoints
+Verifica que la autenticacion funcione correctamente y prueba TODOS los endpoints
 disponibles en el servidor mock (REST y SOAP)
 """
 
@@ -62,7 +62,7 @@ def test_oauth_token(base_url, client_id, client_secret):
 
 def test_authentication_and_audio_consumption(persist_to_db: bool = False):
     """
-    Prueba la autenticaci?n y consumo de audios usando el m?dulo
+    Prueba la autenticacion y consumo de audios usando el modulo
     
     Args:
         persist_to_db: Si es True, intenta persistir los datos en SingleStore DB.
@@ -82,7 +82,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
     config_path = Path(__file__).parent / "connectapi_module" / "connectapi_config_mock.json"
     
     if not config_path.exists():
-        print(f"[ERROR] Error: No se encontr? el archivo de configuraci?n: {config_path}")
+        print(f"[ERROR] Error: No se encontro el archivo de configuracion: {config_path}")
         return False
     
     base_url = "http://localhost:5000"
@@ -103,7 +103,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print()
         
         # 3. Inicializar cliente y obtener credenciales de seguridad
-        print("3. Inicializando cliente ConnectAPI con configuraci?n mock...")
+        print("3. Inicializando cliente ConnectAPI con configuracion mock...")
         client = ConnectAPIClient(config_path=str(config_path))
         print(f"   [OK] Cliente inicializado")
         print(f"   - Base URL: {client.config.base_url}")
@@ -117,15 +117,15 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print(f"   [OK] Token OAuth obtenido exitosamente: {token[:30]}...")
         print(f"   - Token type: {client.auth._token_type}")
         print(f"   - Token completo: {token[:50]}...")
-        print(f"   [OK] El cliente usar? autom?ticamente este token en todas las peticiones")
-        print(f"   [OK] Todas las peticiones posteriores incluir?n: Authorization: Bearer {token[:30]}...")
+        print(f"   [OK] El cliente usara automaticamente este token en todas las peticiones")
+        print(f"   [OK] Todas las peticiones posteriores incluiran: Authorization: Bearer {token[:30]}...")
         test_results['module_auth'] = True
         print()
         
         # 4b. Inicializar conexi?n a SingleStore para persistencia (opcional)
         db = None
         if persist_to_db:
-            print("4b. Inicializando conexi?n a SingleStore para persistencia...")
+            print("4b. Inicializando conexion a SingleStore para persistencia...")
             try:
                 db = SingleStoreDB(client.config)
                 db.connect()
@@ -137,7 +137,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
             except Exception as e:
                 print(f"   [WARNING] No se pudo conectar a SingleStore: {e}")
                 print(f"   - Los datos no se persistir?n en la base de datos")
-                print(f"   - Verifica la configuraci?n en connectapi_config_mock.json")
+                print(f"   - Verifica la configuracion en connectapi_config_mock.json")
                 test_results['db_connection'] = False
                 db = None
             print()
@@ -158,7 +158,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print(f"   [OK] Llamadas obtenidas: {len(calls)}")
         print(f"   - Total disponible: {total_calls}")
         print(f"   - Count en respuesta: {count}")
-        print(f"   - Limit: {limit if limit else 'Sin l?mite'}")
+        print(f"   - Limit: {limit if limit else 'Sin limite'}")
         print(f"   - Offset: {offset}")
         
         # Verificar estructura de respuesta
@@ -208,7 +208,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print(f"   - Count en respuesta: {count}")
         test_results['get_interactions'] = len(interactions) > 0
         if interactions:
-            print(f"   - Primera interacci?n: {interactions[0].get('title', 'N/A')}")
+            print(f"   - Primera interaccion: {interactions[0].get('title', 'N/A')}")
             interaction_id = interactions[0].get('id')
             
             # 7a. GET /v1/interactions?osLogin=... - Filtrar por OS Login
@@ -231,15 +231,15 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
                     total_filtered = filtered_response.get('total', 0)
                     print(f"   [OK] Interacciones filtradas por External Call ID: {len(filtered_interactions)} (total: {total_filtered})")
                     
-                    # Verificar que al menos se encontró una interacción con ese externalCallId
+                    # Verificar que al menos se encontro una interaccion con ese externalCallId
                     if len(filtered_interactions) > 0:
-                        # Verificar que la interacción encontrada tiene el externalCallId correcto
+                        # Verificar que la interaccion encontrada tiene el externalCallId correcto
                         found_match = any(
                             item.get('externalCallId') == external_call_id 
                             for item in filtered_interactions
                         )
                         if found_match:
-                            print(f"   [OK] Se encontró al menos una interacción con externalCallId={external_call_id}")
+                            print(f"   [OK] Se encontro al menos una interaccion con externalCallId={external_call_id}")
                             test_results['get_interactions_by_external_call_id'] = True
                         else:
                             print(f"   [WARNING] Se encontraron interacciones pero ninguna tiene externalCallId={external_call_id}")
@@ -251,10 +251,10 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
                         # Buscar en todas las interacciones si existe ese externalCallId
                         all_external_ids = [item.get('externalCallId') for item in interactions if item.get('externalCallId')]
                         if external_call_id in all_external_ids:
-                            print(f"   [ERROR] El externalCallId existe pero el filtro no lo encontró")
+                            print(f"   [ERROR] El externalCallId existe pero el filtro no lo encontro")
                             test_results['get_interactions_by_external_call_id'] = False
                         else:
-                            print(f"   [WARNING] El externalCallId no existe en ninguna interacción disponible")
+                            print(f"   [WARNING] El externalCallId no existe en ninguna interaccion disponible")
                             # La prueba pasa si el endpoint responde correctamente
                             test_results['get_interactions_by_external_call_id'] = True
                 except Exception as e:
@@ -263,7 +263,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
                 print()
             else:
                 print("7b. Probando GET /v1/interactions?externalCallId=... (GetInteractionListByExternalCallId)...")
-                print(f"   [WARNING] No hay externalCallId en la primera interacción, probando con un valor de prueba...")
+                print(f"   [WARNING] No hay externalCallId en la primera interaccion, probando con un valor de prueba...")
                 # Probar con un externalCallId que no existe para verificar que el filtro funciona
                 test_external_id = "test_external_id_12345"
                 try:
@@ -277,12 +277,12 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
                     test_results['get_interactions_by_external_call_id'] = False
                 print()
             
-            # 7c. GET /v1/interactions/<id> - Detalles de interacci?n
-            print(f"7c. Probando GET /v1/interactions/<id> (Detalles de interacci?n: {interaction_id})...")
+            # 7c. GET /v1/interactions/<id> - Detalles de interaccion
+            print(f"7c. Probando GET /v1/interactions/<id> (Detalles de interaccion: {interaction_id})...")
             interaction_details = client.get_interaction_by_id(interaction_id)
-            print(f"   [OK] Interacci?n obtenida")
+            print(f"   [OK] Interaccion obtenida")
             print(f"   - ID: {interaction_details.get('id', 'N/A')}")
-            print(f"   - T?tulo: {interaction_details.get('title', 'N/A')}")
+            print(f"   - Titulo: {interaction_details.get('title', 'N/A')}")
             test_results['get_interaction_by_id'] = True
             print()
             
@@ -290,7 +290,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
             print(f"7d. Probando GET /v1/interactions/<id>/businessData (GetBusinessDataByInteractionId: {interaction_id})...")
             business_data_response = client.get_business_data_by_interaction_id(interaction_id)
             print(f"   [OK] Business data obtenido")
-            # El API real devuelve Category, Title, InteractionId (según implementación SOAP)
+            # El API real devuelve Category, Title, InteractionId (segun implementacion SOAP)
             category = business_data_response.get('Category') or business_data_response.get('category')
             title = business_data_response.get('Title') or business_data_response.get('title')
             interaction_id_bd = business_data_response.get('InteractionId') or business_data_response.get('interactionId')
@@ -358,9 +358,9 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         
         # 9. POST /v1/login - Login de usuario
         print("9. Probando POST /v1/login (ClientLogin)...")
-        # El login no requiere autenticaci?n OAuth, as? que lo probamos directamente
+        # El login no requiere autenticacion OAuth, asi que lo probamos directamente
         try:
-            # Hacer la petici?n directamente sin autenticaci?n
+            # Hacer la peticion directamente sin autenticacion
             login_url = f"{base_url}/v1/login"
             login_data = {
                 "username": "test_user",
@@ -480,7 +480,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print(f"   - Total: {recordings_response.get('total', 0)}")
         test_results['get_recordings'] = len(recordings) > 0
         if recordings:
-            print(f"   - Primera grabaci?n: {recordings[0].get('recordingId', 'N/A')}")
+            print(f"   - Primera grabacion: {recordings[0].get('recordingId', 'N/A')}")
             test_recording_id = recordings[0].get('recordingId')
         else:
             test_recording_id = None
@@ -490,7 +490,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         if test_recording_id:
             print(f"16. Probando GET /v1/recordings/<id> (Grabaci?n: {test_recording_id})...")
             recording_details = client.get_recording_by_id(test_recording_id)
-            print(f"   [OK] Grabaci?n obtenida")
+            print(f"   [OK] Grabacion obtenida")
             print(f"   - Status: {recording_details.get('status', 'N/A')}")
             test_results['get_recording_by_id'] = True
             print()
@@ -498,7 +498,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         # 17. POST /v1/recordings/start - Iniciar grabaci?n
         if calls:
             test_call_id = calls[0].get('id')
-            print(f"17. Probando POST /v1/recordings/start (Iniciar grabaci?n para call: {test_call_id})...")
+            print(f"17. Probando POST /v1/recordings/start (Iniciar grabacion para call: {test_call_id})...")
             start_response = client.start_recording(call_id=test_call_id)
             new_recording_id = start_response.get('recordingId')
             print(f"   [OK] Grabaci?n iniciada")
@@ -522,7 +522,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print(f"   [OK] Grabaciones de compliance obtenidas: {len(compliance_recordings)}")
         test_results['get_compliance_recordings'] = len(compliance_recordings) > 0
         if compliance_recordings:
-            print(f"   - Primera grabaci?n: {compliance_recordings[0].get('complianceType', 'N/A')}")
+            print(f"   - Primera grabacion: {compliance_recordings[0].get('complianceType', 'N/A')}")
         print()
         
         # ========================================================================
@@ -533,7 +533,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print("=" * 70)
         print()
         
-        # 19. GET /v1/playback/sessions - Lista de sesiones de reproducci?n
+        # 19. GET /v1/playback/sessions - Lista de sesiones de reproduccion
         print("19. Probando GET /v1/playback/sessions (Lista de sesiones de reproducci?n)...")
         playback_sessions_response = client.get_playback_sessions()
         playback_sessions = playback_sessions_response.get('data', [])
@@ -546,7 +546,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         # 20. POST /v1/playback/start - Iniciar reproducci?n
         if calls:
             test_call_id = calls[0].get('id')
-            print(f"20. Probando POST /v1/playback/start (Iniciar reproducci?n para call: {test_call_id})...")
+            print(f"20. Probando POST /v1/playback/start (Iniciar reproduccion para call: {test_call_id})...")
             playback_start_response = client.start_playback(call_id=test_call_id)
             playback_session_id = playback_start_response.get('sessionId')
             print(f"   [OK] Reproducci?n iniciada")
@@ -654,7 +654,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         
         for test_name, result in test_results.items():
             status = "[OK]" if result else "[ERROR]"
-            print(f"  {status} {test_name}: {'PAS?' if result else 'FALL?'}")
+            print(f"  {status} {test_name}: {'PASO' if result else 'FALLO'}")
         
         print()
         print("=" * 70)
@@ -677,7 +677,7 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print("    7. GET  /v1/interactions?osLogin=... - Filtrar por OS Login")
         print("    8. GET  /v1/interactions?externalCallId=... - Filtrar por External Call ID")
         print("    9. GET  /v1/interactions/byComplete?completeId=... - Por Complete ID")
-        print("    10. GET /v1/interactions/<id> - Detalles de interacci?n")
+        print("    10. GET /v1/interactions/<id> - Detalles de interaccion")
         print("    11. GET /v1/interactions/<id>/businessData - Business Data")
         print("    12. GET /v1/interactions/<id>/userInfo - User Info")
         print("    13. GET /v1/interactions/<id>/completeId - Complete ID")
@@ -693,12 +693,12 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print("  RECORDING CONTROL SERVICE:")
         print("    20. GET  /v1/recordings - Lista de grabaciones")
         print("    21. GET  /v1/recordings/<id> - Grabaci?n por ID")
-        print("    22. POST /v1/recordings/start - Iniciar grabaci?n")
+        print("    22. POST /v1/recordings/start - Iniciar grabacion")
         print("  COMPLIANCE RECORDING SERVICE:")
         print("    23. GET  /v1/compliance/recordings - Lista de grabaciones de compliance")
         print("  PLAYBACK SERVICE:")
         print("    24. GET  /v1/playback/sessions - Lista de sesiones de reproducci?n")
-        print("    25. POST /v1/playback/start - Iniciar reproducci?n")
+        print("    25. POST /v1/playback/start - Iniciar reproduccion")
         print("  ARCHIVING SERVICE:")
         print("    26. GET  /v1/archives - Lista de archivos archivados")
         print("    27. POST /v1/archives - Crear archivo")
@@ -708,35 +708,35 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
         print("    30. POST /v1/events/subscribe - Suscribir a eventos")
         print()
         print("Endpoints SOAP disponibles (todos los servicios):")
-        print("  - POST /NICEConnectAPI/<service>.svc - Endpoints SOAP genéricos")
+        print("  - POST /NICEConnectAPI/<service>.svc - Endpoints SOAP genericos")
         print("  - GET  /NICEConnectAPI/<service>.svc?wsdl - WSDL de cada servicio")
         print()
         
-        # Cerrar conexión a SingleStore
+        # Cerrar conexion a SingleStore
         if db:
             try:
                 db.disconnect()
-                print("[OK] Conexión a SingleStore cerrada")
+                print("[OK] Conexion a SingleStore cerrada")
             except Exception as e:
-                print(f"[WARNING] Error cerrando conexión a SingleStore: {e}")
+                print(f"[WARNING] Error cerrando conexion a SingleStore: {e}")
         
         return all_passed
         
     except FileNotFoundError as e:
         print(f"[ERROR] Error: Archivo no encontrado: {e}")
-        print("  Aseg?rate de que el archivo de configuraci?n existe en:")
+        print("  Asegurate de que el archivo de configuracion existe en:")
         print(f"  {config_path}")
         return False
     except ValueError as e:
-        print(f"[ERROR] Error de autenticaci?n o configuraci?n: {e}")
+        print(f"[ERROR] Error de autenticacion o configuracion: {e}")
         print("  Verifica que:")
-        print("  1. El servidor mock est? corriendo en http://localhost:5000")
+        print("  1. El servidor mock esta corriendo en http://localhost:5000")
         print("  2. Las credenciales en connectapi_config_mock.json sean correctas")
         print("  3. El servidor mock tenga las credenciales 'test_client' / 'test_secret' configuradas")
         return False
     except ConnectionError as e:
-        print(f"[ERROR] Error de conexi?n: {e}")
-        print("  Aseg?rate de que el servidor mock est? corriendo:")
+        print(f"[ERROR] Error de conexion: {e}")
+        print("  Asegurate de que el servidor mock esta corriendo:")
         print("  python connectapi_mock_server/app.py")
         return False
     except Exception as e:
@@ -754,18 +754,18 @@ if __name__ == "__main__":
 Ejemplos de uso:
   python test_connectapi_endpoints.py                    # Sin persistencia en DB
   python test_connectapi_endpoints.py --persist-db        # Con persistencia en SingleStore DB
-  python test_connectapi_endpoints.py --no-persist-db     # Sin persistencia (explícito)
+  python test_connectapi_endpoints.py --no-persist-db     # Sin persistencia (explicito)
         """
     )
     parser.add_argument(
         '--persist-db',
         action='store_true',
-        help='Habilita la persistencia de datos en SingleStore DB (requiere configuración de conexión)'
+        help='Habilita la persistencia de datos en SingleStore DB (requiere configuracion de conexion)'
     )
     parser.add_argument(
         '--no-persist-db',
         action='store_true',
-        help='Deshabilita explícitamente la persistencia en SingleStore DB (por defecto)'
+        help='Deshabilita explicitamente la persistencia en SingleStore DB (por defecto)'
     )
     
     args = parser.parse_args()
