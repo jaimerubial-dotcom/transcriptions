@@ -1,0 +1,299 @@
+"""
+Configuración central del sistema
+Carga todas las configuraciones desde un único archivo JSON centralizado
+Incluye: conexiones externas, rutas, modelos, y variables de entorno
+"""
+
+import json
+import os
+from typing import Dict, List, Optional, Tuple, Any
+from pathlib import Path
+
+
+class Config:
+    """Clase central para manejar toda la configuración del sistema"""
+    
+    _instance = None
+    _config = None
+    
+    def __new__(cls, config_path: Optional[str] = None):
+        """Singleton pattern para asegurar una única instancia de configuración"""
+        if cls._instance is None:
+            cls._instance = super(Config, cls).__new__(cls)
+            cls._instance._initialize(config_path)
+        return cls._instance
+    
+    def _initialize(self, config_path: Optional[str] = None):
+        """Inicializa la configuración desde el archivo JSON"""
+        if config_path is None:
+            # Buscar config.json en el directorio raíz del proyecto
+            root_dir = Path(__file__).parent
+            config_path = root_dir / "config.json"
+            if not config_path.exists():
+                # Intentar en el directorio actual
+                config_path = Path.cwd() / "config.json"
+        
+        self.config_path = Path(config_path)
+        self._config = self._load_config()
+        
+        # Calcular rutas absolutas basadas en root_directory
+        self._calculate_paths()
+    
+    def _load_config(self) -> Dict:
+        """Carga la configuración desde el archivo JSON"""
+        if not self.config_path.exists():
+            raise FileNotFoundError(
+                f"Archivo de configuración no encontrado: {self.config_path}\n"
+                f"Por favor, crea el archivo 'config.json' en el directorio raíz del proyecto."
+            )
+        
+        with open(self.config_path, 'r', encoding='utf-8') as f:
+            config = json.load(f)
+        
+        return config
+    
+    def _calculate_paths(self):
+        """Calcula las rutas absolutas basadas en root_directory"""
+        env = self._config.get('environment', {})
+        root_dir = env.get('root_directory', '')
+        base_dir = env.get('base_directory', '')
+        
+        # Si root_directory está vacío, usar el directorio del archivo config.json
+        if not root_dir:
+            root_dir = str(self.config_path.parent)
+        
+        # Si base_directory está vacío, usar root_directory
+        if not base_dir:
+            base_dir = root_dir
+        
+        self._root_directory = Path(root_dir)
+        self._base_directory = Path(base_dir)
+    
+    # ========================================================================
+    # Propiedades de entorno y rutas
+    # ========================================================================
+    
+    @property
+    def root_directory(self) -> Path:
+        """Directorio raíz del proyecto"""
+        return self._root_directory
+    
+    @property
+    def base_directory(self) -> Path:
+        """Directorio base del proyecto"""
+        return self._base_directory
+    
+    @property
+    def models_directory(self) -> Path:
+        """Directorio de modelos"""
+        path = self._config.get('paths', {}).get('models', 'models')
+        return self._root_directory / path
+    
+    @property
+    def temp_directory(self) -> Path:
+        """Directorio temporal"""
+        path = self._config.get('paths', {}).get('temp', 'temp')
+        return self._root_directory / path
+    
+    @property
+    def data_directory(self) -> Path:
+        """Directorio de datos"""
+        path = self._config.get('paths', {}).get('data', 'data')
+        return self._root_directory / path
+    
+    @property
+    def uploaded_recordings_directory(self) -> Path:
+        """Directorio de grabaciones subidas"""
+        path = self._config.get('paths', {}).get('uploaded_recordings', 'data/uploaded_recordings')
+        return self._root_directory / path
+    
+    @property
+    def converted_recordings_directory(self) -> Path:
+        """Directorio de grabaciones convertidas"""
+        path = self._config.get('paths', {}).get('converted_recordings', 'data/converted_audio_recordings')
+        return self._root_directory / path
+    
+    @property
+    def database_directory(self) -> Path:
+        """Directorio de base de datos"""
+        path = self._config.get('paths', {}).get('database', 'db')
+        return self._root_directory / path
+    
+    @property
+    def mock_data_directory(self) -> Path:
+        """Directorio de datos mock"""
+        path = self._config.get('paths', {}).get('mock_data', 'mock_data')
+        return self._base_directory / path
+    
+    @property
+    def audios_directory(self) -> Path:
+        """Directorio de archivos de audio"""
+        path = self._config.get('paths', {}).get('audios', 'mock_data/audios')
+        return self._base_directory / path
+    
+    # ========================================================================
+    # Propiedades de modelos
+    # ========================================================================
+    
+    @property
+    def speech_models(self) -> List[str]:
+        """Lista de modelos de speech disponibles"""
+        return self._config.get('models', {}).get('speech', {}).get('available', [])
+    
+    @property
+    def default_speech_model(self) -> str:
+        """Modelo de speech por defecto"""
+        return self._config.get('models', {}).get('speech', {}).get('default', 'openai/whisper-large-v3')
+    
+    @property
+    def speech_model_path(self) -> Path:
+        """Ruta del modelo de speech por defecto"""
+        return self.models_directory / self.default_speech_model
+    
+    @property
+    def summary_models(self) -> List[List[str]]:
+        """Lista de modelos de resumen disponibles"""
+        return self._config.get('models', {}).get('summary', {}).get('available', [])
+    
+    @property
+    def default_summary_model(self) -> List[str]:
+        """Modelo de resumen por defecto"""
+        return self._config.get('models', {}).get('summary', {}).get('default', ['QuantFactory/phi-3-mini-4k-instruct-gguf', 'Phi-3-mini-4k-instruct.Q5_0.gguf'])
+    
+    @property
+    def summary_model_path(self) -> Path:
+        """Ruta del modelo de resumen por defecto"""
+        return self.models_directory / self.default_summary_model[0]
+    
+    # ========================================================================
+    # Propiedades de ConnectAPI
+    # ========================================================================
+    
+    @property
+    def connectapi_base_url(self) -> str:
+        """URL base del servidor ConnectAPI"""
+        return self._config.get('connectapi', {}).get('base_url', '').rstrip('/')
+    
+    @property
+    def connectapi_client_id(self) -> str:
+        """Client ID para autenticación OAuth2"""
+        return self._config.get('connectapi', {}).get('client_id', '')
+    
+    @property
+    def connectapi_client_secret(self) -> str:
+        """Client Secret para autenticación OAuth2"""
+        return self._config.get('connectapi', {}).get('client_secret', '')
+    
+    @property
+    def connectapi_token_url(self) -> str:
+        """URL para obtener el token de acceso"""
+        token_path = self._config.get('connectapi', {}).get('token_url', '/oauth/token')
+        if token_path.startswith('/'):
+            return f"{self.connectapi_base_url}{token_path}"
+        return token_path
+    
+    @property
+    def connectapi_api_version(self) -> str:
+        """Versión de la API"""
+        return self._config.get('connectapi', {}).get('api_version', 'v1')
+    
+    @property
+    def connectapi_timeout(self) -> int:
+        """Timeout para las peticiones HTTP en segundos"""
+        return self._config.get('connectapi', {}).get('timeout', 30)
+    
+    @property
+    def connectapi_verify_ssl(self) -> bool:
+        """Si se debe verificar el certificado SSL"""
+        return self._config.get('connectapi', {}).get('verify_ssl', True)
+    
+    # ========================================================================
+    # Propiedades de SingleStore
+    # ========================================================================
+    
+    @property
+    def singlestore_host(self) -> str:
+        """Host de SingleStore"""
+        return self._config.get('singlestore', {}).get('host', 'localhost')
+    
+    @property
+    def singlestore_port(self) -> int:
+        """Puerto de SingleStore"""
+        return self._config.get('singlestore', {}).get('port', 3306)
+    
+    @property
+    def singlestore_user(self) -> str:
+        """Usuario de SingleStore"""
+        return self._config.get('singlestore', {}).get('user', 'root')
+    
+    @property
+    def singlestore_password(self) -> str:
+        """Contraseña de SingleStore"""
+        return self._config.get('singlestore', {}).get('password', '')
+    
+    @property
+    def singlestore_database(self) -> str:
+        """Base de datos de SingleStore"""
+        return self._config.get('singlestore', {}).get('database', 'connectapi')
+    
+    # ========================================================================
+    # Propiedades del Mock Server
+    # ========================================================================
+    
+    @property
+    def mock_server_host(self) -> str:
+        """Host del servidor mock"""
+        return self._config.get('mock_server', {}).get('host', '0.0.0.0')
+    
+    @property
+    def mock_server_port(self) -> int:
+        """Puerto del servidor mock"""
+        return self._config.get('mock_server', {}).get('port', 5000)
+    
+    @property
+    def mock_server_credentials(self) -> Dict[str, str]:
+        """Credenciales del servidor mock"""
+        return self._config.get('mock_server', {}).get('credentials', {})
+    
+    # ========================================================================
+    # Métodos helper para compatibilidad con código existente
+    # ========================================================================
+    
+    def get_connectapi_config_dict(self) -> Dict:
+        """Retorna un diccionario compatible con ConnectAPIConfig"""
+        return {
+            'base_url': self.connectapi_base_url,
+            'client_id': self.connectapi_client_id,
+            'client_secret': self.connectapi_client_secret,
+            'token_url': self._config.get('connectapi', {}).get('token_url', '/oauth/token'),
+            'api_version': self.connectapi_api_version,
+            'timeout': self.connectapi_timeout,
+            'verify_ssl': self.connectapi_verify_ssl,
+            'singlestore': {
+                'host': self.singlestore_host,
+                'port': self.singlestore_port,
+                'user': self.singlestore_user,
+                'password': self.singlestore_password,
+                'database': self.singlestore_database
+            }
+        }
+
+
+# Instancia global de configuración
+_config_instance: Optional[Config] = None
+
+
+def get_config(config_path: Optional[str] = None) -> Config:
+    """
+    Obtiene la instancia singleton de configuración
+    
+    Args:
+        config_path: Ruta al archivo de configuración (opcional)
+        
+    Returns:
+        Config: Instancia de configuración
+    """
+    global _config_instance
+    if _config_instance is None:
+        _config_instance = Config(config_path)
+    return _config_instance

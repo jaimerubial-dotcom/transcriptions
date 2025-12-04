@@ -1,6 +1,6 @@
 """
 Configuración del módulo ConnectAPI
-Carga las credenciales y configuración del servidor desde un archivo de configuración
+Carga las credenciales y configuración del servidor desde el archivo de configuración central
 """
 
 import json
@@ -8,18 +8,43 @@ import os
 from typing import Dict, Optional
 from pathlib import Path
 
+# Importar configuración central
+try:
+    import sys
+    from pathlib import Path as PathLib
+    # Agregar el directorio raíz al path si es necesario
+    root_dir = PathLib(__file__).parent.parent.parent
+    if str(root_dir) not in sys.path:
+        sys.path.insert(0, str(root_dir))
+    from config import get_config
+    _USE_CENTRAL_CONFIG = True
+except ImportError:
+    _USE_CENTRAL_CONFIG = False
+
 
 class ConnectAPIConfig:
     """Clase para manejar la configuración de ConnectAPI"""
     
     def __init__(self, config_path: Optional[str] = None):
         """
-        Inicializa la configuración desde un archivo JSON
+        Inicializa la configuración desde el archivo de configuración central o un archivo JSON específico
         
         Args:
             config_path: Ruta al archivo de configuración. 
-                        Si es None, busca 'connectapi_config.json' en el directorio actual
+                        Si es None, usa la configuración central (config.json)
         """
+        # Si se usa configuración central y no se especifica un path, usar la central
+        if _USE_CENTRAL_CONFIG and config_path is None:
+            try:
+                central_config = get_config()
+                self.config = central_config.get_connectapi_config_dict()
+                self.config_path = central_config.config_path
+                return
+            except Exception:
+                # Si falla, intentar con archivo local
+                pass
+        
+        # Fallback a archivo local si no hay configuración central o se especifica un path
         if config_path is None:
             # Buscar en el directorio del módulo o directorio actual
             module_dir = Path(__file__).parent

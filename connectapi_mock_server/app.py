@@ -22,23 +22,42 @@ from mock_data import get_mock_data_store
 app = Flask(__name__)
 CORS(app)
 
-# Configuración
-BASE_DIR = Path(__file__).parent.parent
-MOCK_DATA_DIR = BASE_DIR / "mock_data"
-AUDIOS_DIR = MOCK_DATA_DIR / "audios"
-MOCK_TOKENS = {}  # Almacena tokens válidos: {token: {expires_at, client_id}}
-MOCK_CREDENTIALS = {
-    # Credenciales por defecto para testing
-    "test_client": "test_secret",
-    # Se pueden agregar más desde archivo de configuración
-}
+# Importar configuración central
+try:
+    import sys
+    root_dir = Path(__file__).parent.parent.parent
+    if str(root_dir) not in sys.path:
+        sys.path.insert(0, str(root_dir))
+    from config import get_config
+    _config = get_config()
+    BASE_DIR = _config.base_directory
+    MOCK_DATA_DIR = _config.mock_data_directory
+    AUDIOS_DIR = _config.audios_directory
+    MOCK_CREDENTIALS = _config.mock_server_credentials.copy()
+    MOCK_SERVER_HOST = _config.mock_server_host
+    MOCK_SERVER_PORT = _config.mock_server_port
+    _USE_CENTRAL_CONFIG = True
+except ImportError:
+    # Fallback a configuración local si no hay configuración central
+    BASE_DIR = Path(__file__).parent.parent
+    MOCK_DATA_DIR = BASE_DIR / "mock_data"
+    AUDIOS_DIR = MOCK_DATA_DIR / "audios"
+    MOCK_CREDENTIALS = {
+        "test_client": "test_secret",
+    }
+    MOCK_SERVER_HOST = "0.0.0.0"
+    MOCK_SERVER_PORT = 5000
+    # Cargar credenciales desde archivo si existe
+    CONFIG_FILE = Path(__file__).parent / "mock_config.json"
+    if CONFIG_FILE.exists():
+        with open(CONFIG_FILE, 'r') as f:
+            config = json.load(f)
+            MOCK_CREDENTIALS.update(config.get('credentials', {}))
+            MOCK_SERVER_HOST = config.get('host', MOCK_SERVER_HOST)
+            MOCK_SERVER_PORT = config.get('port', MOCK_SERVER_PORT)
+    _USE_CENTRAL_CONFIG = False
 
-# Cargar credenciales desde archivo si existe
-CONFIG_FILE = Path(__file__).parent / "mock_config.json"
-if CONFIG_FILE.exists():
-    with open(CONFIG_FILE, 'r') as f:
-        config = json.load(f)
-        MOCK_CREDENTIALS.update(config.get('credentials', {}))
+MOCK_TOKENS = {}  # Almacena tokens válidos: {token: {expires_at, client_id}}
 
 # Cache de datos mock de llamadas
 MOCK_CALLS_CACHE = None
@@ -1769,8 +1788,8 @@ if __name__ == '__main__':
     print("               RecordingControl, ComplianceRecordingControl, Playback,")
     print("               Archiving, Events")
     print("  GET  /NICEConnectAPI/<service>.svc?wsdl - WSDL de cada servicio")
-    print("\nIniciando servidor en http://localhost:5000")
+    print(f"\nIniciando servidor en http://{MOCK_SERVER_HOST}:{MOCK_SERVER_PORT}")
     print("=" * 60)
     
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=True, host=MOCK_SERVER_HOST, port=MOCK_SERVER_PORT)
 

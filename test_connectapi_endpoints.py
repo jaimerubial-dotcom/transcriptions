@@ -79,13 +79,24 @@ def test_authentication_and_audio_consumption(persist_to_db: bool = False):
     print()
     
     # Configurar el cliente para usar el servidor mock
-    config_path = Path(__file__).parent / "connectapi_module" / "connectapi_config_mock.json"
-    
-    if not config_path.exists():
-        print(f"[ERROR] Error: No se encontro el archivo de configuracion: {config_path}")
-        return False
-    
-    base_url = "http://localhost:5000"
+    # Intentar usar configuración central primero
+    try:
+        import sys
+        root_dir = Path(__file__).parent
+        if str(root_dir) not in sys.path:
+            sys.path.insert(0, str(root_dir))
+        from config import get_config
+        _config = get_config()
+        base_url = f"http://{_config.mock_server_host}:{_config.mock_server_port}"
+        # Crear configuración compatible con ConnectAPIConfig
+        config_path = None  # Usar configuración central
+    except ImportError:
+        # Fallback a archivo local
+        config_path = Path(__file__).parent / "connectapi_module" / "connectapi_config_mock.json"
+        if not config_path.exists():
+            print(f"[ERROR] Error: No se encontro el archivo de configuracion: {config_path}")
+            return False
+        base_url = "http://localhost:5000"
     test_results = {}
     
     try:

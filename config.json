@@ -1,0 +1,68 @@
+{
+  "environment": {
+    "root_directory": "",
+    "base_directory": ""
+  },
+  "paths": {
+    "models": "models",
+    "temp": "temp",
+    "data": "data",
+    "uploaded_recordings": "data/uploaded_recordings",
+    "converted_recordings": "data/converted_audio_recordings",
+    "database": "db",
+    "mock_data": "mock_data",
+    "audios": "mock_data/audios"
+  },
+  "models": {
+    "speech": {
+      "available": [
+        "distil-whisper/distil-large-v3",
+        "distil-whisper/distil-large-v2",
+        "distil-whisper/distil-medium.en",
+        "distil-whisper/distil-small.en",
+        "openai/whisper-large-v3",
+        "openai/whisper-large-v2",
+        "openai/whisper-large-v1",
+        "openai/whisper-medium",
+        "openai/whisper-small"
+      ],
+      "default": "openai/whisper-large-v3"
+    },
+    "summary": {
+      "available": [
+        ["bartowski/Phi-3-medium-128k-instruct-GGUF", "Phi-3-medium-128k-instruct-Q6_K.gguf"],
+        ["bartowski/Phi-3-medium-128k-instruct-GGUF", "Phi-3-medium-128k-instruct-Q5_K_S.gguf"],
+        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q8_0.gguf"],
+        ["QuantFactory/Phi-3-mini-4k-instruct-GGUF", "Phi-3-mini-4k-instruct.Q5_0.gguf"],
+        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q5_0.gguf"],
+        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q5_1.gguf"],
+        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q5_K_M.gguf"],
+        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q6_K.gguf"]
+      ],
+      "default": ["QuantFactory/phi-3-mini-4k-instruct-gguf", "Phi-3-mini-4k-instruct.Q5_0.gguf"]
+    }
+  },
+  "connectapi": {
+    "base_url": "https://api.nice.com/connectapi",
+    "client_id": "your_client_id_here",
+    "client_secret": "your_client_secret_here",
+    "token_url": "/oauth/token",
+    "api_version": "v1",
+    "timeout": 30,
+    "verify_ssl": true
+  },
+  "singlestore": {
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "your_password_here",
+    "database": "connectapi"
+  },
+  "mock_server": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "credentials": {
+      "test_client": "test_secret"
+    }
+  }
+}
