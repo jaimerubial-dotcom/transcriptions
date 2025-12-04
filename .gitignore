@@ -17,7 +17,6 @@ generate_*.py
 test_audio_generation.py
 test_gtts.py
 test_ollama.py
-test_mock_server.py
 test_full_flow.py
 extract_*.py
 analyze_*.py
