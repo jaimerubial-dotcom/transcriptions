@@ -13,7 +13,6 @@ __pycache__/
 
 # Archivos intermedios de generación (no subir al repositorio)
 create_*.py
-generate_*.py
 test_audio_generation.py
 test_gtts.py
 test_ollama.py
