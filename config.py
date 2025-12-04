@@ -2,12 +2,22 @@
 Configuración central del sistema
 Carga todas las configuraciones desde un único archivo JSON centralizado
 Incluye: conexiones externas, rutas, modelos, y variables de entorno
+Desencripta automáticamente valores encriptados (prefijo ENCRYPTED:)
 """
 
 import json
 import os
 from typing import Dict, List, Optional, Tuple, Any
 from pathlib import Path
+
+# Importar utilidades de encriptación
+try:
+    from crypto_utils import CryptoManager
+    _CRYPTO_AVAILABLE = True
+except ImportError:
+    _CRYPTO_AVAILABLE = False
+    import warnings
+    warnings.warn("crypto_utils no disponible. Los valores encriptados no se desencriptarán.")
 
 
 class Config:
@@ -40,7 +50,10 @@ class Config:
         self._calculate_paths()
     
     def _load_config(self) -> Dict:
-        """Carga la configuración desde el archivo JSON"""
+        """
+        Carga la configuración desde el archivo JSON
+        Desencripta automáticamente valores con prefijo ENCRYPTED:
+        """
         if not self.config_path.exists():
             raise FileNotFoundError(
                 f"Archivo de configuración no encontrado: {self.config_path}\n"
@@ -50,7 +63,54 @@ class Config:
         with open(self.config_path, 'r', encoding='utf-8') as f:
             config = json.load(f)
         
+        # Desencriptar valores sensibles automáticamente
+        if _CRYPTO_AVAILABLE:
+            config = self._decrypt_config_values(config)
+        
         return config
+    
+    def _decrypt_config_values(self, config: Dict) -> Dict:
+        """
+        Desencripta valores encriptados en la configuración recursivamente
+        
+        Args:
+            config: Diccionario de configuración
+            
+        Returns:
+            Dict: Configuración con valores desencriptados
+        """
+        decrypted = {}
+        for key, value in config.items():
+            if isinstance(value, dict):
+                # Caso especial: mock_server.credentials es un dict de client_id: client_secret
+                if key == 'credentials':
+                    decrypted_creds = {}
+                    for cred_key, cred_value in value.items():
+                        if isinstance(cred_value, str) and cred_value.startswith('ENCRYPTED:'):
+                            try:
+                                decrypted_creds[cred_key] = CryptoManager.decrypt(cred_value)
+                            except Exception as e:
+                                import warnings
+                                warnings.warn(f"No se pudo desencriptar credentials['{cred_key}']: {e}. Usando valor encriptado.")
+                                decrypted_creds[cred_key] = cred_value
+                        else:
+                            decrypted_creds[cred_key] = cred_value
+                    decrypted[key] = decrypted_creds
+                else:
+                    # Recursión para diccionarios anidados
+                    decrypted[key] = self._decrypt_config_values(value)
+            elif isinstance(value, str) and value.startswith('ENCRYPTED:'):
+                # Desencriptar valor
+                try:
+                    decrypted[key] = CryptoManager.decrypt(value)
+                except Exception as e:
+                    import warnings
+                    warnings.warn(f"No se pudo desencriptar {key}: {e}. Usando valor encriptado.")
+                    decrypted[key] = value
+            else:
+                decrypted[key] = value
+        
+        return decrypted
     
     def _calculate_paths(self):
         """Calcula las rutas absolutas basadas en root_directory"""
@@ -252,7 +312,10 @@ class Config:
     
     @property
     def mock_server_credentials(self) -> Dict[str, str]:
-        """Credenciales del servidor mock"""
+        """
+        Credenciales del servidor mock
+        Los valores ya están desencriptados automáticamente en _load_config
+        """
         return self._config.get('mock_server', {}).get('credentials', {})
     
     @property

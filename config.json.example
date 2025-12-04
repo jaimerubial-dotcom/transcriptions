@@ -64,5 +64,6 @@
     "credentials": {
       "test_client": "test_secret"
     }
-  }
+  },
+  "_note": "Los valores password, client_secret y credentials pueden estar encriptados con prefijo ENCRYPTED:. Ver CRYPTO_README.md para más información."
 }

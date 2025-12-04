@@ -9,3 +9,6 @@ celery
 redis
 ffmpeg-python
 markdown
+cryptography
+singlestoredb
+flask-cors

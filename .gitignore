@@ -48,3 +48,7 @@ Thumbs.db
 # Environment variables
 .env.local
 .env.*.local
+
+# Encryption key (NO hacer commit de este archivo)
+.encryption_key
+config.json.backup
