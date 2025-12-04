@@ -35,22 +35,50 @@ class CryptoManager:
         env_key = os.getenv('ENCRYPTION_KEY')
         if env_key:
             try:
-                # Limpiar espacios en blanco
+                # Limpiar espacios en blanco al inicio y final
                 env_key = env_key.strip()
-                # Limpiar caracteres no válidos para base64url
-                env_key = re.sub(r'[^A-Za-z0-9\-_=]', '', env_key)
-                # Agregar padding si es necesario
-                missing_padding = len(env_key) % 4
+                
+                # Eliminar comillas si están presentes (pueden venir de export)
+                env_key = env_key.strip('"').strip("'")
+                
+                # Limpiar caracteres no válidos para base64url (solo mantener caracteres válidos)
+                # Base64url usa: A-Z, a-z, 0-9, -, _ (y = para padding)
+                env_key_clean = re.sub(r'[^A-Za-z0-9\-_=]', '', env_key)
+                
+                # Una clave Fernet en base64 tiene exactamente 44 caracteres
+                # Verificar longitud antes de agregar padding
+                if len(env_key_clean) == 44:
+                    # Tiene el tamaño correcto, no agregar padding
+                    key_to_decode = env_key_clean
+                elif len(env_key_clean) < 44:
+                    # Muy corta, probablemente falta algo
+                    raise ValueError(f"ENCRYPTION_KEY parece estar incompleta. Longitud: {len(env_key_clean)} caracteres (esperado: 44)")
+                else:
+                    # Más larga de lo esperado, podría tener padding extra o caracteres
+                    # Intentar con los primeros 44 caracteres
+                    key_to_decode = env_key_clean[:44]
+                
+                # Agregar padding solo si es necesario y la longitud no es múltiplo de 4
+                missing_padding = len(key_to_decode) % 4
                 if missing_padding:
-                    env_key += '=' * (4 - missing_padding)
-                decoded_key = base64.urlsafe_b64decode(env_key.encode())
-                # Verificar tamaño
+                    key_to_decode += '=' * (4 - missing_padding)
+                
+                # Decodificar base64
+                decoded_key = base64.urlsafe_b64decode(key_to_decode.encode())
+                
+                # Verificar tamaño (debe ser 32 bytes para Fernet)
                 if len(decoded_key) == 32:
                     return decoded_key
                 else:
-                    raise ValueError(f"ENCRYPTION_KEY tiene tamaño incorrecto: {len(decoded_key)} bytes (esperado: 32 bytes)")
+                    raise ValueError(
+                        f"ENCRYPTION_KEY decodificada tiene tamaño incorrecto: {len(decoded_key)} bytes "
+                        f"(esperado: 32 bytes). Longitud original: {len(env_key)} caracteres, "
+                        f"después de limpiar: {len(env_key_clean)} caracteres"
+                    )
+            except ValueError:
+                raise
             except Exception as e:
-                raise ValueError(f"ENCRYPTION_KEY inválida: {e}. Debe ser una clave Fernet en base64.")
+                raise ValueError(f"ENCRYPTION_KEY inválida: {e}. Debe ser una clave Fernet en base64 (44 caracteres).")
         
         # Intentar desde archivo
         root_dir = Path(__file__).parent
@@ -71,23 +99,40 @@ class CryptoManager:
                     
                     # Limpiar caracteres no válidos para base64url
                     # Base64url usa: A-Z, a-z, 0-9, -, _ (y = para padding)
-                    key_str = re.sub(r'[^A-Za-z0-9\-_=]', '', key_str)
+                    key_str_clean = re.sub(r'[^A-Za-z0-9\-_=]', '', key_str)
                     
-                    # Agregar padding si es necesario (base64 requiere longitud múltiplo de 4)
-                    missing_padding = len(key_str) % 4
+                    # Una clave Fernet en base64 tiene exactamente 44 caracteres
+                    # Verificar longitud antes de agregar padding
+                    if len(key_str_clean) == 44:
+                        # Tiene el tamaño correcto, no agregar padding
+                        key_to_decode = key_str_clean
+                    elif len(key_str_clean) < 44:
+                        # Muy corta, probablemente falta algo
+                        raise ValueError(f"Clave en archivo parece estar incompleta. Longitud: {len(key_str_clean)} caracteres (esperado: 44)")
+                    else:
+                        # Más larga de lo esperado, podría tener padding extra o caracteres
+                        # Intentar con los primeros 44 caracteres
+                        key_to_decode = key_str_clean[:44]
+                    
+                    # Agregar padding solo si es necesario y la longitud no es múltiplo de 4
+                    missing_padding = len(key_to_decode) % 4
                     if missing_padding:
-                        key_str += '=' * (4 - missing_padding)
+                        key_to_decode += '=' * (4 - missing_padding)
                     
                     # Decodificar base64
                     try:
-                        decoded_key = base64.urlsafe_b64decode(key_str.encode())
+                        decoded_key = base64.urlsafe_b64decode(key_to_decode.encode())
                         # Verificar que la clave tiene el tamaño correcto (32 bytes para Fernet)
                         if len(decoded_key) == 32:
                             return decoded_key
                         else:
-                            raise ValueError(f"Clave decodificada tiene tamaño incorrecto: {len(decoded_key)} bytes (esperado: 32 bytes)")
+                            raise ValueError(
+                                f"Clave decodificada tiene tamaño incorrecto: {len(decoded_key)} bytes "
+                                f"(esperado: 32 bytes). Longitud original: {len(key_str)} caracteres, "
+                                f"después de limpiar: {len(key_str_clean)} caracteres"
+                            )
                     except Exception as decode_error:
-                        raise ValueError(f"Error decodificando clave base64: {decode_error}. Longitud de la cadena: {len(key_str)}")
+                        raise ValueError(f"Error decodificando clave base64: {decode_error}. Longitud de la cadena: {len(key_to_decode)}")
             except ValueError:
                 raise
             except Exception as e:
