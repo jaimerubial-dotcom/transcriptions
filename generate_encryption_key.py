@@ -39,9 +39,16 @@ def main():
     response = input("¿Guardar la clave en archivo .encryption_key? (s/n): ")
     if response.lower() == 's':
         key_file = Path(__file__).parent / '.encryption_key'
+        # Verificar que la clave tiene exactamente 44 caracteres
+        if len(key) != 44:
+            print(f"[ERROR] La clave generada tiene {len(key)} caracteres, debería tener exactamente 44")
+            print(f"[ERROR] Esto indica un problema con la generación de la clave")
+            return
+        # Guardar la clave (debe tener exactamente 44 caracteres)
         with open(key_file, 'wb') as f:
             f.write(key.encode())
         print(f"[OK] Clave guardada en: {key_file}")
+        print(f"[INFO] Longitud de la clave guardada: {len(key)} caracteres")
         print()
         print("IMPORTANTE:")
         print("  - Este archivo está en .gitignore y NO se subirá al repositorio")
