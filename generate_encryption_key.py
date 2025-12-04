@@ -39,8 +39,8 @@ def main():
     response = input("¿Guardar la clave en archivo .encryption_key? (s/n): ")
     if response.lower() == 's':
         key_file = Path(__file__).parent / '.encryption_key'
-        with open(key_file, 'w', encoding='utf-8') as f:
-            f.write(key)
+        with open(key_file, 'wb') as f:
+            f.write(key.encode())
         print(f"[OK] Clave guardada en: {key_file}")
         print()
         print("IMPORTANTE:")

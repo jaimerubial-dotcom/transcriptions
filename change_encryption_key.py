@@ -1,9 +1,9 @@
 """
-Script para cambiar la clave de encriptación en todos los archivos que la utilizan
+Script para cambiar la clave de encriptaci?n en todos los archivos que la utilizan
 
 Este script:
 1. Desencripta todos los valores encriptados con la clave antigua
-2. Genera una nueva clave de encriptación
+2. Genera una nueva clave de encriptaci?n
 3. Reencripta todos los valores con la nueva clave
 4. Actualiza la clave en variable de entorno y/o archivo .encryption_key
 
@@ -20,7 +20,7 @@ from cryptography.fernet import Fernet
 
 
 class EncryptionKeyChanger:
-    """Clase para cambiar la clave de encriptación"""
+    """Clase para cambiar la clave de encriptaci?n"""
     
     def __init__(self, root_dir: Optional[Path] = None):
         if root_dir is None:
@@ -34,10 +34,10 @@ class EncryptionKeyChanger:
     
     def _get_old_encryption_key(self) -> bytes:
         """
-        Obtiene la clave de encriptación actual desde variable de entorno o archivo
+        Obtiene la clave de encriptaci?n actual desde variable de entorno o archivo
         
         Returns:
-            bytes: Clave de encriptación Fernet actual
+            bytes: Clave de encriptaci?n Fernet actual
         """
         # Intentar desde variable de entorno
         env_key = os.getenv('ENCRYPTION_KEY')
@@ -45,19 +45,28 @@ class EncryptionKeyChanger:
             try:
                 return base64.urlsafe_b64decode(env_key.encode())
             except Exception as e:
-                raise ValueError(f"ENCRYPTION_KEY inválida: {e}")
+                raise ValueError(f"ENCRYPTION_KEY inv?lida: {e}")
         
         # Intentar desde archivo
         if self.key_file.exists():
             try:
                 with open(self.key_file, 'rb') as f:
-                    key_data = f.read().strip()
-                    return base64.urlsafe_b64decode(key_data)
+                    key_data = f.read()
+                    # Eliminar espacios en blanco y saltos de l?nea (CRLF, LF, CR)
+                    key_data = key_data.strip()
+                    # Decodificar a string si es necesario, luego decodificar base64
+                    try:
+                        # Intentar decodificar como UTF-8 primero (por si fue escrito en modo texto)
+                        key_str = key_data.decode('utf-8').strip()
+                        return base64.urlsafe_b64decode(key_str.encode())
+                    except (UnicodeDecodeError, AttributeError):
+                        # Si falla, asumir que ya est? en bytes y decodificar directamente
+                        return base64.urlsafe_b64decode(key_data)
             except Exception as e:
                 raise ValueError(f"Error leyendo archivo de clave: {e}")
         
         raise ValueError(
-            "No se encontró clave de encriptación actual. "
+            "No se encontr? clave de encriptaci?n actual. "
             "Establece la variable de entorno ENCRYPTION_KEY o crea el archivo .encryption_key"
         )
     
@@ -154,10 +163,10 @@ class EncryptionKeyChanger:
                     else:
                         result[key] = value
                 elif isinstance(value, dict):
-                    # Recursión para diccionarios anidados
+                    # Recursi?n para diccionarios anidados
                     result[key] = self._update_encrypted_values(value, decrypted_values, new_path)
                 elif isinstance(value, list):
-                    # Recursión para listas
+                    # Recursi?n para listas
                     result[key] = self._update_encrypted_values(value, decrypted_values, new_path)
                 else:
                     result[key] = value
@@ -181,7 +190,7 @@ class EncryptionKeyChanger:
     
     def change_key(self, interactive: bool = True) -> bool:
         """
-        Cambia la clave de encriptación en todos los archivos
+        Cambia la clave de encriptaci?n en todos los archivos
         
         Args:
             interactive: Si es True, pregunta antes de hacer cambios
@@ -190,12 +199,12 @@ class EncryptionKeyChanger:
             bool: True si el cambio fue exitoso
         """
         print("=" * 60)
-        print("Cambio de Clave de Encriptación")
+        print("Cambio de Clave de Encriptaci?n")
         print("=" * 60)
         print()
         
         # 1. Obtener clave antigua
-        print("[1/5] Obteniendo clave de encriptación actual...")
+        print("[1/5] Obteniendo clave de encriptaci?n actual...")
         try:
             self.old_key = self._get_old_encryption_key()
             print("  [OK] Clave actual encontrada")
@@ -243,7 +252,7 @@ class EncryptionKeyChanger:
         
         # 5. Generar nueva clave
         print()
-        print("[4/5] Generando nueva clave de encriptación...")
+        print("[4/5] Generando nueva clave de encriptaci?n...")
         self.new_key = Fernet.generate_key()
         self.new_key_base64 = base64.urlsafe_b64encode(self.new_key).decode()
         print("  [OK] Nueva clave generada")
@@ -259,26 +268,26 @@ class EncryptionKeyChanger:
             print(f"  [ERROR] Error reencriptando: {e}")
             return False
         
-        # 7. Mostrar resumen y pedir confirmación
+        # 7. Mostrar resumen y pedir confirmaci?n
         print()
         print("=" * 60)
         print("RESUMEN DEL CAMBIO")
         print("=" * 60)
         print()
-        print(f"Valores que se actualizarán: {len(encrypted_values)}")
+        print(f"Valores que se actualizar?n: {len(encrypted_values)}")
         print()
-        print("Nueva clave de encriptación:")
+        print("Nueva clave de encriptaci?n:")
         print(f"  {self.new_key_base64}")
         print()
         print("IMPORTANTE:")
         print("  - Guarda esta nueva clave de forma segura")
-        print("  - Sin esta clave, NO podrás desencriptar los valores")
+        print("  - Sin esta clave, NO podr?s desencriptar los valores")
         print()
         
         if interactive:
-            response = input("¿Continuar con el cambio de clave? (s/n): ")
+            response = input("?Continuar con el cambio de clave? (s/n): ")
             if response.lower() != 's':
-                print("Operación cancelada.")
+                print("Operaci?n cancelada.")
                 return False
         
         # 8. Crear backup de config.json
@@ -309,19 +318,20 @@ class EncryptionKeyChanger:
         print("Actualizando archivo .encryption_key...")
         try:
             with open(self.key_file, 'wb') as f:
+                # Escribir sin salto de l?nea para evitar problemas entre Windows y Linux
                 f.write(self.new_key_base64.encode())
             print(f"  [OK] Archivo .encryption_key actualizado")
         except Exception as e:
             print(f"  [WARNING] Error actualizando .encryption_key: {e}")
-            print("  [INFO] Puedes actualizarlo manualmente más tarde")
+            print("  [INFO] Puedes actualizarlo manualmente m?s tarde")
         
         # 11. Mostrar instrucciones para variable de entorno
         print()
         print("=" * 60)
-        print("ACTUALIZACIÓN DE VARIABLE DE ENTORNO")
+        print("ACTUALIZACI?N DE VARIABLE DE ENTORNO")
         print("=" * 60)
         print()
-        print("Si usas variable de entorno ENCRYPTION_KEY, actualízala con:")
+        print("Si usas variable de entorno ENCRYPTION_KEY, actual?zala con:")
         print()
         print("Linux/Mac:")
         print(f'  export ENCRYPTION_KEY="{self.new_key_base64}"')
@@ -341,7 +351,7 @@ class EncryptionKeyChanger:
 
 
 def main():
-    """Función principal"""
+    """Funci?n principal"""
     try:
         changer = EncryptionKeyChanger()
         success = changer.change_key(interactive=True)
@@ -349,7 +359,7 @@ def main():
             sys.exit(1)
     except KeyboardInterrupt:
         print()
-        print("Operación cancelada por el usuario.")
+        print("Operaci?n cancelada por el usuario.")
         sys.exit(1)
     except Exception as e:
         print(f"[ERROR] Error inesperado: {e}")

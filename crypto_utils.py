@@ -44,8 +44,17 @@ class CryptoManager:
         if key_file.exists():
             try:
                 with open(key_file, 'rb') as f:
-                    key_data = f.read().strip()
-                    return base64.urlsafe_b64decode(key_data)
+                    key_data = f.read()
+                    # Eliminar espacios en blanco y saltos de línea (CRLF, LF, CR)
+                    key_data = key_data.strip()
+                    # Decodificar a string si es necesario, luego decodificar base64
+                    try:
+                        # Intentar decodificar como UTF-8 primero (por si fue escrito en modo texto)
+                        key_str = key_data.decode('utf-8').strip()
+                        return base64.urlsafe_b64decode(key_str.encode())
+                    except (UnicodeDecodeError, AttributeError):
+                        # Si falla, asumir que ya está en bytes y decodificar directamente
+                        return base64.urlsafe_b64decode(key_data)
             except Exception as e:
                 raise ValueError(f"Error leyendo archivo de clave: {e}")
         
@@ -57,6 +66,7 @@ class CryptoManager:
             new_key = Fernet.generate_key()
             # Guardar en archivo para referencia (NO hacer commit de este archivo)
             with open(key_file, 'wb') as f:
+                # Escribir sin salto de línea para evitar problemas entre Windows y Linux
                 f.write(base64.urlsafe_b64encode(new_key))
             print(f"[INFO] Clave generada y guardada en: {key_file}")
             print(f"[INFO] Para usar esta clave, establece la variable de entorno:")
