@@ -8,15 +8,23 @@ deben coincidir exactamente con los definidos en los DDLs (sql_ddl/).
 
 import singlestoredb as s2
 import json
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, TYPE_CHECKING
 from datetime import datetime
-from .config import ConnectAPIConfig
+
+if TYPE_CHECKING:
+    from .config import ConnectAPIConfig
+else:
+    # Import absoluto para evitar problemas en Linux
+    try:
+        from .config import ConnectAPIConfig
+    except ImportError:
+        from connectapi_module.config import ConnectAPIConfig
 
 
 class SingleStoreDB:
     """Clase para manejar operaciones con SingleStore"""
     
-    def __init__(self, config: ConnectAPIConfig):
+    def __init__(self, config: 'ConnectAPIConfig'):
         """
         Inicializa la conexión a SingleStore
         
