@@ -13,7 +13,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from connectapi_module.client import ConnectAPIClient
-from connectapi_module.config import ConnectAPIConfig
 from connectapi_module.singlestore_db import SingleStoreDB
 
 def test_health_check(base_url):
