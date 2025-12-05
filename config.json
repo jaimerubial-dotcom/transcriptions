@@ -72,7 +72,7 @@
   "connectapi": {
     "base_url": "https://api.nice.com/connectapi",
     "client_id": "your_client_id_here",
-    "client_secret": "ENCRYPTED:Z0FBQUFBQnBNWE9NT2dYZk1lSXNwN0x1b05ocEF3dUJWZzBsb21nZm5IaGJzU0RjTThsTWtGMmZOWnNhLWxPSHRmMGdLNzltVUxlUjI2RGhDMTNuN2xTdmJ3TUN3VE8xWFlmTkNTX0hGdjZmNExjSHdyNFFUdEE9",
+    "client_secret": "changeme_client_secret",
     "token_url": "/oauth/token",
     "api_version": "v1",
     "timeout": 30,
@@ -82,14 +82,14 @@
     "host": "localhost",
     "port": 3306,
     "user": "root",
-    "password": "ENCRYPTED:Z0FBQUFBQnBNWE9NM3JBYjZLSk9ROXpaNmpSS2kzRDBiVHFxcXA2bnEtY2FCNkFVQl9WRDhINEdlcVV4ZzZIMEhfcklfOC1jLVFvRTVJaUpEN3lWb2x6MklpMzlpUFJKWmNKSl9hRXZHeENsam4xRHFEQkhhdFk9",
+    "password": "changeme_password",
     "database": "connectapi"
   },
   "mock_server": {
     "host": "0.0.0.0",
     "port": 5000,
     "credentials": {
-      "test_client": "ENCRYPTED:Z0FBQUFBQnBNWE9NQ0o2U2xrQk1VVDJLM09LaVJKS0pLcEJnSEFHVm85cmpjSmUyUjVfSmxvRmw4bHp4ZjQ3MWxweUUwQWxSRktYUV9RV2RTM0owZzJram9WX3JsSjMtdWc9PQ=="
+      "test_client": "test_secret"
     }
   }
 }
