@@ -53,7 +53,7 @@ def start_celery_worker(gpu_id, concurrency=1, loglevel="info", detach=False):
     Inicia un worker de Celery en una GPU específica.
     
     Args:
-        gpu_id: ID de la GPU a usar (0, 1, 2, ...)
+        gpu_id: ID de la GPU a usar (0, 1, 2, ...) o None para CPU
         concurrency: Número de tareas concurrentes por worker
         loglevel: Nivel de logging
         detach: Si True, ejecutar en background
@@ -63,7 +63,20 @@ def start_celery_worker(gpu_id, concurrency=1, loglevel="info", detach=False):
     """
     # Configurar CUDA_VISIBLE_DEVICES para que solo vea esta GPU
     env = os.environ.copy()
-    env['CUDA_VISIBLE_DEVICES'] = str(gpu_id)
+    if gpu_id is not None:
+        env['CUDA_VISIBLE_DEVICES'] = str(gpu_id)
+    
+    # Crear directorio para logs si no existe
+    logs_dir = Path(__file__).parent / 'logs'
+    logs_dir.mkdir(exist_ok=True)
+    
+    # Archivos de log para este worker
+    if gpu_id is not None:
+        log_file = logs_dir / f'celery_worker_gpu{gpu_id}.log'
+        hostname = f"worker-gpu{gpu_id}@%h"
+    else:
+        log_file = logs_dir / 'celery_worker_cpu.log'
+        hostname = "worker-cpu@%h"
     
     # Comando para iniciar el worker
     cmd = [
@@ -73,32 +86,60 @@ def start_celery_worker(gpu_id, concurrency=1, loglevel="info", detach=False):
         "worker",
         "--loglevel", loglevel,
         "--concurrency", str(concurrency),
-        f"--hostname=worker-gpu{gpu_id}@%h"  # Nombre único para cada worker
+        f"--hostname={hostname}"  # Nombre único para cada worker
     ]
     
-    print(f"[INFO] Starting Celery worker for GPU {gpu_id}...")
+    print(f"[INFO] Starting Celery worker for GPU {gpu_id if gpu_id is not None else 'CPU'}...")
     print(f"       Command: {' '.join(cmd)}")
-    print(f"       CUDA_VISIBLE_DEVICES={gpu_id}")
+    if gpu_id is not None:
+        print(f"       CUDA_VISIBLE_DEVICES={gpu_id}")
+    print(f"       Log file: {log_file}")
     
     if detach:
-        # Ejecutar en background
-        process = subprocess.Popen(
-            cmd,
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            start_new_session=True
-        )
-        print(f"       Worker started in background (PID: {process.pid})")
-        return process
+        # Ejecutar en background con logs redirigidos a archivo
+        try:
+            # Abrir archivo de log en modo append para no sobrescribir si ya existe
+            log_handle = open(log_file, 'a', buffering=1)  # Line buffering, modo append
+            # Escribir separador en el log para indicar nuevo inicio
+            log_handle.write(f"\n{'='*60}\n")
+            log_handle.write(f"Worker started - GPU {gpu_id if gpu_id is not None else 'CPU'} - PID will be set after start\n")
+            log_handle.write(f"Command: {' '.join(cmd)}\n")
+            if gpu_id is not None:
+                log_handle.write(f"CUDA_VISIBLE_DEVICES={gpu_id}\n")
+            log_handle.write(f"{'='*60}\n\n")
+            log_handle.flush()
+            
+            process = subprocess.Popen(
+                cmd,
+                env=env,
+                stdout=log_handle,
+                stderr=subprocess.STDOUT,  # Redirigir stderr también a stdout
+                start_new_session=True
+            )
+            
+            # Escribir PID en el log
+            log_handle.write(f"Worker PID: {process.pid}\n")
+            log_handle.flush()
+            
+            print(f"       Worker started in background (PID: {process.pid})")
+            print(f"       Logs will be written to: {log_file}")
+            print(f"       View logs with: tail -f {log_file}")
+            # No cerrar el handle aquí, se cerrará cuando el proceso termine
+            # El handle se mantendrá abierto mientras el proceso esté vivo
+            return process
+        except Exception as e:
+            print(f"[ERROR] Failed to start worker: {e}")
+            import traceback
+            traceback.print_exc()
+            return None
     else:
-        # Ejecutar en foreground (bloqueante)
+        # Ejecutar en foreground (bloqueante) - los logs van a stdout
         try:
             subprocess.run(cmd, env=env, check=True)
         except KeyboardInterrupt:
-            print(f"\n[INFO] Worker on GPU {gpu_id} interrupted")
+            print(f"\n[INFO] Worker on GPU {gpu_id if gpu_id is not None else 'CPU'} interrupted")
         except subprocess.CalledProcessError as e:
-            print(f"[ERROR] Worker on GPU {gpu_id} failed: {e}")
+            print(f"[ERROR] Worker on GPU {gpu_id if gpu_id is not None else 'CPU'} failed: {e}")
             return None
         return None
 
@@ -208,8 +249,23 @@ def main():
         print("WORKERS STARTED")
         print("=" * 60)
         print(f"Started {len(processes)} worker(s) in background:")
+        logs_dir = Path(__file__).parent / 'logs'
         for gpu_id, process in processes:
-            print(f"  - GPU {gpu_id}: PID {process.pid}")
+            if gpu_id is not None:
+                log_file = logs_dir / f'celery_worker_gpu{gpu_id}.log'
+            else:
+                log_file = logs_dir / 'celery_worker_cpu.log'
+            print(f"  - GPU {gpu_id}: PID {process.pid}, Log: {log_file}")
+        print()
+        print("Log files location:")
+        print(f"  {logs_dir}/")
+        print()
+        print("To view logs in real-time:")
+        for gpu_id, _ in processes:
+            if gpu_id is not None:
+                print(f"  tail -f logs/celery_worker_gpu{gpu_id}.log  # GPU {gpu_id}")
+            else:
+                print(f"  tail -f logs/celery_worker_cpu.log  # CPU")
         print()
         print("To stop workers, use:")
         print("  python stop_celery_workers.py")
