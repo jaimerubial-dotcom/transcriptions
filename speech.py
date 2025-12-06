@@ -520,6 +520,25 @@ def get_speech_transcription(audio_path):
     if model is None:
         raise RuntimeError("Failed to load model")
 
+    # Verificar dtype del modelo INMEDIATAMENTE después de cargarlo
+    print(f"[DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====")
+    model_params = list(model.parameters())
+    if model_params:
+        first_param_dtype = model_params[0].dtype
+        all_model_dtypes = set(p.dtype for p in model_params if p.dtype.is_floating_point)
+        print(f"[DEBUG] Model dtype (first parameter): {first_param_dtype}")
+        print(f"[DEBUG] Model dtype (all floating point parameters): {all_model_dtypes}")
+        if torch.float16 in all_model_dtypes or torch.half in all_model_dtypes:
+            print(f"[DEBUG] ✓ Model is using float16/half precision")
+        elif torch.float32 in all_model_dtypes:
+            print(f"[DEBUG] ✓ Model is using float32 precision")
+        else:
+            print(f"[DEBUG] ⚠ Model is using unexpected dtype: {all_model_dtypes}")
+    else:
+        print(f"[DEBUG] ⚠ No parameters found in model!")
+    print(f"[DEBUG] Expected torch_dtype: {torch_dtype}")
+    print(f"[DEBUG] ============================================")
+
     # Cargar processor
     # Usar la misma ruta absoluta que para el modelo
     model_path = Path(SPEECH_MODEL_PATH)
@@ -620,34 +639,80 @@ def get_speech_transcription(audio_path):
         
         print(f"Transcribing {audio_path}...")
         
-        # Verificar dtype del modelo antes de crear el pipeline
-        # Verificar TODOS los parámetros, no solo el primero
+        # Verificar dtype del modelo ANTES de crear el pipeline
+        print(f"[DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====")
         model_params = list(model.parameters())
         if model_params:
             first_param_dtype = model_params[0].dtype
-            # Verificar si hay parámetros con dtype diferente
-            different_dtypes = set(p.dtype for p in model_params if p.dtype.is_floating_point)
-            print(f"[DEBUG] Model dtype check:")
-            print(f"       First parameter dtype: {first_param_dtype}")
-            print(f"       All floating point dtypes found: {different_dtypes}")
-            print(f"       Expected dtype: {torch_dtype}")
+            all_model_dtypes = set(p.dtype for p in model_params if p.dtype.is_floating_point)
+            print(f"[DEBUG] Model dtype (first parameter): {first_param_dtype}")
+            print(f"[DEBUG] Model dtype (all floating point): {all_model_dtypes}")
+            if torch.float16 in all_model_dtypes or torch.half in all_model_dtypes:
+                print(f"[DEBUG] ✓ Model is using float16/half precision")
+            elif torch.float32 in all_model_dtypes:
+                print(f"[DEBUG] ✓ Model is using float32 precision")
             
-            if len(different_dtypes) > 1 or (different_dtypes and torch_dtype not in different_dtypes):
-                print(f"[WARNING] Model has mixed dtypes! Converting all to {torch_dtype}...")
+            # Verificar si hay parámetros con dtype diferente
+            if len(all_model_dtypes) > 1:
+                print(f"[WARNING] Model has mixed dtypes: {all_model_dtypes}")
+                print(f"[WARNING] Converting all to {torch_dtype}...")
                 if torch_dtype == torch.float16:
                     model = model.half()
                 else:
                     model = model.float()
                 # Verificar después de la conversión
                 model_params_after = list(model.parameters())
-                different_dtypes_after = set(p.dtype for p in model_params_after if p.dtype.is_floating_point)
-                print(f"[DEBUG] After conversion - dtypes found: {different_dtypes_after}")
-                if len(different_dtypes_after) > 1 or (different_dtypes_after and torch_dtype not in different_dtypes_after):
+                all_model_dtypes_after = set(p.dtype for p in model_params_after if p.dtype.is_floating_point)
+                print(f"[DEBUG] After conversion - dtypes found: {all_model_dtypes_after}")
+                if len(all_model_dtypes_after) > 1 or (all_model_dtypes_after and torch_dtype not in all_model_dtypes_after):
                     print(f"[ERROR] Failed to convert all parameters to {torch_dtype}")
                     print(f"[INFO] Falling back to float32 for stability...")
                     model = model.float()
                     torch_dtype = torch.float32  # Actualizar para el pipeline
                     print(f"[INFO] Using float32 instead of float16 to avoid dtype mismatch")
+        
+        # Verificar dtype de los inputs ANTES de crear el pipeline
+        print(f"[DEBUG] Checking input dtype from processor...")
+        try:
+            # Cargar una muestra pequeña del audio para verificar el dtype de los inputs
+            sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+            sample_inputs = processor(sample_audio, sampling_rate=sr, return_tensors="pt")
+            
+            if "input_features" in sample_inputs:
+                input_features_dtype = sample_inputs["input_features"].dtype
+                print(f"[DEBUG] Input features dtype (from processor): {input_features_dtype}")
+                
+                # Mover al dispositivo para verificar
+                if running_device == "cuda" and torch.cuda.is_available():
+                    sample_inputs_device = {k: v.to(running_device) for k, v in sample_inputs.items() if isinstance(v, torch.Tensor)}
+                    if "input_features" in sample_inputs_device:
+                        input_features_dtype_after_device = sample_inputs_device["input_features"].dtype
+                        print(f"[DEBUG] Input features dtype after moving to {running_device}: {input_features_dtype_after_device}")
+                
+                # Comparar con el modelo
+                if model_params:
+                    model_dtype_for_comparison = first_param_dtype
+                    print(f"[DEBUG] ===== DTYPE COMPARISON =====")
+                    print(f"[DEBUG] Model dtype: {model_dtype_for_comparison}")
+                    print(f"[DEBUG] Input dtype (before device): {input_features_dtype}")
+                    if running_device == "cuda" and torch.cuda.is_available():
+                        print(f"[DEBUG] Input dtype (after device): {input_features_dtype_after_device}")
+                    if model_dtype_for_comparison == input_features_dtype:
+                        print(f"[DEBUG] ✓ DTYPES MATCH - No mismatch expected")
+                    else:
+                        print(f"[DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!")
+                        print(f"[DEBUG]   Model expects: {model_dtype_for_comparison}")
+                        print(f"[DEBUG]   Input provides: {input_features_dtype}")
+                        print(f"[DEBUG]   Difference: {model_dtype_for_comparison} vs {input_features_dtype}")
+                        print(f"[DEBUG]   SOLUTION: Convert inputs to {model_dtype_for_comparison}")
+            else:
+                print(f"[DEBUG] ⚠ Could not find input_features in sample inputs")
+        except Exception as e:
+            print(f"[DEBUG] ⚠ Could not check input dtype: {e}")
+            import traceback
+            traceback.print_exc()
+        
+        print(f"[DEBUG] ==========================================")
         
         # Crear pipeline según documentación oficial de Hugging Face
         # Especificar torch_dtype explícitamente en el pipeline para asegurar consistencia
@@ -666,60 +731,8 @@ def get_speech_transcription(audio_path):
         )
         print(f"[DEBUG] Pipeline created successfully")
         
-        # Verificar dtype del modelo justo antes de la transcripción
-        model_params = list(model.parameters())
-        if model_params:
-            model_dtypes = set(p.dtype for p in model_params if p.dtype.is_floating_point)
-            first_param_dtype = model_params[0].dtype
-            print(f"[DEBUG] ===== DTYPE CHECK BEFORE TRANSCRIPTION =====")
-            print(f"[DEBUG] Model dtype (first parameter): {first_param_dtype}")
-            print(f"[DEBUG] Model dtype (all floating point): {model_dtypes}")
-            if torch.float16 in model_dtypes or torch.half in model_dtypes:
-                print(f"[DEBUG] Model is using float16/half precision")
-            else:
-                print(f"[DEBUG] Model is using {first_param_dtype} precision")
-        
-        # Verificar dtype de los inputs que el pipeline va a usar
-        # El pipeline procesa internamente, pero podemos verificar el processor
-        print(f"[DEBUG] Checking input dtype...")
-        try:
-            # Cargar una muestra pequeña del audio para verificar el dtype de los inputs
-            import librosa
-            sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
-            sample_inputs = processor(sample_audio, sampling_rate=sr, return_tensors="pt")
-            
-            if "input_features" in sample_inputs:
-                input_features_dtype = sample_inputs["input_features"].dtype
-                print(f"[DEBUG] Input features dtype: {input_features_dtype}")
-                
-                # Mover al dispositivo para verificar
-                if running_device == "cuda" and torch.cuda.is_available():
-                    sample_inputs_device = {k: v.to(running_device) for k, v in sample_inputs.items() if isinstance(v, torch.Tensor)}
-                    if "input_features" in sample_inputs_device:
-                        input_features_dtype_after_device = sample_inputs_device["input_features"].dtype
-                        print(f"[DEBUG] Input features dtype after moving to {running_device}: {input_features_dtype_after_device}")
-                
-                # Comparar con el modelo
-                if model_params:
-                    model_dtype_for_comparison = first_param_dtype
-                    print(f"[DEBUG] ===== DTYPE COMPARISON =====")
-                    print(f"[DEBUG] Model dtype: {model_dtype_for_comparison}")
-                    print(f"[DEBUG] Input dtype: {input_features_dtype}")
-                    if model_dtype_for_comparison == input_features_dtype:
-                        print(f"[DEBUG] ✓ DTYPES MATCH - No mismatch expected")
-                    else:
-                        print(f"[DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!")
-                        print(f"[DEBUG]   Model expects: {model_dtype_for_comparison}")
-                        print(f"[DEBUG]   Input provides: {input_features_dtype}")
-                        print(f"[DEBUG]   Difference: {model_dtype_for_comparison} vs {input_features_dtype}")
-            else:
-                print(f"[DEBUG] Could not find input_features in sample inputs")
-        except Exception as e:
-            print(f"[DEBUG] Could not check input dtype: {e}")
-        
-        print(f"[DEBUG] ==========================================")
-        
         # Transcribir usando el pipeline
+        print(f"[DEBUG] Starting transcription...")
         result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
         
