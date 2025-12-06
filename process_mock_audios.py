@@ -49,8 +49,17 @@ celery_app = Celery(
 
 # Establecer esta instancia como la instancia actual de Celery
 # Esto es necesario porque tasks.py usa 'current_app'
-import celery._state
-celery._state.set_current_app(celery_app)
+# En versiones modernas de Celery, se puede establecer directamente
+import celery
+celery.current_app = celery_app
+
+# También establecer en el módulo _state si está disponible
+try:
+    import celery._state
+    if hasattr(celery._state, '_current_app'):
+        celery._state._current_app = celery_app
+except (ImportError, AttributeError):
+    pass
 
 # Ahora podemos importar tasks - usará la instancia configurada
 from tasks import process_audio
