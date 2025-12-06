@@ -1,15 +1,102 @@
 """
-Script para detener todos los workers de Celery que estan corriendo
+Script para detener todos los workers de Celery que están corriendo.
+
+Este script puede detener workers iniciados de diferentes formas:
+- Workers iniciados con celery -A tasks worker
+- Workers iniciados con start_celery_workers_multi_gpu.py (detached)
+- Workers iniciados manualmente con CUDA_VISIBLE_DEVICES
+
+Uso:
+    python stop_celery_workers.py
 """
 
 import sys
 import subprocess
+import os
+import signal
 from pathlib import Path
 
 # Agregar el directorio raiz al path
 root_dir = Path(__file__).parent
 if str(root_dir) not in sys.path:
     sys.path.insert(0, str(root_dir))
+
+def stop_workers_from_pid_file():
+    """
+    Detiene workers usando el archivo de PIDs guardado por start_celery_workers_multi_gpu.py
+    
+    Returns:
+        Número de workers detenidos
+    """
+    pid_file = Path(__file__).parent / '.celery_worker_pids.txt'
+    
+    if not pid_file.exists():
+        return 0
+    
+    stopped_count = 0
+    print("[INFO] Deteniendo workers desde archivo de PIDs...")
+    
+    try:
+        with open(pid_file, 'r') as f:
+            for line in f:
+                line = line.strip()
+                if not line or ':' not in line:
+                    continue
+                
+                try:
+                    gpu_id, pid = line.split(':', 1)
+                    pid = int(pid.strip())
+                    
+                    # Verificar que el proceso existe
+                    try:
+                        if sys.platform == 'win32':
+                            # Windows: verificar proceso
+                            result = subprocess.run(
+                                ['tasklist', '/FI', f'PID eq {pid}'],
+                                capture_output=True,
+                                text=True,
+                                timeout=5
+                            )
+                            if str(pid) in result.stdout:
+                                # Proceso existe, detenerlo
+                                subprocess.run(
+                                    ['taskkill', '/PID', str(pid), '/F'],
+                                    capture_output=True,
+                                    timeout=5
+                                )
+                                print(f"  [OK] Worker GPU {gpu_id} (PID {pid}) detenido")
+                                stopped_count += 1
+                            else:
+                                print(f"  [INFO] Worker GPU {gpu_id} (PID {pid}) ya no existe")
+                        else:
+                            # Linux/Unix: usar kill
+                            os.kill(pid, signal.SIGTERM)
+                            print(f"  [OK] Enviado SIGTERM a worker GPU {gpu_id} (PID {pid})")
+                            stopped_count += 1
+                    except ProcessLookupError:
+                        print(f"  [INFO] Worker GPU {gpu_id} (PID {pid}) ya no existe")
+                    except PermissionError:
+                        print(f"  [WARNING] Sin permisos para detener worker GPU {gpu_id} (PID {pid})")
+                    except Exception as e:
+                        print(f"  [WARNING] Error al detener worker GPU {gpu_id} (PID {pid}): {e}")
+                        
+                except ValueError:
+                    print(f"  [WARNING] Línea inválida en archivo de PIDs: {line}")
+                    continue
+        
+        # Eliminar archivo de PIDs después de procesarlo
+        if stopped_count > 0:
+            try:
+                pid_file.unlink()
+                print(f"[INFO] Archivo de PIDs eliminado")
+            except Exception as e:
+                print(f"[WARNING] No se pudo eliminar archivo de PIDs: {e}")
+        
+    except Exception as e:
+        print(f"[WARNING] Error al leer archivo de PIDs: {e}")
+    
+    return stopped_count
+
 
 def stop_celery_workers():
     """Detiene todos los workers de Celery"""
@@ -18,8 +105,17 @@ def stop_celery_workers():
     print("=" * 70)
     print()
     
-    # Metodo 1: Usar celery control shutdown
-    print("Metodo 1: Enviando comando shutdown a todos los workers...")
+    stopped_from_pids = 0
+    
+    # Metodo 1: Detener workers desde archivo de PIDs (si fueron iniciados con start_celery_workers_multi_gpu.py)
+    pid_file = Path(__file__).parent / '.celery_worker_pids.txt'
+    if pid_file.exists():
+        print("Metodo 1: Deteniendo workers desde archivo de PIDs...")
+        stopped_from_pids = stop_workers_from_pid_file()
+        print()
+    
+    # Metodo 2: Usar celery control shutdown
+    print("Metodo 2: Enviando comando shutdown a todos los workers...")
     try:
         result = subprocess.run(
             ['celery', '-A', 'tasks', 'control', 'shutdown'],
@@ -29,10 +125,12 @@ def stop_celery_workers():
         )
         if result.returncode == 0:
             print("[OK] Comando shutdown enviado")
-            print(result.stdout)
+            if result.stdout.strip():
+                print(result.stdout)
         else:
             print("[INFO] No se encontraron workers activos o ya se detuvieron")
-            print(result.stderr)
+            if result.stderr.strip():
+                print(result.stderr)
     except subprocess.CalledProcessError as e:
         print(f"[INFO] No se encontraron workers activos: {e.stderr if e.stderr else str(e)}")
     except FileNotFoundError:
@@ -43,8 +141,15 @@ def stop_celery_workers():
     
     print()
     
-    # Metodo 2: Listar workers activos
-    print("Metodo 2: Verificando workers activos...")
+    # Esperar un momento para que los workers se detengan
+    import time
+    if stopped_from_pids > 0:
+        print("[INFO] Esperando 3 segundos para que los workers se detengan...")
+        time.sleep(3)
+        print()
+    
+    # Metodo 3: Listar workers activos y verificar
+    print("Metodo 3: Verificando workers activos...")
     try:
         result = subprocess.run(
             ['celery', '-A', 'tasks', 'inspect', 'active'],
@@ -63,6 +168,51 @@ def stop_celery_workers():
             print("[OK] No hay workers activos")
     except Exception as e:
         print(f"[INFO] No se pudieron listar workers: {e}")
+    
+    # Metodo 4: Buscar procesos de celery manualmente (solo si es necesario)
+    print()
+    print("Metodo 4: Buscando procesos de celery restantes...")
+    try:
+        if sys.platform == 'win32':
+            # Windows: buscar procesos celery
+            result = subprocess.run(
+                ['tasklist', '/FI', 'IMAGENAME eq celery.exe', '/FI', 'IMAGENAME eq python.exe'],
+                capture_output=True,
+                text=True,
+                timeout=5
+            )
+            # Buscar procesos python que contengan "celery" o "tasks"
+            result2 = subprocess.run(
+                ['wmic', 'process', 'where', "name='python.exe'", 'get', 'processid,commandline'],
+                capture_output=True,
+                text=True,
+                timeout=5
+            )
+            if 'celery' in result2.stdout.lower() or 'tasks' in result2.stdout.lower():
+                print("[INFO] Se encontraron procesos de celery/python que podrian ser workers")
+                print("       Puedes detenerlos manualmente con taskkill")
+        else:
+            # Linux/Unix: buscar procesos celery
+            result = subprocess.run(
+                ['ps', 'aux'],
+                capture_output=True,
+                text=True,
+                timeout=5
+            )
+            celery_processes = [line for line in result.stdout.split('\n') 
+                              if 'celery' in line.lower() and 'worker' in line.lower()]
+            if celery_processes:
+                print("[INFO] Se encontraron procesos de celery:")
+                for proc in celery_processes[:5]:  # Mostrar máximo 5
+                    print(f"       {proc}")
+                if len(celery_processes) > 5:
+                    print(f"       ... y {len(celery_processes) - 5} más")
+                print()
+                print("       Puedes detenerlos manualmente con: kill <PID>")
+            else:
+                print("[OK] No se encontraron procesos de celery")
+    except Exception as e:
+        print(f"[INFO] No se pudieron buscar procesos: {e}")
     
     return True
 
