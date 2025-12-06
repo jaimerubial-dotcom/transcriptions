@@ -365,14 +365,26 @@ class Config:
         password = self.rabbitmq_password
         host = self.rabbitmq_host
         port = self.rabbitmq_port
-        vhost = self.rabbitmq_vhost.lstrip('/')  # Quitar / inicial si existe
+        vhost = self.rabbitmq_vhost
         
-        # Escapar caracteres especiales en username, password y vhost para la URL
+        # Normalizar vhost: si es "/" o vacío, usar "/" sin escapar
+        # Si tiene otro valor, quitar / inicial y escapar
+        if vhost == '/' or vhost == '':
+            vhost_escaped = ''
+        else:
+            vhost_clean = vhost.lstrip('/')
+            vhost_escaped = quote_plus(vhost_clean)
+        
+        # Escapar caracteres especiales en username y password para la URL
         username_escaped = quote_plus(username)
         password_escaped = quote_plus(password)
-        vhost_escaped = quote_plus(vhost) if vhost else ''
         
-        return f"amqp://{username_escaped}:{password_escaped}@{host}:{port}/{vhost_escaped}"
+        # Construir URL: si vhost es "/", no agregar nada después de la barra
+        if vhost_escaped:
+            return f"amqp://{username_escaped}:{password_escaped}@{host}:{port}/{vhost_escaped}"
+        else:
+            # Para vhost "/", usar formato amqp://user:pass@host:port/
+            return f"amqp://{username_escaped}:{password_escaped}@{host}:{port}/"
     
     # ========================================================================
     # Propiedades de Redis

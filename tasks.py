@@ -37,17 +37,28 @@ except (AttributeError, RuntimeError):
             broker_url_display = broker_url.replace(f":{config.rabbitmq_password}", ":****")
     print(f"[DEBUG] Configurando Celery con broker: {broker_url_display}")
     
-    # Crear instancia de Celery sin broker inicialmente para evitar valores por defecto
-    celery_app = Celery('meetings')
+    # Verificar que la URL tiene credenciales
+    if 'guest' in broker_url.lower() or '@' not in broker_url:
+        print(f"[ERROR] La URL del broker parece incorrecta o usa guest: {broker_url_display}")
+        print(f"[ERROR] Usuario esperado: {config.rabbitmq_username}")
     
-    # Configurar broker y backend explícitamente ANTES de cualquier otra configuración
+    # Crear instancia de Celery CON el broker en el constructor
+    # Esto es más directo y evita que Celery use valores por defecto
+    celery_app = Celery(
+        'meetings',
+        broker=broker_url,  # Establecer directamente en el constructor
+        backend=config.redis_backend_url
+    )
+    
+    # Configurar broker y backend explícitamente también en la configuración
     celery_app.conf.broker_url = broker_url
+    celery_app.conf.broker = broker_url
     celery_app.conf.result_backend = config.redis_backend_url
     
     # Actualizar configuración completa
     celery_app.conf.update(
         broker_url=broker_url,
-        broker=broker_url,  # También establecer broker directamente
+        broker=broker_url,
         result_backend=config.redis_backend_url,
         broker_connection_retry_on_startup=True,
         broker_connection_retry=True,
@@ -58,11 +69,22 @@ except (AttributeError, RuntimeError):
     celery_app.set_default()
     
     # Verificar que se estableció correctamente
-    actual_broker = celery_app.conf.broker_url
+    actual_broker = celery_app.conf.broker_url or celery_app.conf.broker
     if actual_broker != broker_url:
-        print(f"[WARNING] Broker URL no coincide! Configurado: {broker_url_display}, Actual: {actual_broker}")
+        print(f"[WARNING] Broker URL no coincide!")
+        print(f"  Configurado: {broker_url_display}")
+        print(f"  Actual broker_url: {celery_app.conf.broker_url}")
+        print(f"  Actual broker: {celery_app.conf.broker}")
     else:
         print(f"[DEBUG] Broker URL confirmado: {broker_url_display}")
+    
+    # Verificar que el usuario en la URL es correcto
+    if '@' in actual_broker:
+        url_username = actual_broker.split('://')[1].split(':')[0]
+        if url_username != config.rabbitmq_username:
+            print(f"[WARNING] Usuario en URL ({url_username}) no coincide con configurado ({config.rabbitmq_username})")
+        else:
+            print(f"[DEBUG] Usuario confirmado en URL: {url_username}")
 
 @celery_app.task(bind=True)
 def process_audio(self, audio_path, filename):
