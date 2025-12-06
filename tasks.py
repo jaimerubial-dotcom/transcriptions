@@ -88,7 +88,10 @@ except (AttributeError, RuntimeError):
     )
     
     # Forzar que use la URL configurada (no valores por defecto)
+    # IMPORTANTE: Usar set_default() y set_current() para establecer correctamente
+    # la aplicación actual para que 'from celery import current_app' funcione
     celery_app.set_default()
+    celery_app.set_current()  # Establecer como aplicación actual en el thread-local
     
     # Verificar que se estableció correctamente
     actual_broker = celery_app.conf.broker_url or celery_app.conf.broker

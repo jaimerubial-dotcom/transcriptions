@@ -1,28 +1,44 @@
 {
   "alignment_heads": [
     [
+      7,
+      0
+    ],
+    [
+      10,
+      17
+    ],
+    [
+      12,
+      18
+    ],
+    [
       13,
-      15
-    ],
-    [
-      15,
-      4
-    ],
-    [
-      15,
-      15
+      12
     ],
     [
       16,
       1
     ],
     [
-      20,
-      0
+      17,
+      14
     ],
     [
-      23,
+      19,
+      11
+    ],
+    [
+      21,
       4
+    ],
+    [
+      24,
+      1
+    ],
+    [
+      25,
+      6
     ]
   ],
   "begin_suppress_tokens": [
@@ -39,7 +55,7 @@
     ],
     [
       2,
-      50359
+      50360
     ]
   ],
   "is_multilingual": true,
@@ -142,13 +158,14 @@
     "<|vi|>": 50278,
     "<|yi|>": 50335,
     "<|yo|>": 50325,
+    "<|yue|>": 50358,
     "<|zh|>": 50260
   },
   "max_initial_timestamp_index": 50,
   "max_length": 448,
-  "no_timestamps_token_id": 50363,
+  "no_timestamps_token_id": 50364,
   "pad_token_id": 50257,
-  "prev_sot_token_id": 50361,
+  "prev_sot_token_id": 50362,
   "return_timestamps": false,
   "suppress_tokens": [
     1,
@@ -234,15 +251,15 @@
     49870,
     50254,
     50258,
-    50358,
     50359,
     50360,
     50361,
-    50362
+    50362,
+    50363
   ],
   "task_to_id": {
-    "transcribe": 50359,
-    "translate": 50358
+    "transcribe": 50360,
+    "translate": 50359
   },
-  "transformers_version": "4.31.0.dev0"
+  "transformers_version": "4.36.0.dev0"
 }

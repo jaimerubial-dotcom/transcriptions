@@ -108,80 +108,367 @@ widget:
   src: https://cdn-media.huggingface.co/speech_samples/sample1.flac
 - example_title: Librispeech sample 2
   src: https://cdn-media.huggingface.co/speech_samples/sample2.flac
-model-index:
-- name: whisper-medium
-  results:
-  - task:
-      name: Automatic Speech Recognition
-      type: automatic-speech-recognition
-    dataset:
-      name: LibriSpeech (clean)
-      type: librispeech_asr
-      config: clean
-      split: test
-      args: 
-        language: en
-    metrics:
-    - name: Test WER
-      type: wer
-      value: 2.9
-  - task:
-      name: Automatic Speech Recognition
-      type: automatic-speech-recognition
-    dataset:
-      name: LibriSpeech (other)
-      type: librispeech_asr
-      config: other
-      split: test
-      args: 
-        language: en
-    metrics:
-    - name: Test WER
-      type: wer
-      value: 5.9
-  - task:
-      name: Automatic Speech Recognition
-      type: automatic-speech-recognition
-    dataset:
-      name: Common Voice 11.0
-      type: mozilla-foundation/common_voice_11_0
-      config: hi
-      split: test
-      args:
-        language: hi
-    metrics:
-    - name: Test WER
-      type: wer
-      value: 53.87
 pipeline_tag: automatic-speech-recognition
 license: apache-2.0
 ---
 
 # Whisper
 
-Whisper is a pre-trained model for automatic speech recognition (ASR) and speech translation. Trained on 680k hours 
-of labelled data, Whisper models demonstrate a strong ability to generalise to many datasets and domains **without** the need 
-for fine-tuning.
+Whisper is a state-of-the-art model for automatic speech recognition (ASR) and speech translation, proposed in the paper 
+[Robust Speech Recognition via Large-Scale Weak Supervision](https://huggingface.co/papers/2212.04356) by Alec Radford 
+et al. from OpenAI. Trained on >5M hours of labeled data, Whisper demonstrates a strong ability to generalise to many 
+datasets and domains in a zero-shot setting.
 
-Whisper was proposed in the paper [Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356) 
-by Alec Radford et al from OpenAI. The original code repository can be found [here](https://github.com/openai/whisper).
+Whisper large-v3 has the same architecture as the previous [large](https://huggingface.co/openai/whisper-large) and [large-v2](https://huggingface.co/openai/whisper-large-v2) 
+models, except for the following minor differences:
 
-**Disclaimer**: Content for this model card has partly been written by the Hugging Face team, and parts of it were 
-copied and pasted from the original model card.
+1. The spectrogram input uses 128 Mel frequency bins instead of 80
+2. A new language token for Cantonese
+
+The Whisper large-v3 model was trained on 1 million hours of weakly labeled audio and 4 million hours of pseudo-labeled 
+audio collected using Whisper [large-v2](https://huggingface.co/openai/whisper-large-v2) . The model was trained for 2.0 epochs over this mixture dataset.
+
+The large-v3 model shows improved performance over a wide variety of languages, showing 10% to 20% reduction of errors 
+compared to Whisper [large-v2](https://huggingface.co/openai/whisper-large-v2) . For more details on the different checkpoints available, refer to the section [Model details](#model-details).
+
+**Disclaimer**: Content for this model card has partly been written by the 🤗 Hugging Face team, and partly copied and 
+pasted from the original model card.
+
+## Usage
+
+Whisper large-v3 is supported in Hugging Face 🤗 Transformers. To run the model, first install the Transformers 
+library. For this example, we'll also install 🤗 Datasets to load toy audio dataset from the Hugging Face Hub, and 
+🤗 Accelerate to reduce the model loading time:
+
+```bash
+pip install --upgrade pip
+pip install --upgrade transformers datasets[audio] accelerate
+```
+
+The model can be used with the [`pipeline`](https://huggingface.co/docs/transformers/main_classes/pipelines#transformers.AutomaticSpeechRecognitionPipeline)
+class to transcribe audios of arbitrary length:
+
+```python
+import torch
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
+from datasets import load_dataset
+
+
+device = "cuda:0" if torch.cuda.is_available() else "cpu"
+torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+
+model_id = "openai/whisper-large-v3"
+
+model = AutoModelForSpeechSeq2Seq.from_pretrained(
+    model_id, torch_dtype=torch_dtype, low_cpu_mem_usage=True, use_safetensors=True
+)
+model.to(device)
+
+processor = AutoProcessor.from_pretrained(model_id)
+
+pipe = pipeline(
+    "automatic-speech-recognition",
+    model=model,
+    tokenizer=processor.tokenizer,
+    feature_extractor=processor.feature_extractor,
+    torch_dtype=torch_dtype,
+    device=device,
+)
+
+dataset = load_dataset("distil-whisper/librispeech_long", "clean", split="validation")
+sample = dataset[0]["audio"]
+
+result = pipe(sample)
+print(result["text"])
+```
+
+To transcribe a local audio file, simply pass the path to your audio file when you call the pipeline:
+
+```python
+result = pipe("audio.mp3")
+```
+
+Multiple audio files can be transcribed in parallel by specifying them as a list and setting the `batch_size` parameter:
+
+```python
+result = pipe(["audio_1.mp3", "audio_2.mp3"], batch_size=2)
+```
+
+Transformers is compatible with all Whisper decoding strategies, such as temperature fallback and condition on previous 
+tokens. The following example demonstrates how to enable these heuristics:
+
+```python
+generate_kwargs = {
+    "max_new_tokens": 448,
+    "num_beams": 1,
+    "condition_on_prev_tokens": False,
+    "compression_ratio_threshold": 1.35,  # zlib compression ratio threshold (in token space)
+    "temperature": (0.0, 0.2, 0.4, 0.6, 0.8, 1.0),
+    "logprob_threshold": -1.0,
+    "no_speech_threshold": 0.6,
+    "return_timestamps": True,
+}
+
+result = pipe(sample, generate_kwargs=generate_kwargs)
+```
+
+Whisper predicts the language of the source audio automatically. If the source audio language is known *a-priori*, it 
+can be passed as an argument to the pipeline:
+
+```python
+result = pipe(sample, generate_kwargs={"language": "english"})
+```
+
+By default, Whisper performs the task of *speech transcription*, where the source audio language is the same as the target
+text language. To perform *speech translation*, where the target text is in English, set the task to `"translate"`:
+
+```python
+result = pipe(sample, generate_kwargs={"task": "translate"})
+```
+
+Finally, the model can be made to predict timestamps. For sentence-level timestamps, pass the `return_timestamps` argument:
+
+```python
+result = pipe(sample, return_timestamps=True)
+print(result["chunks"])
+```
+
+And for word-level timestamps:
+
+```python
+result = pipe(sample, return_timestamps="word")
+print(result["chunks"])
+```
+
+The above arguments can be used in isolation or in combination. For example, to perform the task of speech transcription 
+where the source audio is in French, and we want to return sentence-level timestamps, the following can be used:
+
+```python
+result = pipe(sample, return_timestamps=True, generate_kwargs={"language": "french", "task": "translate"})
+print(result["chunks"])
+```
+
+<details>
+
+<summary> For more control over the generation parameters, use the model + processor API directly: </summary>
+
+```python
+import torch
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+from datasets import Audio, load_dataset
+
+
+device = "cuda:0" if torch.cuda.is_available() else "cpu"
+torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+
+model_id = "openai/whisper-large-v3"
+
+model = AutoModelForSpeechSeq2Seq.from_pretrained(
+    model_id, torch_dtype=torch_dtype, low_cpu_mem_usage=True
+)
+model.to(device)
+
+processor = AutoProcessor.from_pretrained(model_id)
+
+dataset = load_dataset("hf-internal-testing/librispeech_asr_dummy", "clean", split="validation")
+dataset = dataset.cast_column("audio", Audio(processor.feature_extractor.sampling_rate))
+sample = dataset[0]["audio"]
+
+inputs = processor(
+    sample["array"],
+    sampling_rate=sample["sampling_rate"],
+    return_tensors="pt",
+    truncation=False,
+    padding="longest",
+    return_attention_mask=True,
+)
+inputs = inputs.to(device, dtype=torch_dtype)
+
+gen_kwargs = {
+    "max_new_tokens": 448,
+    "num_beams": 1,
+    "condition_on_prev_tokens": False,
+    "compression_ratio_threshold": 1.35,  # zlib compression ratio threshold (in token space)
+    "temperature": (0.0, 0.2, 0.4, 0.6, 0.8, 1.0),
+    "logprob_threshold": -1.0,
+    "no_speech_threshold": 0.6,
+    "return_timestamps": True,
+}
+
+pred_ids = model.generate(**inputs, **gen_kwargs)
+pred_text = processor.batch_decode(pred_ids, skip_special_tokens=True, decode_with_timestamps=False)
+
+print(pred_text)
+```
+
+</details>
+
+## Additional Speed & Memory Improvements
+
+You can apply additional speed and memory improvements to Whisper to further reduce the inference speed and VRAM 
+requirements.
+
+### Chunked Long-Form
+
+Whisper has a receptive field of 30-seconds. To transcribe audios longer than this, one of two long-form algorithms are
+required:
+1. **Sequential:** uses a "sliding window" for buffered inference, transcribing 30-second slices one after the other
+2. **Chunked:** splits long audio files into shorter ones (with a small overlap between segments), transcribes each segment independently, and stitches the resulting transcriptions at the boundaries
+
+The sequential long-form algorithm should be used in either of the following scenarios:
+1. Transcription accuracy is the most important factor, and speed is less of a consideration
+2. You are transcribing **batches** of long audio files, in which case the latency of sequential is comparable to chunked, while being up to 0.5% WER more accurate
+
+Conversely, the chunked algorithm should be used when:
+1. Transcription speed is the most important factor
+2. You are transcribing a **single** long audio file
+
+By default, Transformers uses the sequential algorithm. To enable the chunked algorithm, pass the `chunk_length_s` 
+parameter to the `pipeline`. For large-v3, a chunk length of 30-seconds is optimal. To activate batching over long 
+audio files, pass the argument `batch_size`:
+
+```python
+import torch
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
+from datasets import load_dataset
+
+
+device = "cuda:0" if torch.cuda.is_available() else "cpu"
+torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+
+model_id = "openai/whisper-large-v3"
+
+model = AutoModelForSpeechSeq2Seq.from_pretrained(
+    model_id, torch_dtype=torch_dtype, low_cpu_mem_usage=True
+)
+model.to(device)
+
+processor = AutoProcessor.from_pretrained(model_id)
+
+pipe = pipeline(
+    "automatic-speech-recognition",
+    model=model,
+    tokenizer=processor.tokenizer,
+    feature_extractor=processor.feature_extractor,
+    chunk_length_s=30,
+    batch_size=16,  # batch size for inference - set based on your device
+    torch_dtype=torch_dtype,
+    device=device,
+)
+
+dataset = load_dataset("distil-whisper/librispeech_long", "clean", split="validation")
+sample = dataset[0]["audio"]
+
+result = pipe(sample)
+print(result["text"])
+```
+
+#### Torch compile
+
+The Whisper forward pass is compatible with [`torch.compile`](https://pytorch.org/docs/stable/generated/torch.compile.html)
+for 4.5x speed-ups.
+
+**Note:** `torch.compile` is currently not compatible with the Chunked long-form algorithm or Flash Attention 2 ⚠️
+
+```python
+import torch
+from torch.nn.attention import SDPBackend, sdpa_kernel
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
+from datasets import load_dataset
+from tqdm import tqdm
+
+torch.set_float32_matmul_precision("high")
+
+device = "cuda:0" if torch.cuda.is_available() else "cpu"
+torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+
+model_id = "openai/whisper-large-v3"
+
+model = AutoModelForSpeechSeq2Seq.from_pretrained(
+    model_id, torch_dtype=torch_dtype, low_cpu_mem_usage=True
+).to(device)
+
+# Enable static cache and compile the forward pass
+model.generation_config.cache_implementation = "static"
+model.generation_config.max_new_tokens = 256
+model.forward = torch.compile(model.forward, mode="reduce-overhead", fullgraph=True)
+
+processor = AutoProcessor.from_pretrained(model_id)
+
+pipe = pipeline(
+    "automatic-speech-recognition",
+    model=model,
+    tokenizer=processor.tokenizer,
+    feature_extractor=processor.feature_extractor,
+    torch_dtype=torch_dtype,
+    device=device,
+)
+
+dataset = load_dataset("distil-whisper/librispeech_long", "clean", split="validation")
+sample = dataset[0]["audio"]
+
+# 2 warmup steps
+for _ in tqdm(range(2), desc="Warm-up step"):
+    with sdpa_kernel(SDPBackend.MATH):
+        result = pipe(sample.copy(), generate_kwargs={"min_new_tokens": 256, "max_new_tokens": 256})
+
+# fast run
+with sdpa_kernel(SDPBackend.MATH):
+    result = pipe(sample.copy())
+
+print(result["text"])
+```
+
+#### Flash Attention 2
+
+We recommend using [Flash-Attention 2](https://huggingface.co/docs/transformers/main/en/perf_infer_gpu_one#flashattention-2) if your GPU supports it and you are not using [torch.compile](#torch-compile). 
+To do so, first install [Flash Attention](https://github.com/Dao-AILab/flash-attention):
+
+```
+pip install flash-attn --no-build-isolation
+```
+
+Then pass `attn_implementation="flash_attention_2"` to `from_pretrained`:
+
+```python
+model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, torch_dtype=torch_dtype, low_cpu_mem_usage=True, attn_implementation="flash_attention_2")
+```
+
+#### Torch Scale-Product-Attention (SDPA)
+
+If your GPU does not support Flash Attention, we recommend making use of PyTorch [scaled dot-product attention (SDPA)](https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html). 
+This attention implementation is activated **by default** for PyTorch versions 2.1.1 or greater. To check 
+whether you have a compatible PyTorch version, run the following Python code snippet:
+
+```python
+from transformers.utils import is_torch_sdpa_available
+
+print(is_torch_sdpa_available())
+```
+
+If the above returns `True`, you have a valid version of PyTorch installed and SDPA is activated by default. If it 
+returns `False`, you need to upgrade your PyTorch version according to the [official instructions](https://pytorch.org/get-started/locally/)
+
+Once a valid PyTorch version is installed, SDPA is activated by default. It can also be set explicitly by specifying 
+`attn_implementation="sdpa"` as follows:
+
+```python
+model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, torch_dtype=torch_dtype, low_cpu_mem_usage=True, attn_implementation="sdpa")
+```
+
+For more information about how to use the SDPA refer to the [Transformers SDPA documentation](https://huggingface.co/docs/transformers/en/perf_infer_gpu_one#pytorch-scaled-dot-product-attention).
+
 
 ## Model details
 
-Whisper is a Transformer based encoder-decoder model, also referred to as a _sequence-to-sequence_ model. 
-It was trained on 680k hours of labelled speech data annotated using large-scale weak supervision. 
+Whisper is a Transformer based encoder-decoder model, also referred to as a _sequence-to-sequence_ model. There are two
+flavours of Whisper model: English-only and multilingual. The English-only models were trained on the task of English 
+speech recognition. The multilingual models were trained simultaneously on multilingual speech recognition and speech 
+translation. For speech recognition, the model predicts transcriptions in the *same* language as the audio. For speech 
+translation, the model predicts transcriptions to a *different* language to the audio.
 
-The models were trained on either English-only data or multilingual data. The English-only models were trained 
-on the task of speech recognition. The multilingual models were trained on both speech recognition and speech 
-translation. For speech recognition, the model predicts transcriptions in the *same* language as the audio. 
-For speech translation, the model predicts transcriptions to a *different* language to the audio.
-
-Whisper checkpoints come in five configurations of varying model sizes.
-The smallest four are trained on either English-only or multilingual data.
-The largest checkpoints are multilingual only. All ten of the pre-trained checkpoints 
+Whisper checkpoints come in five configurations of varying model sizes. The smallest four are available as English-only 
+and multilingual. The largest checkpoints are multilingual only. All ten of the pre-trained checkpoints 
 are available on the [Hugging Face Hub](https://huggingface.co/models?search=openai/whisper). The 
 checkpoints are summarised in the following table with links to the models on the Hub:
 
@@ -193,194 +480,8 @@ checkpoints are summarised in the following table with links to the models on th
 | medium   | 769 M      | [✓](https://huggingface.co/openai/whisper-medium.en) | [✓](https://huggingface.co/openai/whisper-medium)   |
 | large    | 1550 M     | x                                                    | [✓](https://huggingface.co/openai/whisper-large)    |
 | large-v2 | 1550 M     | x                                                    | [✓](https://huggingface.co/openai/whisper-large-v2) |
+| large-v3 | 1550 M     | x                                                    | [✓](https://huggingface.co/openai/whisper-large-v3) |
 
-# Usage
-
-To transcribe audio samples, the model has to be used alongside a [`WhisperProcessor`](https://huggingface.co/docs/transformers/model_doc/whisper#transformers.WhisperProcessor).
-
-The `WhisperProcessor` is used to:
-1. Pre-process the audio inputs (converting them to log-Mel spectrograms for the model)
-2. Post-process the model outputs (converting them from tokens to text)
-
-The model is informed of which task to perform (transcription or translation) by passing the appropriate "context tokens". These context tokens 
-are a sequence of tokens that are given to the decoder at the start of the decoding process, and take the following order:
-1. The transcription always starts with the `<|startoftranscript|>` token
-2. The second token is the language token (e.g. `<|en|>` for English)
-3. The third token is the "task token". It can take one of two values: `<|transcribe|>` for speech recognition or `<|translate|>` for speech translation
-4. In addition, a `<|notimestamps|>` token is added if the model should not include timestamp prediction
-
-Thus, a typical sequence of context tokens might look as follows:
-```
-<|startoftranscript|> <|en|> <|transcribe|> <|notimestamps|>
-```
-Which tells the model to decode in English, under the task of speech recognition, and not to predict timestamps.
-
-These tokens can either be forced or un-forced. If they are forced, the model is made to predict each token at 
-each position. This allows one to control the output language and task for the Whisper model. If they are un-forced, 
-the Whisper model will automatically predict the output langauge and task itself.
-
-The context tokens can be set accordingly:
-
-```python
-model.config.forced_decoder_ids = WhisperProcessor.get_decoder_prompt_ids(language="english", task="transcribe")
-```
-
-Which forces the model to predict in English under the task of speech recognition.
-
-## Transcription
-
-### English to English 
-In this example, the context tokens are 'unforced', meaning the model automatically predicts the output language
-(English) and task (transcribe).
-
-```python
->>> from transformers import WhisperProcessor, WhisperForConditionalGeneration
->>> from datasets import load_dataset
-
->>> # load model and processor
->>> processor = WhisperProcessor.from_pretrained("openai/whisper-medium")
->>> model = WhisperForConditionalGeneration.from_pretrained("openai/whisper-medium")
->>> model.config.forced_decoder_ids = None
-
->>> # load dummy dataset and read audio files
->>> ds = load_dataset("hf-internal-testing/librispeech_asr_dummy", "clean", split="validation")
->>> sample = ds[0]["audio"]
->>> input_features = processor(sample["array"], sampling_rate=sample["sampling_rate"], return_tensors="pt").input_features 
-
->>> # generate token ids
->>> predicted_ids = model.generate(input_features)
->>> # decode token ids to text
->>> transcription = processor.batch_decode(predicted_ids, skip_special_tokens=False)
-['<|startoftranscript|><|en|><|transcribe|><|notimestamps|> Mr. Quilter is the apostle of the middle classes and we are glad to welcome his gospel.<|endoftext|>']
-
->>> transcription = processor.batch_decode(predicted_ids, skip_special_tokens=True)
-[' Mr. Quilter is the apostle of the middle classes and we are glad to welcome his gospel.']
-```
-The context tokens can be removed from the start of the transcription by setting `skip_special_tokens=True`.
-
-### French to French 
-The following example demonstrates French to French transcription by setting the decoder ids appropriately. 
-
-```python
->>> from transformers import WhisperProcessor, WhisperForConditionalGeneration
->>> from datasets import Audio, load_dataset
-
->>> # load model and processor
->>> processor = WhisperProcessor.from_pretrained("openai/whisper-medium")
->>> model = WhisperForConditionalGeneration.from_pretrained("openai/whisper-medium")
->>> forced_decoder_ids = processor.get_decoder_prompt_ids(language="french", task="transcribe")
-
->>> # load streaming dataset and read first audio sample
->>> ds = load_dataset("common_voice", "fr", split="test", streaming=True)
->>> ds = ds.cast_column("audio", Audio(sampling_rate=16_000))
->>> input_speech = next(iter(ds))["audio"]
->>> input_features = processor(input_speech["array"], sampling_rate=input_speech["sampling_rate"], return_tensors="pt").input_features
-
->>> # generate token ids
->>> predicted_ids = model.generate(input_features, forced_decoder_ids=forced_decoder_ids)
->>> # decode token ids to text
->>> transcription = processor.batch_decode(predicted_ids)
-['<|startoftranscript|><|fr|><|transcribe|><|notimestamps|> Un vrai travail intéressant va enfin être mené sur ce sujet.<|endoftext|>']
-
->>> transcription = processor.batch_decode(predicted_ids, skip_special_tokens=True)
-[' Un vrai travail intéressant va enfin être mené sur ce sujet.']
-```
-
-## Translation 
-Setting the task to "translate" forces the Whisper model to perform speech translation.
-
-### French to English
-
-```python
->>> from transformers import WhisperProcessor, WhisperForConditionalGeneration
->>> from datasets import Audio, load_dataset
-
->>> # load model and processor
->>> processor = WhisperProcessor.from_pretrained("openai/whisper-medium")
->>> model = WhisperForConditionalGeneration.from_pretrained("openai/whisper-medium")
->>> forced_decoder_ids = processor.get_decoder_prompt_ids(language="french", task="translate")
-
->>> # load streaming dataset and read first audio sample
->>> ds = load_dataset("common_voice", "fr", split="test", streaming=True)
->>> ds = ds.cast_column("audio", Audio(sampling_rate=16_000))
->>> input_speech = next(iter(ds))["audio"]
->>> input_features = processor(input_speech["array"], sampling_rate=input_speech["sampling_rate"], return_tensors="pt").input_features
-
->>> # generate token ids
->>> predicted_ids = model.generate(input_features, forced_decoder_ids=forced_decoder_ids)
->>> # decode token ids to text
->>> transcription = processor.batch_decode(predicted_ids, skip_special_tokens=True)
-[' A very interesting work, we will finally be given on this subject.']
-```
-
-## Evaluation
-
-This code snippet shows how to evaluate Whisper Medium on [LibriSpeech test-clean](https://huggingface.co/datasets/librispeech_asr):
- 
-```python
->>> from datasets import load_dataset
->>> from transformers import WhisperForConditionalGeneration, WhisperProcessor
->>> import torch
->>> from evaluate import load
-
->>> librispeech_test_clean = load_dataset("librispeech_asr", "clean", split="test")
-
->>> processor = WhisperProcessor.from_pretrained("openai/whisper-medium")
->>> model = WhisperForConditionalGeneration.from_pretrained("openai/whisper-medium").to("cuda")
-
->>> def map_to_pred(batch):
->>>     audio = batch["audio"]
->>>     input_features = processor(audio["array"], sampling_rate=audio["sampling_rate"], return_tensors="pt").input_features
->>>     batch["reference"] = processor.tokenizer._normalize(batch['text'])
->>> 
->>>     with torch.no_grad():
->>>         predicted_ids = model.generate(input_features.to("cuda"))[0]
->>>     transcription = processor.decode(predicted_ids)
->>>     batch["prediction"] = processor.tokenizer._normalize(transcription)
->>>     return batch
-
->>> result = librispeech_test_clean.map(map_to_pred)
-
->>> wer = load("wer")
->>> print(100 * wer.compute(references=result["reference"], predictions=result["prediction"]))
-2.900409225488902
-```
-
-## Long-Form Transcription
-
-The Whisper model is intrinsically designed to work on audio samples of up to 30s in duration. However, by using a chunking 
-algorithm, it can be used to transcribe audio samples of up to arbitrary length. This is possible through Transformers 
-[`pipeline`](https://huggingface.co/docs/transformers/main_classes/pipelines#transformers.AutomaticSpeechRecognitionPipeline) 
-method. Chunking is enabled by setting `chunk_length_s=30` when instantiating the pipeline. With chunking enabled, the pipeline 
-can be run with batched inference. It can also be extended to predict sequence level timestamps by passing `return_timestamps=True`:
-
-```python
->>> import torch
->>> from transformers import pipeline
->>> from datasets import load_dataset
-
->>> device = "cuda:0" if torch.cuda.is_available() else "cpu"
-
->>> pipe = pipeline(
->>>   "automatic-speech-recognition",
->>>   model="openai/whisper-medium",
->>>   chunk_length_s=30,
->>>   device=device,
->>> )
-
->>> ds = load_dataset("hf-internal-testing/librispeech_asr_dummy", "clean", split="validation")
->>> sample = ds[0]["audio"]
-
->>> prediction = pipe(sample.copy(), batch_size=8)["text"]
-" Mr. Quilter is the apostle of the middle classes, and we are glad to welcome his gospel."
-
->>> # we can also return timestamps for the predictions
->>> prediction = pipe(sample.copy(), batch_size=8, return_timestamps=True)["chunks"]
-[{'text': ' Mr. Quilter is the apostle of the middle classes and we are glad to welcome his gospel.',
-  'timestamp': (0.0, 5.44)}]
-```
-
-Refer to the blog post [ASR Chunking](https://huggingface.co/blog/asr-chunking) for more details on the chunking algorithm.
 
 ## Fine-Tuning
 
@@ -400,7 +501,7 @@ In particular, we caution against using Whisper models to transcribe recordings 
 
 ## Training Data
 
-The models are trained on 680,000 hours of audio and the corresponding transcripts collected from the internet. 65% of this data (or 438,000 hours) represents English-language audio and matched English transcripts, roughly 18% (or 126,000 hours) represents non-English audio and English transcripts, while the final 17% (or 117,000 hours) represents non-English audio and the corresponding transcript. This non-English data represents 98 different languages. 
+The large-v3 checkpoint is trained on 1 million hours of weakly labeled audio and 4 million hours of pseudo-labeled audio collected using Whisper large-v2. 
 
 As discussed in [the accompanying paper](https://cdn.openai.com/papers/whisper.pdf), we see that performance on transcription in a given language is directly correlated with the amount of training data we employ in that language.
 

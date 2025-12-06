@@ -30,35 +30,35 @@ def _load_model_with_lock(torch_dtype, running_device):
             lock_file = None
     
     try:
-        # Intentar cargar el modelo sin safetensors primero (más compatible)
-        # Si el modelo tiene problemas con safetensors, esto evita el error "header too large"
+        # Intentar cargar el modelo con safetensors primero (preferido)
+        # Si falla por error de safetensors corrupto, hacer fallback a pytorch_model.bin
         try:
-            print("Attempting to load model without safetensors (more compatible)...")
+            print("Attempting to load model with safetensors...")
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
                 SPEECH_MODEL_PATH,
                 dtype=torch_dtype,  # dtype en lugar de torch_dtype (deprecation fix)
                 low_cpu_mem_usage=True,
-                use_safetensors=False,  # Desactivar safetensors para evitar errores
+                use_safetensors=True,  # Usar safetensors (preferido)
                 local_files_only=True  # Usar solo archivos locales
             )
-            print("Model loaded successfully without safetensors")
+            print("Model loaded successfully with safetensors")
         except Exception as e:
-            # Si falla sin safetensors, intentar con safetensors como fallback
-            if "safetensor" not in str(e).lower():
-                print(f"Warning: Error loading without safetensors: {e}")
-                print("Retrying with safetensors...")
+            error_msg = str(e).lower()
+            if "safetensor" in error_msg or "header too large" in error_msg:
+                print(f"Warning: Safetensors error detected: {e}")
+                print("Falling back to pytorch_model.bin...")
                 try:
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
                         SPEECH_MODEL_PATH,
                         dtype=torch_dtype,
                         low_cpu_mem_usage=True,
-                        use_safetensors=True,
+                        use_safetensors=False,  # Fallback a .bin
                         local_files_only=True
                     )
-                    print("Model loaded successfully with safetensors")
+                    print("Model loaded successfully without safetensors (using pytorch_model.bin)")
                 except Exception as e2:
-                    print(f"Error loading model with safetensors: {e2}")
-                    raise
+                    print(f"Error loading model without safetensors: {e2}")
+                    raise RuntimeError(f"Cannot load model. Safetensors file may be corrupt. Please re-download the model using setup.py")
             else:
                 print(f"Error loading model: {e}")
                 raise
