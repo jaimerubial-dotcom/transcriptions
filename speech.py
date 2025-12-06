@@ -6,6 +6,8 @@ import fcntl  # Para locks en Linux
 import sys
 from pathlib import Path
 import gc  # Para garbage collection
+import librosa  # Para cargar archivos de audio
+import numpy as np
 
 from global_variables import SPEECH_MODEL_PATH
 
@@ -537,21 +539,9 @@ def get_speech_transcription(audio_path):
         # CPU: usar batch_size más pequeño
         batch_size = 4
 
-    # Crear pipeline
-    # El pipeline de transformers puede distribuir automáticamente entre GPUs
-    # si se aumenta el batch_size y se procesan múltiples chunks
-    speech_pipeline = pipeline(
-        "automatic-speech-recognition",
-        model=model,
-        tokenizer=processor.tokenizer,
-        feature_extractor=processor.feature_extractor,
-        max_new_tokens=128,
-        chunk_length_s=20,
-        batch_size=batch_size,  # Batch size aumentado para múltiples GPUs
-        dtype=torch_dtype,  # dtype en lugar de torch_dtype (deprecation fix)
-        device=running_device,
-    )
-    
+    # Usar el método generate del modelo directamente en lugar del pipeline
+    # Esto evita el warning sobre chunk_length_s siendo experimental con seq2seq models
+    # Para transcripciones de larga duración, es mejor usar generate directamente
     try:
         # Verificar memoria antes de procesar
         if running_device == "cuda" and torch.cuda.is_available():
@@ -560,18 +550,120 @@ def get_speech_transcription(audio_path):
                 print(f"[INFO] Memory before transcription: {mem_info_before_process['free_gb']:.2f} GB free")
         
         print(f"Transcribing {audio_path}...")
-        result = speech_pipeline(audio_path, return_timestamps=False)
-        print(f"Finished Transcribing...")
-        print(f"Result: {result}")
         
-        text = result['text']
+        # Cargar audio usando librosa (soporta múltiples formatos)
+        # Whisper espera audio a 16kHz
+        audio_array, sampling_rate = librosa.load(audio_path, sr=16000)
+        
+        # Calcular duración del audio en segundos
+        duration_seconds = len(audio_array) / sampling_rate
+        print(f"[INFO] Audio duration: {duration_seconds:.2f} seconds")
+        
+        # Para archivos muy largos (>30 minutos), dividir en chunks
+        # Whisper puede manejar archivos largos, pero para evitar problemas de memoria
+        # dividimos en chunks de ~30 minutos (1800 segundos a 16kHz = 28,800,000 muestras)
+        max_chunk_duration = 1800  # 30 minutos en segundos
+        chunk_samples = int(max_chunk_duration * sampling_rate)
+        
+        if len(audio_array) > chunk_samples:
+            print(f"[INFO] Audio is long ({duration_seconds:.2f}s), processing in chunks...")
+            transcriptions = []
+            
+            num_chunks = int(np.ceil(len(audio_array) / chunk_samples))
+            for i in range(num_chunks):
+                start_idx = i * chunk_samples
+                end_idx = min((i + 1) * chunk_samples, len(audio_array))
+                chunk_audio = audio_array[start_idx:end_idx]
+                chunk_duration = len(chunk_audio) / sampling_rate
+                
+                print(f"[INFO] Processing chunk {i+1}/{num_chunks} ({chunk_duration:.2f}s)...")
+                
+                # Preprocesar el chunk
+                inputs = processor(
+                    chunk_audio,
+                    sampling_rate=sampling_rate,
+                    return_tensors="pt"
+                )
+                
+                # Mover inputs al dispositivo correcto
+                if running_device == "cuda" and torch.cuda.is_available():
+                    inputs = {k: v.to(running_device) for k, v in inputs.items()}
+                
+                # Generar transcripción del chunk
+                with torch.no_grad():
+                    generated_ids = model.generate(
+                        inputs["input_features"],
+                        max_new_tokens=448,
+                        num_beams=5,
+                        return_timestamps=False
+                    )
+                
+                # Decodificar el chunk
+                chunk_transcription = processor.batch_decode(
+                    generated_ids,
+                    skip_special_tokens=True
+                )[0].strip()
+                
+                if chunk_transcription:
+                    transcriptions.append(chunk_transcription)
+                
+                # Limpiar memoria del chunk
+                del inputs, generated_ids, chunk_audio
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            
+            # Combinar todas las transcripciones
+            text = " ".join(transcriptions).strip()
+        else:
+            # Audio corto, procesar directamente
+            # Preprocesar el audio usando el processor
+            # El processor maneja la normalización y conversión a features
+            inputs = processor(
+                audio_array,
+                sampling_rate=sampling_rate,
+                return_tensors="pt"
+            )
+            
+            # Mover inputs al dispositivo correcto
+            if running_device == "cuda" and torch.cuda.is_available():
+                inputs = {k: v.to(running_device) for k, v in inputs.items()}
+            
+            # Generar transcripción usando el método generate del modelo
+            # El modelo ya tiene su propio mecanismo de chunking interno
+            with torch.no_grad():
+                generated_ids = model.generate(
+                    inputs["input_features"],
+                    max_new_tokens=448,  # Suficiente para transcripciones largas
+                    num_beams=5,  # Beam search para mejor calidad
+                    return_timestamps=False
+                )
+            
+            # Decodificar los tokens generados a texto
+            transcription = processor.batch_decode(
+                generated_ids,
+                skip_special_tokens=True
+            )[0]
+            
+            text = transcription.strip()
+        
+        print(f"Finished Transcribing...")
+        print(f"Transcription length: {len(text)} characters")
+    except Exception as e:
+        print(f"[ERROR] Error during transcription: {e}")
+        import traceback
+        traceback.print_exc()
+        raise
     finally:
         # Limpiar recursos de forma exhaustiva
         print("[INFO] Cleaning up resources...")
         
-        # Eliminar pipeline primero
-        if 'speech_pipeline' in locals():
-            del speech_pipeline
+        # Eliminar variables temporales
+        if 'inputs' in locals():
+            del inputs
+        if 'generated_ids' in locals():
+            del generated_ids
+        if 'audio_array' in locals():
+            del audio_array
         
         # Eliminar modelo
         if 'model' in locals():

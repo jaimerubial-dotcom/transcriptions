@@ -433,6 +433,33 @@ class Config:
         return self._config.get('flask', {}).get('debug', False)
     
     # ========================================================================
+    # Propiedades de Ollama
+    # ========================================================================
+    
+    @property
+    def ollama_url(self) -> str:
+        """URL del endpoint de Ollama"""
+        return self._config.get('ollama', {}).get('url', 'http://localhost:11434/api/generate')
+    
+    @property
+    def ollama_model(self) -> str:
+        """Modelo de Ollama a usar"""
+        return self._config.get('ollama', {}).get('model', 'llama3.3')
+    
+    @property
+    def ollama_timeout(self) -> int:
+        """Timeout para las peticiones a Ollama en segundos"""
+        return self._config.get('ollama', {}).get('timeout', 120)
+    
+    @property
+    def ollama_options(self) -> Dict[str, Any]:
+        """Opciones adicionales para las peticiones a Ollama"""
+        return self._config.get('ollama', {}).get('options', {
+            'num_predict': 4096,
+            'stop': ['<|end|>']
+        })
+    
+    # ========================================================================
     # Métodos helper para compatibilidad con código existente
     # ========================================================================
     

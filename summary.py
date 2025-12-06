@@ -1,8 +1,12 @@
 import os
 import requests
 import json
+from config import get_config
 
 def get_minutes_of_meeting(conversation):
+    """Generate meeting summary using Ollama with centralized configuration"""
+    config = get_config()
+    
     print(f"Generating Summary using Ollama")
     print(f"Conversation length: {len(conversation)}")
     
@@ -25,24 +29,24 @@ You are provided with the above conversation without any speaker labels. Develop
 Generate a comprehensive bullet point based summary using the above conversation and Instructions. Format your response in proper markdown.<|end|>
 <|assistant|>"""
     
-    # Ollama API endpoint
-    url = "http://localhost:11434/api/generate"
+    # Obtener configuración de Ollama desde config.json
+    url = config.ollama_url
+    model = config.ollama_model
+    timeout = config.ollama_timeout
+    options = config.ollama_options.copy()  # Copiar para no modificar el original
     
     data = {
-        "model": "llama3.3",
+        "model": model,
         "prompt": prompt.format(conversation=conversation),
         "stream": False,
-        "options": {
-            "stop": ["<|end|>"],
-            "num_predict": 4096
-        }
+        "options": options
     }
     
     print(f"Generating MoM")
     print(f"Making request to Ollama at: {url}")
-    print(f"Model: llama3.3")
+    print(f"Model: {model}")
     try:
-        response = requests.post(url, json=data, timeout=120)  # 2 minutes timeout
+        response = requests.post(url, json=data, timeout=timeout)
         print(f"Response status: {response.status_code}")
         response.raise_for_status()
         result = response.json()
@@ -50,7 +54,7 @@ Generate a comprehensive bullet point based summary using the above conversation
         print(f"Response length: {len(result.get('response', ''))}")
         return result["response"]
     except requests.exceptions.Timeout:
-        print("Error: Request to Ollama timed out after 2 minutes")
+        print(f"Error: Request to Ollama timed out after {timeout} seconds")
         return "Error: Request timed out"
     except Exception as e:
         print(f"Error generating summary: {e}")

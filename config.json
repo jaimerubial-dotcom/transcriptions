@@ -108,5 +108,14 @@
     "host": "gvaiadev1.corp.sch.ch",
     "port": 8085,
     "debug": true
+  },
+  "ollama": {
+    "url": "http://localhost:11434/api/generate",
+    "model": "llama3.3",
+    "timeout": 120,
+    "options": {
+      "num_predict": 4096,
+      "stop": ["<|end|>"]
+    }
   }
 }

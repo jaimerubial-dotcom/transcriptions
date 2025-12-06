@@ -1,6 +1,7 @@
 import os
 import requests
 import json
+from config import get_config
 
 from global_variables import DEFAULT_SUMMARY_MODEL, SUMMARY_MODEL_PATH
 
@@ -43,24 +44,27 @@ Please structure your response in clear sections with proper markdown formatting
 Generate comprehensive recommendations and next steps based on the meeting summary above. Format your response in proper markdown.<|end|>
 <|assistant|>"""
     
-    # Ollama API endpoint
-    url = "http://localhost:11434/api/generate"
+    # Obtener configuración de Ollama desde config.json
+    config = get_config()
+    url = config.ollama_url
+    model = config.ollama_model
+    timeout = config.ollama_timeout
+    options = config.ollama_options.copy()  # Copiar para no modificar el original
+    # Para recommendations, usar num_predict más pequeño
+    options['num_predict'] = 200
     
     data = {
-        "model": "llama3.3",
+        "model": model,
         "prompt": prompt.format(summary=summary),
         "stream": False,
-        "options": {
-            "stop": ["<|end|>"],
-            "num_predict": 200
-        }
+        "options": options
     }
     
     print(f"Generating Recommendations")
     print(f"Making request to Ollama at: {url}")
-    print(f"Model: llama3.3")
+    print(f"Model: {model}")
     try:
-        response = requests.post(url, json=data, timeout=120)  # 2 minutes timeout
+        response = requests.post(url, json=data, timeout=timeout)
         print(f"Response status: {response.status_code}")
         response.raise_for_status()
         result = response.json()
@@ -68,7 +72,7 @@ Generate comprehensive recommendations and next steps based on the meeting summa
         print(f"Response length: {len(result.get('response', ''))}")
         return result["response"]
     except requests.exceptions.Timeout:
-        print("Error: Request to Ollama timed out after 2 minutes")
+        print(f"Error: Request to Ollama timed out after {timeout} seconds")
         return "Error: Request timed out"
     except Exception as e:
         print(f"Error generating recommendations: {e}")
@@ -115,24 +119,27 @@ Please structure your response with proper markdown formatting:
 List the top 3-5 high-priority items with brief explanations of why they're urgent. Format your response in proper markdown.<|end|>
 <|assistant|>"""
     
-    # Ollama API endpoint
-    url = "http://localhost:11434/api/generate"
+    # Obtener configuración de Ollama desde config.json
+    config = get_config()
+    url = config.ollama_url
+    model = config.ollama_model
+    timeout = config.ollama_timeout
+    options = config.ollama_options.copy()  # Copiar para no modificar el original
+    # Para priority recommendations, usar num_predict más pequeño
+    options['num_predict'] = 150
     
     data = {
-        "model": "llama3.3",
+        "model": model,
         "prompt": prompt.format(summary=summary),
         "stream": False,
-        "options": {
-            "stop": ["<|end|>"],
-            "num_predict": 150
-        }
+        "options": options
     }
     
     print(f"Generating Priority Recommendations")
     print(f"Making request to Ollama at: {url}")
-    print(f"Model: llama3.3")
+    print(f"Model: {model}")
     try:
-        response = requests.post(url, json=data, timeout=120)  # 2 minutes timeout
+        response = requests.post(url, json=data, timeout=timeout)
         print(f"Response status: {response.status_code}")
         response.raise_for_status()
         result = response.json()
@@ -140,7 +147,7 @@ List the top 3-5 high-priority items with brief explanations of why they're urge
         print(f"Response length: {len(result.get('response', ''))}")
         return result["response"]
     except requests.exceptions.Timeout:
-        print("Error: Request to Ollama timed out after 2 minutes")
+        print(f"Error: Request to Ollama timed out after {timeout} seconds")
         return "Error: Request timed out"
     except Exception as e:
         print(f"Error generating priority recommendations: {e}")
