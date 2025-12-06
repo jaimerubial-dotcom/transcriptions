@@ -359,12 +359,20 @@ class Config:
     @property
     def rabbitmq_broker_url(self) -> str:
         """URL completa del broker RabbitMQ para Celery"""
+        from urllib.parse import quote_plus
+        
         username = self.rabbitmq_username
         password = self.rabbitmq_password
         host = self.rabbitmq_host
         port = self.rabbitmq_port
         vhost = self.rabbitmq_vhost.lstrip('/')  # Quitar / inicial si existe
-        return f"amqp://{username}:{password}@{host}:{port}/{vhost}"
+        
+        # Escapar caracteres especiales en username, password y vhost para la URL
+        username_escaped = quote_plus(username)
+        password_escaped = quote_plus(password)
+        vhost_escaped = quote_plus(vhost) if vhost else ''
+        
+        return f"amqp://{username_escaped}:{password_escaped}@{host}:{port}/{vhost_escaped}"
     
     # ========================================================================
     # Propiedades de Redis

@@ -13,3 +13,4 @@ cryptography
 singlestoredb
 flask-cors
 gtts
+pika
