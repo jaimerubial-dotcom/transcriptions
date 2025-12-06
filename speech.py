@@ -585,9 +585,20 @@ def get_speech_transcription(audio_path):
                     return_tensors="pt"
                 )
                 
-                # Mover inputs al dispositivo correcto
-                if running_device == "cuda" and torch.cuda.is_available():
-                    inputs = {k: v.to(running_device) for k, v in inputs.items()}
+                # Mover inputs al dispositivo correcto y convertir al dtype del modelo
+                # Esto es crítico para evitar errores de dtype mismatch (float32 vs float16)
+                processed_inputs = {}
+                for k, v in inputs.items():
+                    if isinstance(v, torch.Tensor):
+                        # Mover al dispositivo
+                        v = v.to(running_device)
+                        # Convertir tensores flotantes al dtype del modelo
+                        if v.dtype in [torch.float32, torch.float64, torch.float16]:
+                            v = v.to(torch_dtype)
+                        processed_inputs[k] = v
+                    else:
+                        processed_inputs[k] = v
+                inputs = processed_inputs
                 
                 # Generar transcripción del chunk
                 with torch.no_grad():
@@ -624,9 +635,20 @@ def get_speech_transcription(audio_path):
                 return_tensors="pt"
             )
             
-            # Mover inputs al dispositivo correcto
-            if running_device == "cuda" and torch.cuda.is_available():
-                inputs = {k: v.to(running_device) for k, v in inputs.items()}
+            # Mover inputs al dispositivo correcto y convertir al dtype del modelo
+            # Esto es crítico para evitar errores de dtype mismatch (float32 vs float16)
+            processed_inputs = {}
+            for k, v in inputs.items():
+                if isinstance(v, torch.Tensor):
+                    # Mover al dispositivo
+                    v = v.to(running_device)
+                    # Convertir tensores flotantes al dtype del modelo
+                    if v.dtype in [torch.float32, torch.float64, torch.float16]:
+                        v = v.to(torch_dtype)
+                    processed_inputs[k] = v
+                else:
+                    processed_inputs[k] = v
+            inputs = processed_inputs
             
             # Generar transcripción usando el método generate del modelo
             # El modelo ya tiene su propio mecanismo de chunking interno

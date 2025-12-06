@@ -50,12 +50,19 @@ def get_rabbitmq_connection():
             host=config.rabbitmq_host,
             port=config.rabbitmq_port,
             virtual_host=config.rabbitmq_vhost,
-            credentials=credentials
+            credentials=credentials,
+            heartbeat=600,  # Heartbeat cada 10 minutos
+            blocked_connection_timeout=300,  # Timeout para conexiones bloqueadas
+            connection_attempts=3,  # Intentar 3 veces
+            retry_delay=2  # Esperar 2 segundos entre intentos
         )
         connection = pika.BlockingConnection(parameters)
         return connection
-    except Exception as e:
+    except pika.exceptions.AMQPConnectionError as e:
         print(f"[ERROR] No se pudo conectar a RabbitMQ: {e}")
+        return None
+    except Exception as e:
+        print(f"[ERROR] Error inesperado al conectar a RabbitMQ: {e}")
         return None
 
 
@@ -66,17 +73,20 @@ def get_queue_info(connection) -> Dict[str, Dict]:
     Returns:
         Dict con información de cada cola: {queue_name: {messages: int, consumers: int, ...}}
     """
-    if connection is None:
+    if connection is None or connection.is_closed:
         return {}
     
     queue_info = {}
+    channel = None
     
     try:
-        channel = connection.channel()
+        # Verificar que la conexión esté abierta
+        if connection.is_closed:
+            print("[WARNING] Conexión a RabbitMQ está cerrada")
+            return {}
         
-        # Obtener todas las colas del vhost
-        # Nota: pika no tiene un método directo para listar colas, usamos la API de gestión
-        # Alternativamente, podemos usar las colas conocidas de Celery
+        # Crear un nuevo canal
+        channel = connection.channel()
         
         # Colas estándar de Celery
         celery_queues = [
@@ -87,56 +97,99 @@ def get_queue_info(connection) -> Dict[str, Dict]:
         # Intentar obtener información de cada cola
         for queue_name in celery_queues:
             try:
+                if channel is None or channel.is_closed:
+                    # Recrear canal si está cerrado
+                    if connection.is_closed:
+                        break
+                    channel = connection.channel()
+                
                 method = channel.queue_declare(queue=queue_name, passive=True)
                 queue_info[queue_name] = {
                     'messages': method.method.message_count,
                     'consumers': method.method.consumer_count,
+                    'messages_ready': method.method.message_count,  # Aproximación
+                    'messages_unacknowledged': 0,  # No disponible desde queue_declare
                 }
-            except pika.exceptions.ChannelClosedByBroker:
-                # La cola no existe, continuar
+            except pika.exceptions.ChannelClosedByBroker as e:
+                # El canal fue cerrado por el broker, intentar recrearlo
+                print(f"[INFO] Canal cerrado para cola {queue_name}, recreando...")
+                try:
+                    if not connection.is_closed:
+                        channel = connection.channel()
+                except Exception:
+                    break
+                continue
+            except pika.exceptions.ChannelClosed:
+                # Canal cerrado, intentar recrearlo
+                try:
+                    if not connection.is_closed:
+                        channel = connection.channel()
+                except Exception:
+                    break
                 continue
             except Exception as e:
-                # Otro error, continuar
+                # Otro error (probablemente la cola no existe), continuar
                 continue
         
-        # También intentar obtener todas las colas usando la API HTTP de gestión
-        # (requiere requests y acceso a la API de gestión)
-        try:
-            import requests
-            from requests.auth import HTTPBasicAuth
-            
-            config = get_config()
-            mgmt_url = f"http://{config.rabbitmq_host}:15672/api/queues"
-            
-            # Intentar obtener colas vía API de gestión (si está habilitada)
+        # Cerrar el canal si está abierto
+        if channel and not channel.is_closed:
             try:
-                response = requests.get(
-                    mgmt_url,
-                    auth=HTTPBasicAuth(config.rabbitmq_username, config.rabbitmq_password),
-                    timeout=5
-                )
-                if response.status_code == 200:
-                    queues_data = response.json()
-                    for queue in queues_data:
-                        queue_name = queue.get('name', '')
-                        if queue_name:
-                            queue_info[queue_name] = {
-                                'messages': queue.get('messages', 0),
-                                'consumers': queue.get('consumers', 0),
-                                'messages_ready': queue.get('messages_ready', 0),
-                                'messages_unacknowledged': queue.get('messages_unacknowledged', 0),
-                            }
+                channel.close()
             except Exception:
-                # API de gestión no disponible o no accesible, continuar sin ella
                 pass
-        except ImportError:
-            # requests no disponible
-            pass
         
-        channel.close()
-        
+    except pika.exceptions.ConnectionClosed:
+        print("[WARNING] Conexión a RabbitMQ cerrada inesperadamente")
     except Exception as e:
         print(f"[ERROR] Error al obtener información de colas: {e}")
+        import traceback
+        traceback.print_exc()
+    finally:
+        # Asegurar que el canal se cierre
+        if channel and not channel.is_closed:
+            try:
+                channel.close()
+            except Exception:
+                pass
+    
+    # Intentar obtener todas las colas usando la API HTTP de gestión
+    # (requiere requests y acceso a la API de gestión)
+    # Esto es más confiable que usar pika directamente
+    try:
+        import requests
+        from requests.auth import HTTPBasicAuth
+        
+        config = get_config()
+        mgmt_url = f"http://{config.rabbitmq_host}:15672/api/queues"
+        
+        # Intentar obtener colas vía API de gestión (si está habilitada)
+        try:
+            response = requests.get(
+                mgmt_url,
+                auth=HTTPBasicAuth(config.rabbitmq_username, config.rabbitmq_password),
+                timeout=5
+            )
+            if response.status_code == 200:
+                queues_data = response.json()
+                # Sobrescribir o combinar con información obtenida vía pika
+                for queue in queues_data:
+                    queue_name = queue.get('name', '')
+                    if queue_name:
+                        queue_info[queue_name] = {
+                            'messages': queue.get('messages', 0),
+                            'consumers': queue.get('consumers', 0),
+                            'messages_ready': queue.get('messages_ready', 0),
+                            'messages_unacknowledged': queue.get('messages_unacknowledged', 0),
+                        }
+        except requests.exceptions.RequestException:
+            # API de gestión no disponible o no accesible, continuar sin ella
+            pass
+        except Exception:
+            # Otro error con la API de gestión
+            pass
+    except ImportError:
+        # requests no disponible
+        pass
     
     return queue_info
 
@@ -302,24 +355,38 @@ def main():
             print("[INFO] Presiona Ctrl+C para salir")
             print()
             
+            connection = None
             while True:
-                # Limpiar pantalla (funciona en Linux/Unix y Windows)
-                import os
-                os.system('cls' if os.name == 'nt' else 'clear')
-                
-                # Conectar a RabbitMQ
-                connection = get_rabbitmq_connection()
-                
-                # Obtener información
-                queue_info = get_queue_info(connection)
-                workers_info = get_celery_workers_info()
-                
-                # Mostrar información
-                display_queue_info(queue_info, workers_info)
-                
-                # Cerrar conexión
-                if connection:
-                    connection.close()
+                try:
+                    # Limpiar pantalla (funciona en Linux/Unix y Windows)
+                    import os
+                    os.system('cls' if os.name == 'nt' else 'clear')
+                    
+                    # Verificar o reconectar a RabbitMQ
+                    if connection is None or connection.is_closed:
+                        connection = get_rabbitmq_connection()
+                    
+                    # Obtener información
+                    queue_info = get_queue_info(connection)
+                    workers_info = get_celery_workers_info()
+                    
+                    # Mostrar información
+                    display_queue_info(queue_info, workers_info)
+                    
+                    # No cerrar la conexión en modo watch para mantenerla viva
+                    # Solo cerrar si está cerrada o hay un error
+                    if connection and connection.is_closed:
+                        connection = None
+                    
+                except Exception as e:
+                    print(f"[WARNING] Error en ciclo de actualización: {e}")
+                    # Cerrar conexión si hay error para forzar reconexión
+                    if connection and not connection.is_closed:
+                        try:
+                            connection.close()
+                        except Exception:
+                            pass
+                    connection = None
                 
                 # Esperar antes de la siguiente actualización
                 time.sleep(args.interval)
@@ -332,15 +399,20 @@ def main():
                 print("        Verifica la configuración en config.json")
                 return 1
             
-            # Obtener información
-            queue_info = get_queue_info(connection)
-            workers_info = get_celery_workers_info()
-            
-            # Mostrar información
-            display_queue_info(queue_info, workers_info)
-            
-            # Cerrar conexión
-            connection.close()
+            try:
+                # Obtener información
+                queue_info = get_queue_info(connection)
+                workers_info = get_celery_workers_info()
+                
+                # Mostrar información
+                display_queue_info(queue_info, workers_info)
+            finally:
+                # Cerrar conexión
+                if connection and not connection.is_closed:
+                    try:
+                        connection.close()
+                    except Exception:
+                        pass
             
     except KeyboardInterrupt:
         print("\n\n[INFO] Monitoreo interrumpido por el usuario")
