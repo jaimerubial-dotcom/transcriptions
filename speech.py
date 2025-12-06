@@ -363,32 +363,44 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[INFO] Device map: {device_map}")
                     print(f"[INFO] Each H100 has 94GB VRAM - plenty of memory for large batches")
                     # Asegurar que todos los parámetros estén en el dtype correcto
-                    # Esto es crítico para evitar errores de dtype mismatch
-                    model = model.to(torch_dtype)
+                    # Usar .half() para convertir TODOS los parámetros a float16, no solo .to()
+                    if torch_dtype == torch.float16:
+                        model = model.half()
+                    else:
+                        model = model.to(torch_dtype)
                 except ImportError:
                     print(f"[WARNING] accelerate not available. Using single GPU.")
                     print(f"[INFO] Install accelerate for multi-GPU support: pip install accelerate")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
                     model = model.to(running_device)
-                    # Asegurar que todos los parámetros estén en el dtype correcto
-                    model = model.to(torch_dtype)
+                    # Usar .half() para convertir TODOS los parámetros a float16
+                    if torch_dtype == torch.float16:
+                        model = model.half()
+                    else:
+                        model = model.to(torch_dtype)
                 except Exception as e:
                     print(f"[WARNING] Could not use device_map: {e}")
                     print(f"[INFO] Falling back to single GPU (GPU 0)")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
                     model = model.to(running_device)
-                    # Asegurar que todos los parámetros estén en el dtype correcto
-                    model = model.to(torch_dtype)
+                    # Usar .half() para convertir TODOS los parámetros a float16
+                    if torch_dtype == torch.float16:
+                        model = model.half()
+                    else:
+                        model = model.to(torch_dtype)
             else:
                 # Solo una GPU, usar normalmente
                 model = model.to(running_device)
-                # Asegurar que todos los parámetros estén en el dtype correcto
-                model = model.to(torch_dtype)
+                # Usar .half() para convertir TODOS los parámetros a float16
+                if torch_dtype == torch.float16:
+                    model = model.half()
+                else:
+                    model = model.to(torch_dtype)
         else:
             # CPU only
             model = model.to(running_device)
             # En CPU, asegurar float32 explícitamente
-            model = model.to(torch.float32)
+            model = model.float()  # .float() convierte todos los parámetros a float32
         
         return model
         
@@ -598,14 +610,14 @@ def get_speech_transcription(audio_path):
                 
                 # Mover inputs al dispositivo correcto y convertir al dtype del modelo
                 # Esto es crítico para evitar errores de dtype mismatch (float32 vs float16)
+                # Obtener el dtype real del modelo (después de .half() o .to())
+                model_dtype = next(model.parameters()).dtype
+                
                 processed_inputs = {}
                 for k, v in inputs.items():
                     if isinstance(v, torch.Tensor):
-                        # Mover al dispositivo
-                        v = v.to(running_device)
-                        # Convertir tensores flotantes al dtype del modelo
-                        if v.dtype in [torch.float32, torch.float64, torch.float16]:
-                            v = v.to(torch_dtype)
+                        # Mover al dispositivo y convertir al dtype del modelo
+                        v = v.to(device=running_device, dtype=model_dtype)
                         processed_inputs[k] = v
                     else:
                         processed_inputs[k] = v
@@ -615,13 +627,14 @@ def get_speech_transcription(audio_path):
                 # Asegurar que el modelo esté en modo evaluación
                 model.eval()
                 with torch.no_grad():
-                    # Asegurar que input_features esté en el dtype correcto
-                    input_features = inputs["input_features"].to(torch_dtype)
+                    # input_features ya está en el dtype correcto del modelo
+                    input_features = inputs["input_features"]
                     generated_ids = model.generate(
                         input_features,
                         max_new_tokens=448,
                         num_beams=5,
-                        return_timestamps=False
+                        return_timestamps=False,
+                        language="en"  # Forzar traducción a inglés en lugar de solo transcripción
                     )
                 
                 # Decodificar el chunk
@@ -652,14 +665,14 @@ def get_speech_transcription(audio_path):
             
             # Mover inputs al dispositivo correcto y convertir al dtype del modelo
             # Esto es crítico para evitar errores de dtype mismatch (float32 vs float16)
+            # Obtener el dtype real del modelo (después de .half() o .to())
+            model_dtype = next(model.parameters()).dtype
+            
             processed_inputs = {}
             for k, v in inputs.items():
                 if isinstance(v, torch.Tensor):
-                    # Mover al dispositivo
-                    v = v.to(running_device)
-                    # Convertir tensores flotantes al dtype del modelo
-                    if v.dtype in [torch.float32, torch.float64, torch.float16]:
-                        v = v.to(torch_dtype)
+                    # Mover al dispositivo y convertir al dtype del modelo
+                    v = v.to(device=running_device, dtype=model_dtype)
                     processed_inputs[k] = v
                 else:
                     processed_inputs[k] = v
@@ -670,13 +683,14 @@ def get_speech_transcription(audio_path):
             # Asegurar que el modelo esté en modo evaluación
             model.eval()
             with torch.no_grad():
-                # Asegurar que input_features esté en el dtype correcto
-                input_features = inputs["input_features"].to(torch_dtype)
+                # input_features ya está en el dtype correcto del modelo
+                input_features = inputs["input_features"]
                 generated_ids = model.generate(
                     input_features,
                     max_new_tokens=448,  # Suficiente para transcripciones largas
                     num_beams=5,  # Beam search para mejor calidad
-                    return_timestamps=False
+                    return_timestamps=False,
+                    language="en"  # Forzar traducción a inglés en lugar de solo transcripción
                 )
             
             # Decodificar los tokens generados a texto
