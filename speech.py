@@ -666,6 +666,59 @@ def get_speech_transcription(audio_path):
         )
         print(f"[DEBUG] Pipeline created successfully")
         
+        # Verificar dtype del modelo justo antes de la transcripción
+        model_params = list(model.parameters())
+        if model_params:
+            model_dtypes = set(p.dtype for p in model_params if p.dtype.is_floating_point)
+            first_param_dtype = model_params[0].dtype
+            print(f"[DEBUG] ===== DTYPE CHECK BEFORE TRANSCRIPTION =====")
+            print(f"[DEBUG] Model dtype (first parameter): {first_param_dtype}")
+            print(f"[DEBUG] Model dtype (all floating point): {model_dtypes}")
+            if torch.float16 in model_dtypes or torch.half in model_dtypes:
+                print(f"[DEBUG] Model is using float16/half precision")
+            else:
+                print(f"[DEBUG] Model is using {first_param_dtype} precision")
+        
+        # Verificar dtype de los inputs que el pipeline va a usar
+        # El pipeline procesa internamente, pero podemos verificar el processor
+        print(f"[DEBUG] Checking input dtype...")
+        try:
+            # Cargar una muestra pequeña del audio para verificar el dtype de los inputs
+            import librosa
+            sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+            sample_inputs = processor(sample_audio, sampling_rate=sr, return_tensors="pt")
+            
+            if "input_features" in sample_inputs:
+                input_features_dtype = sample_inputs["input_features"].dtype
+                print(f"[DEBUG] Input features dtype: {input_features_dtype}")
+                
+                # Mover al dispositivo para verificar
+                if running_device == "cuda" and torch.cuda.is_available():
+                    sample_inputs_device = {k: v.to(running_device) for k, v in sample_inputs.items() if isinstance(v, torch.Tensor)}
+                    if "input_features" in sample_inputs_device:
+                        input_features_dtype_after_device = sample_inputs_device["input_features"].dtype
+                        print(f"[DEBUG] Input features dtype after moving to {running_device}: {input_features_dtype_after_device}")
+                
+                # Comparar con el modelo
+                if model_params:
+                    model_dtype_for_comparison = first_param_dtype
+                    print(f"[DEBUG] ===== DTYPE COMPARISON =====")
+                    print(f"[DEBUG] Model dtype: {model_dtype_for_comparison}")
+                    print(f"[DEBUG] Input dtype: {input_features_dtype}")
+                    if model_dtype_for_comparison == input_features_dtype:
+                        print(f"[DEBUG] ✓ DTYPES MATCH - No mismatch expected")
+                    else:
+                        print(f"[DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!")
+                        print(f"[DEBUG]   Model expects: {model_dtype_for_comparison}")
+                        print(f"[DEBUG]   Input provides: {input_features_dtype}")
+                        print(f"[DEBUG]   Difference: {model_dtype_for_comparison} vs {input_features_dtype}")
+            else:
+                print(f"[DEBUG] Could not find input_features in sample inputs")
+        except Exception as e:
+            print(f"[DEBUG] Could not check input dtype: {e}")
+        
+        print(f"[DEBUG] ==========================================")
+        
         # Transcribir usando el pipeline
         result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
