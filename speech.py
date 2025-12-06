@@ -273,13 +273,16 @@ def _load_model_with_lock(torch_dtype, running_device):
     try:
         # Intentar cargar el modelo CON safetensors primero (preferido)
         # Si falla, intentar con pytorch_model.bin como fallback
+        # IMPORTANTE: Cargar con torch_dtype desde el inicio para evitar problemas de dtype
         try:
             print("Attempting to load model with safetensors...")
             print(f"[DEBUG] Loading from local path: {model_path_str}")
+            print(f"[DEBUG] Loading with dtype: {torch_dtype}")
             # IMPORTANTE: Asegurar que Hugging Face reconozca esto como una ruta local
+            # Usar torch_dtype en lugar de dtype para compatibilidad
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
                 model_path_str,  # Ruta absoluta como string
-                dtype=torch_dtype,  # dtype en lugar de torch_dtype (deprecation fix)
+                torch_dtype=torch_dtype,  # Especificar dtype desde el inicio
                 low_cpu_mem_usage=True,
                 use_safetensors=True,  # Usar safetensors por defecto
                 local_files_only=True  # CRITICO: Forzar que use solo archivos locales
@@ -293,9 +296,10 @@ def _load_model_with_lock(torch_dtype, running_device):
                 print("Retrying with pytorch_model.bin...")
                 try:
                     print(f"[DEBUG] Loading from local path (with pytorch_model.bin): {model_path_str}")
+                    print(f"[DEBUG] Loading with dtype: {torch_dtype}")
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
                         model_path_str,  # Ruta absoluta como string
-                        dtype=torch_dtype,
+                        torch_dtype=torch_dtype,  # Especificar dtype desde el inicio
                         low_cpu_mem_usage=True,
                         use_safetensors=False,  # Fallback a pytorch_model.bin
                         local_files_only=True  # CRITICO: Forzar que use solo archivos locales
@@ -399,34 +403,27 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[INFO] Model distributed across {num_gpus} H100 GPUs using device_map")
                     print(f"[INFO] Device map: {device_map}")
                     print(f"[INFO] Each H100 has 94GB VRAM - plenty of memory for large batches")
-                    # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
-                    # Usar función personalizada que convierte explícitamente todo
-                    model = convert_model_to_dtype(model, torch_dtype, running_device)
-                    print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
+                    # El modelo ya está en el dtype correcto desde from_pretrained
+                    # No necesitamos convertir porque se cargó con torch_dtype desde el inicio
                 except ImportError:
                     print(f"[WARNING] accelerate not available. Using single GPU.")
                     print(f"[INFO] Install accelerate for multi-GPU support: pip install accelerate")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
-                    model = convert_model_to_dtype(model, torch_dtype, running_device)
-                    print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
+                    # Mover modelo al dispositivo - el dtype ya está correcto desde from_pretrained
+                    model = model.to(running_device)
                 except Exception as e:
                     print(f"[WARNING] Could not use device_map: {e}")
                     print(f"[INFO] Falling back to single GPU (GPU 0)")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
-                    model = convert_model_to_dtype(model, torch_dtype, running_device)
-                    print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
+                    # Mover modelo al dispositivo - el dtype ya está correcto desde from_pretrained
+                    model = model.to(running_device)
             else:
                 # Solo una GPU, usar normalmente
-                # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
-                model = convert_model_to_dtype(model, torch_dtype, running_device)
-                print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
+                # Mover modelo al dispositivo - el dtype ya está correcto desde from_pretrained
+                model = model.to(running_device)
         else:
-            # CPU only
-            # Asegurar que TODOS los parámetros y buffers estén en float32
-            model = convert_model_to_dtype(model, torch.float32, running_device)
-            print(f"[INFO] All model parameters and buffers converted to float32")
+            # CPU only - el modelo ya está en float32 desde from_pretrained
+            model = model.to(running_device)
         
         return model
         
@@ -609,19 +606,19 @@ def get_speech_transcription(audio_path):
         
         print(f"Transcribing {audio_path}...")
         
-        # Crear pipeline (método anterior que funcionaba)
-        # Para modelos locales, pasar la ruta del modelo directamente al pipeline
-        # El pipeline cargará el modelo automáticamente y manejará el dtype correctamente
-        model_path_str = str(Path(SPEECH_MODEL_PATH).resolve())
-        
+        # Crear pipeline usando el modelo ya cargado (evita cargar dos veces)
+        # El pipeline maneja automáticamente el dtype de los inputs
+        # IMPORTANTE: Pasar el modelo ya cargado para evitar problemas de dtype
         speech_pipeline = pipeline(
             "automatic-speech-recognition",
-            model=model_path_str,  # Pasar ruta del modelo local en lugar del modelo cargado
+            model=model,  # Usar el modelo ya cargado con el dtype correcto
+            tokenizer=processor.tokenizer,
+            feature_extractor=processor.feature_extractor,
             max_new_tokens=448,
             chunk_length_s=30,  # Chunk de 30 segundos
             batch_size=batch_size,
             device=running_device,
-            torch_dtype=torch_dtype,
+            # No especificar torch_dtype aquí porque el modelo ya está cargado con el dtype correcto
             generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"}
         )
         
