@@ -152,6 +152,17 @@ def _load_model_with_lock(torch_dtype, running_device):
     Carga el modelo con un lock de archivo para evitar cargas simultáneas.
     Verifica y espera por memoria CUDA disponible antes de cargar.
     """
+    import sys
+    sys.stdout.flush()
+    sys.stderr.flush()
+    
+    print(f"[DEBUG] ===== _load_model_with_lock START =====", flush=True)
+    print(f"[DEBUG] torch_dtype parameter: {torch_dtype}", flush=True)
+    print(f"[DEBUG] torch_dtype type: {type(torch_dtype)}", flush=True)
+    print(f"[DEBUG] torch_dtype == torch.float16: {torch_dtype == torch.float16}", flush=True)
+    print(f"[DEBUG] torch_dtype == torch.float32: {torch_dtype == torch.float32}", flush=True)
+    print(f"[DEBUG] running_device: {running_device}", flush=True)
+    
     model = None
     lock_file = None
     
@@ -275,11 +286,18 @@ def _load_model_with_lock(torch_dtype, running_device):
         # Si falla, intentar con pytorch_model.bin como fallback
         # IMPORTANTE: Cargar con torch_dtype desde el inicio para evitar problemas de dtype
         try:
-            print("Attempting to load model with safetensors...")
-            print(f"[DEBUG] Loading from local path: {model_path_str}")
-            print(f"[DEBUG] Loading with dtype: {torch_dtype}")
+            import sys
+            print("Attempting to load model with safetensors...", flush=True)
+            print(f"[DEBUG] Loading from local path: {model_path_str}", flush=True)
+            print(f"[DEBUG] Loading with torch_dtype: {torch_dtype}", flush=True)
+            print(f"[DEBUG] torch_dtype == torch.float16: {torch_dtype == torch.float16}", flush=True)
+            print(f"[DEBUG] torch_dtype == torch.float32: {torch_dtype == torch.float32}", flush=True)
+            print(f"[DEBUG] torch_dtype is torch.half: {torch_dtype is torch.half}", flush=True)
+            sys.stdout.flush()
             # IMPORTANTE: Asegurar que Hugging Face reconozca esto como una ruta local
             # Usar torch_dtype en lugar de dtype para compatibilidad
+            print(f"[DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...", flush=True)
+            sys.stdout.flush()
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
                 model_path_str,  # Ruta absoluta como string
                 torch_dtype=torch_dtype,  # Especificar dtype desde el inicio
@@ -287,7 +305,23 @@ def _load_model_with_lock(torch_dtype, running_device):
                 use_safetensors=True,  # Usar safetensors por defecto
                 local_files_only=True  # CRITICO: Forzar que use solo archivos locales
             )
-            print("Model loaded successfully with safetensors")
+            print("Model loaded successfully with safetensors", flush=True)
+            sys.stdout.flush()
+            print(f"[DEBUG] Model loaded, checking dtype immediately after loading...", flush=True)
+            if model is not None:
+                first_param = next(model.parameters(), None)
+                if first_param is not None:
+                    print(f"[DEBUG] First parameter dtype immediately after loading: {first_param.dtype}", flush=True)
+                    print(f"[DEBUG] First parameter dtype name: {str(first_param.dtype)}", flush=True)
+                    if first_param.dtype == torch.float16 or first_param.dtype == torch.half:
+                        print(f"[DEBUG] ✓ Model is in float16/half precision", flush=True)
+                    elif first_param.dtype == torch.float32:
+                        print(f"[DEBUG] ✓ Model is in float32 precision", flush=True)
+                    else:
+                        print(f"[DEBUG] ⚠ Model is in unexpected dtype: {first_param.dtype}", flush=True)
+                else:
+                    print(f"[DEBUG] ⚠ No parameters found in model!", flush=True)
+            sys.stdout.flush()
         except Exception as e:
             error_msg = str(e).lower()
             # Si el error es de safetensors, intentar con pytorch_model.bin como fallback
@@ -296,7 +330,8 @@ def _load_model_with_lock(torch_dtype, running_device):
                 print("Retrying with pytorch_model.bin...")
                 try:
                     print(f"[DEBUG] Loading from local path (with pytorch_model.bin): {model_path_str}")
-                    print(f"[DEBUG] Loading with dtype: {torch_dtype}")
+                    print(f"[DEBUG] Loading with torch_dtype: {torch_dtype}")
+                    print(f"[DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...")
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
                         model_path_str,  # Ruta absoluta como string
                         torch_dtype=torch_dtype,  # Especificar dtype desde el inicio
@@ -305,6 +340,13 @@ def _load_model_with_lock(torch_dtype, running_device):
                         local_files_only=True  # CRITICO: Forzar que use solo archivos locales
                     )
                     print("Model loaded successfully with pytorch_model.bin")
+                    print(f"[DEBUG] Model loaded, checking dtype immediately after loading...")
+                    if model is not None:
+                        first_param = next(model.parameters(), None)
+                        if first_param is not None:
+                            print(f"[DEBUG] First parameter dtype immediately after loading: {first_param.dtype}")
+                        else:
+                            print(f"[DEBUG] ⚠ No parameters found in model!")
                 except Exception as e2:
                     print(f"Error loading model with pytorch_model.bin: {e2}")
                     raise RuntimeError(
@@ -428,17 +470,31 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
             else:
                 # Solo una GPU, usar normalmente
+                print(f"[DEBUG] Moving model to device: {running_device}")
                 model = model.to(running_device)
+                print(f"[DEBUG] Model moved to device, checking dtype...")
+                first_param_after_move = next(model.parameters(), None)
+                if first_param_after_move is not None:
+                    print(f"[DEBUG] First parameter dtype after .to(device): {first_param_after_move.dtype}")
                 # Asegurar dtype después de mover al dispositivo
                 if torch_dtype == torch.float16:
+                    print(f"[DEBUG] Converting model to half()...")
                     model = model.half()
+                    first_param_after_half = next(model.parameters(), None)
+                    if first_param_after_half is not None:
+                        print(f"[DEBUG] First parameter dtype after .half(): {first_param_after_half.dtype}")
                 print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
         else:
             # CPU only - asegurar float32
+            print(f"[DEBUG] CPU mode - moving model to device and converting to float32")
             model = model.to(running_device)
             model = model.float()  # Asegurar float32 en CPU
+            first_param_cpu = next(model.parameters(), None)
+            if first_param_cpu is not None:
+                print(f"[DEBUG] First parameter dtype after .float(): {first_param_cpu.dtype}")
             print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
         
+        print(f"[DEBUG] ===== _load_model_with_lock END =====")
         return model
         
     finally:
@@ -468,6 +524,13 @@ def get_speech_transcription(audio_path):
     Uses file locking to prevent concurrent model loads.
     Verifies that audio_path is a valid WAV file before processing.
     """
+    print(f"[DEBUG] ===== STARTING get_speech_transcription =====")
+    print(f"[DEBUG] Audio path: {audio_path}")
+    print(f"[DEBUG] CUDA available: {torch.cuda.is_available()}")
+    if torch.cuda.is_available():
+        print(f"[DEBUG] CUDA device count: {torch.cuda.device_count()}")
+        print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}")
+    
     # Verificar que el archivo existe
     audio_file = Path(audio_path)
     if not audio_file.exists():
@@ -495,10 +558,19 @@ def get_speech_transcription(audio_path):
     # IMPORTANTE: Usar resolve() para normalizar la ruta y hacerla absoluta
     model_path_str = str(model_path.resolve())
     
+    print(f"[DEBUG] ===== CONFIGURATION =====")
     print(f"Loading model from local path: {model_path_str}")
     print(f"Processing audio file: {audio_path}")
     running_device = "cuda" if torch.cuda.is_available() else "cpu"
     torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+    print(f"[DEBUG] Running device: {running_device}")
+    print(f"[DEBUG] Torch dtype: {torch_dtype}")
+    print(f"[DEBUG] Torch dtype name: {torch_dtype}")
+    if torch_dtype == torch.float16:
+        print(f"[DEBUG] Using float16 (half precision)")
+    elif torch_dtype == torch.float32:
+        print(f"[DEBUG] Using float32 (full precision)")
+    print(f"[DEBUG] =========================")
     
     # Verificar memoria antes de cargar el modelo
     if running_device == "cuda" and torch.cuda.is_available():
@@ -521,23 +593,28 @@ def get_speech_transcription(audio_path):
         raise RuntimeError("Failed to load model")
 
     # Verificar dtype del modelo INMEDIATAMENTE después de cargarlo
-    print(f"[DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====")
+    import sys
+    sys.stdout.flush()
+    print(f"[DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====", flush=True)
     model_params = list(model.parameters())
     if model_params:
         first_param_dtype = model_params[0].dtype
         all_model_dtypes = set(p.dtype for p in model_params if p.dtype.is_floating_point)
-        print(f"[DEBUG] Model dtype (first parameter): {first_param_dtype}")
-        print(f"[DEBUG] Model dtype (all floating point parameters): {all_model_dtypes}")
+        print(f"[DEBUG] Model dtype (first parameter): {first_param_dtype}", flush=True)
+        print(f"[DEBUG] Model dtype (first parameter name): {str(first_param_dtype)}", flush=True)
+        print(f"[DEBUG] Model dtype (all floating point parameters): {all_model_dtypes}", flush=True)
         if torch.float16 in all_model_dtypes or torch.half in all_model_dtypes:
-            print(f"[DEBUG] ✓ Model is using float16/half precision")
+            print(f"[DEBUG] ✓ Model is using float16/half precision", flush=True)
         elif torch.float32 in all_model_dtypes:
-            print(f"[DEBUG] ✓ Model is using float32 precision")
+            print(f"[DEBUG] ✓ Model is using float32 precision", flush=True)
         else:
-            print(f"[DEBUG] ⚠ Model is using unexpected dtype: {all_model_dtypes}")
+            print(f"[DEBUG] ⚠ Model is using unexpected dtype: {all_model_dtypes}", flush=True)
     else:
-        print(f"[DEBUG] ⚠ No parameters found in model!")
-    print(f"[DEBUG] Expected torch_dtype: {torch_dtype}")
-    print(f"[DEBUG] ============================================")
+        print(f"[DEBUG] ⚠ No parameters found in model!", flush=True)
+    print(f"[DEBUG] Expected torch_dtype: {torch_dtype}", flush=True)
+    print(f"[DEBUG] Expected torch_dtype name: {str(torch_dtype)}", flush=True)
+    print(f"[DEBUG] ============================================", flush=True)
+    sys.stdout.flush()
 
     # Cargar processor
     # Usar la misma ruta absoluta que para el modelo
