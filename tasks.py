@@ -4,7 +4,25 @@ from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
 import time
 
-@celery.task(bind=True)
+# Intentar obtener la instancia de Celery actual
+# Si no existe (cuando se usa desde process_mock_audios.py), crear una nueva
+try:
+    # Verificar si current_app está configurado
+    _ = celery.main
+    celery_app = celery
+except (AttributeError, RuntimeError):
+    # Si no hay instancia actual, crear una nueva
+    from celery import Celery
+    from config import get_config
+    
+    config = get_config()
+    celery_app = Celery(
+        'meetings',
+        backend=config.redis_backend_url,
+        broker=config.rabbitmq_broker_url
+    )
+
+@celery_app.task(bind=True)
 def process_audio(self, audio_path, filename):
    
     print("get_speech_transcription")

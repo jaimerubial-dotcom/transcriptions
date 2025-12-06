@@ -31,37 +31,15 @@ from global_variables import BASE_DATA_UPLOADED_RECORDINGS_DIRECTORY
 from werkzeug.utils import secure_filename
 
 # Configurar Celery ANTES de importar tasks
-# tasks.py usa 'from celery import current_app as celery', así que necesitamos
-# configurar Celery antes de que se importe tasks
-from celery import Celery
+# tasks.py ahora maneja la creación de Celery si es necesario,
+# pero podemos configurarlo aquí para asegurar que use la configuración correcta
 from config import get_config
 
-# Obtener configuración
+# Obtener configuración (tasks.py también la usará si necesita crear Celery)
 config = get_config()
 
-# Crear y configurar instancia de Celery con configuración desde config.json
-# Esta instancia será usada por tasks.py cuando importe current_app
-celery_app = Celery(
-    'meetings',
-    backend=config.redis_backend_url,
-    broker=config.rabbitmq_broker_url
-)
-
-# Establecer esta instancia como la instancia actual de Celery
-# Esto es necesario porque tasks.py usa 'current_app'
-# En versiones modernas de Celery, se puede establecer directamente
-import celery
-celery.current_app = celery_app
-
-# También establecer en el módulo _state si está disponible
-try:
-    import celery._state
-    if hasattr(celery._state, '_current_app'):
-        celery._state._current_app = celery_app
-except (ImportError, AttributeError):
-    pass
-
-# Ahora podemos importar tasks - usará la instancia configurada
+# Ahora importar tasks - tasks.py creará su propia instancia de Celery si es necesario
+# usando la configuración desde config.json
 from tasks import process_audio
 
 
