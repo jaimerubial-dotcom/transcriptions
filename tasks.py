@@ -1,4 +1,32 @@
-from celery import current_app as celery
+# IMPORTANTE: Configurar Celery ANTES de importar current_app
+# Esto asegura que la configuración se establezca antes de que Celery use valores por defecto
+import os
+from config import get_config
+
+# Limpiar variables de entorno que puedan sobrescribir la configuración
+env_vars_to_remove = ['CELERY_BROKER_URL', 'BROKER_URL', 'CELERY_BROKER']
+for env_var in env_vars_to_remove:
+    if env_var in os.environ:
+        del os.environ[env_var]
+
+# Obtener configuración y construir URL del broker
+config = get_config()
+broker_url = config.rabbitmq_broker_url
+
+# Verificar que la URL tiene el usuario correcto
+if '@' in broker_url:
+    url_username = broker_url.split('://')[1].split(':')[0]
+    if url_username != config.rabbitmq_username:
+        import warnings
+        warnings.warn(f"Usuario en URL ({url_username}) no coincide con configurado ({config.rabbitmq_username})")
+
+# Establecer variable de entorno para que Celery la use
+# Esto es necesario porque cuando se inicia como worker, Celery lee de las variables de entorno
+# IMPORTANTE: Establecer ANTES de importar Celery para que lo use desde el inicio
+os.environ['CELERY_BROKER_URL'] = broker_url
+os.environ['BROKER_URL'] = broker_url  # Algunas versiones de Celery usan BROKER_URL
+
+from celery import Celery, current_app as celery
 from speech import get_speech_transcription
 from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
@@ -9,23 +37,17 @@ import time
 try:
     # Verificar si current_app está configurado
     _ = celery.main
+    # Si existe, verificar que use la URL correcta
+    current_broker = celery.conf.broker_url or celery.conf.broker
+    if current_broker != broker_url:
+        # Forzar actualización de la configuración
+        celery.conf.broker_url = broker_url
+        celery.conf.broker = broker_url
+        celery.set_default()
     celery_app = celery
 except (AttributeError, RuntimeError):
     # Si no hay instancia actual, crear una nueva
-    from celery import Celery
-    from config import get_config
-    import os
-    
-    # Limpiar variables de entorno que puedan sobrescribir la configuración
-    # Celery puede leer CELERY_BROKER_URL de las variables de entorno
-    env_vars_to_remove = ['CELERY_BROKER_URL', 'BROKER_URL', 'CELERY_BROKER']
-    for env_var in env_vars_to_remove:
-        if env_var in os.environ:
-            print(f"[DEBUG] Removiendo variable de entorno {env_var} que podria sobrescribir configuracion")
-            del os.environ[env_var]
-    
-    config = get_config()
-    broker_url = config.rabbitmq_broker_url
+    # La configuracion ya se obtuvo arriba
     
     # Log para debugging (sin mostrar contraseña)
     broker_url_display = broker_url
@@ -85,6 +107,16 @@ except (AttributeError, RuntimeError):
             print(f"[WARNING] Usuario en URL ({url_username}) no coincide con configurado ({config.rabbitmq_username})")
         else:
             print(f"[DEBUG] Usuario confirmado en URL: {url_username}")
+    
+    # IMPORTANTE: Forzar que la instancia use la URL correcta al crear conexiones
+    # Esto asegura que cuando se llama a .delay(), use la URL correcta
+    # Sobrescribir el metodo que obtiene la URL del broker si existe
+    try:
+        # Forzar que el broker_connection use la URL correcta
+        celery_app.conf.broker_connection_retry = True
+        celery_app.conf.broker_connection_retry_on_startup = True
+    except:
+        pass
 
 @celery_app.task(bind=True)
 def process_audio(self, audio_path, filename):

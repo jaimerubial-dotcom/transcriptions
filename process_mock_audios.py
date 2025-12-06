@@ -111,6 +111,32 @@ def process_mock_audio_file(
     
     # Enviar a Celery para procesamiento en paralelo
     print(f"  Enviando {filename} a cola de procesamiento...")
+    
+    # CRITICO: Verificar y forzar que la tarea use la instancia de Celery correcta
+    # Obtener la instancia de Celery de la tarea
+    task_app = process_audio.app
+    config = get_config()
+    expected_broker = config.rabbitmq_broker_url
+    
+    if task_app:
+        # Forzar que use la URL correcta ANTES de enviar
+        task_app.conf.broker_url = expected_broker
+        task_app.conf.broker = expected_broker
+        task_app.set_default()
+        
+        # Verificar usuario en URL
+        if '@' in expected_broker:
+            url_username = expected_broker.split('://')[1].split(':')[0]
+            if url_username == config.rabbitmq_username:
+                print(f"  [DEBUG] Usando usuario: {url_username}")
+            else:
+                print(f"  [ERROR] Usuario en URL ({url_username}) no coincide con configurado ({config.rabbitmq_username})")
+                print(f"  [ERROR] URL del broker: {expected_broker.replace(f':{config.rabbitmq_password}', ':****')}")
+    else:
+        print(f"  [ERROR] No se pudo obtener la instancia de Celery de la tarea")
+    
+    # Enviar tarea - ahora deberia usar la URL correcta
+    # La configuracion ya se forzo arriba en task_app
     task = process_audio.delay(audio_path, filename)
     print(f"  [OK] Tarea enviada - Task ID: {task.id}")
     
