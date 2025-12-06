@@ -42,7 +42,7 @@ count_*.py
 Thumbs.db
 
 # Logs
-*.log
+#*.log
 
 # Environment variables
 .env.local
