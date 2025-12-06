@@ -91,5 +91,17 @@
     "credentials": {
       "test_client": "test_secret"
     }
+  },
+  "rabbitmq": {
+    "host": "gvaiadev1",
+    "port": 5672,
+    "username": "admin",
+    "password": "changeme_password",
+    "vhost": "/"
+  },
+  "redis": {
+    "host": "127.0.0.1",
+    "port": 6379,
+    "db": 0
   }
 }

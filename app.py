@@ -13,13 +13,16 @@ from utils import convert_to_wav
 from global_variables import BASE_DATA_UPLOADED_RECORDINGS_DIRECTORY
 from speech import get_speech_transcription
 from summary import get_minutes_of_meeting
+from config import get_config
 
 
 def make_celery(app):
+    """Crea instancia de Celery usando configuración desde config.json"""
+    config = get_config()
     celery = Celery(
         app.import_name,
-        backend='redis://127.0.0.1:6379/0',
-        broker='amqp://admin:admin@gvaiadev1:5672/'
+        backend=config.redis_backend_url,
+        broker=config.rabbitmq_broker_url
     )
     celery.conf.update(app.config)
     class ContextTask(celery.Task):

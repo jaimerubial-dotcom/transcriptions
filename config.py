@@ -328,6 +328,72 @@ class Config:
         return f"http://{host}:{self.mock_server_port}"
     
     # ========================================================================
+    # Propiedades de RabbitMQ
+    # ========================================================================
+    
+    @property
+    def rabbitmq_host(self) -> str:
+        """Host de RabbitMQ"""
+        return self._config.get('rabbitmq', {}).get('host', 'localhost')
+    
+    @property
+    def rabbitmq_port(self) -> int:
+        """Puerto de RabbitMQ"""
+        return self._config.get('rabbitmq', {}).get('port', 5672)
+    
+    @property
+    def rabbitmq_username(self) -> str:
+        """Usuario de RabbitMQ"""
+        return self._config.get('rabbitmq', {}).get('username', 'guest')
+    
+    @property
+    def rabbitmq_password(self) -> str:
+        """Contraseña de RabbitMQ (ya desencriptada)"""
+        return self._config.get('rabbitmq', {}).get('password', 'guest')
+    
+    @property
+    def rabbitmq_vhost(self) -> str:
+        """Virtual host de RabbitMQ"""
+        return self._config.get('rabbitmq', {}).get('vhost', '/')
+    
+    @property
+    def rabbitmq_broker_url(self) -> str:
+        """URL completa del broker RabbitMQ para Celery"""
+        username = self.rabbitmq_username
+        password = self.rabbitmq_password
+        host = self.rabbitmq_host
+        port = self.rabbitmq_port
+        vhost = self.rabbitmq_vhost.lstrip('/')  # Quitar / inicial si existe
+        return f"amqp://{username}:{password}@{host}:{port}/{vhost}"
+    
+    # ========================================================================
+    # Propiedades de Redis
+    # ========================================================================
+    
+    @property
+    def redis_host(self) -> str:
+        """Host de Redis"""
+        return self._config.get('redis', {}).get('host', '127.0.0.1')
+    
+    @property
+    def redis_port(self) -> int:
+        """Puerto de Redis"""
+        return self._config.get('redis', {}).get('port', 6379)
+    
+    @property
+    def redis_db(self) -> int:
+        """Base de datos de Redis"""
+        return self._config.get('redis', {}).get('db', 0)
+    
+    @property
+    def redis_backend_url(self) -> str:
+        """URL completa del backend Redis para Celery"""
+        host = self.redis_host
+        port = self.redis_port
+        db = self.redis_db
+        return f"redis://{host}:{port}/{db}"
+    
+    # ========================================================================
     # Métodos helper para compatibilidad con código existente
     # ========================================================================
     
