@@ -598,9 +598,8 @@ def get_speech_transcription(audio_path):
         # CPU: usar batch_size más pequeño
         batch_size = 4
 
-    # Usar el método generate del modelo directamente en lugar del pipeline
-    # Esto evita el warning sobre chunk_length_s siendo experimental con seq2seq models
-    # Para transcripciones de larga duración, es mejor usar generate directamente
+    # Usar el pipeline de transformers (método anterior que funcionaba)
+    # El pipeline maneja automáticamente el dtype y evita problemas de dtype mismatch
     try:
         # Verificar memoria antes de procesar
         if running_device == "cuda" and torch.cuda.is_available():
@@ -610,146 +609,25 @@ def get_speech_transcription(audio_path):
         
         print(f"Transcribing {audio_path}...")
         
-        # Cargar audio usando librosa (soporta múltiples formatos)
-        # Whisper espera audio a 16kHz
-        audio_array, sampling_rate = librosa.load(audio_path, sr=16000)
+        # Crear pipeline (método anterior que funcionaba)
+        # Para modelos locales, pasar la ruta del modelo directamente al pipeline
+        # El pipeline cargará el modelo automáticamente y manejará el dtype correctamente
+        model_path_str = str(Path(SPEECH_MODEL_PATH).resolve())
         
-        # Calcular duración del audio en segundos
-        duration_seconds = len(audio_array) / sampling_rate
-        print(f"[INFO] Audio duration: {duration_seconds:.2f} seconds")
+        speech_pipeline = pipeline(
+            "automatic-speech-recognition",
+            model=model_path_str,  # Pasar ruta del modelo local en lugar del modelo cargado
+            max_new_tokens=448,
+            chunk_length_s=30,  # Chunk de 30 segundos
+            batch_size=batch_size,
+            device=running_device,
+            torch_dtype=torch_dtype,
+            generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"}
+        )
         
-        # Para archivos muy largos (>30 minutos), dividir en chunks
-        # Whisper puede manejar archivos largos, pero para evitar problemas de memoria
-        # dividimos en chunks de ~30 minutos (1800 segundos a 16kHz = 28,800,000 muestras)
-        max_chunk_duration = 1800  # 30 minutos en segundos
-        chunk_samples = int(max_chunk_duration * sampling_rate)
-        
-        if len(audio_array) > chunk_samples:
-            print(f"[INFO] Audio is long ({duration_seconds:.2f}s), processing in chunks...")
-            transcriptions = []
-            
-            num_chunks = int(np.ceil(len(audio_array) / chunk_samples))
-            for i in range(num_chunks):
-                start_idx = i * chunk_samples
-                end_idx = min((i + 1) * chunk_samples, len(audio_array))
-                chunk_audio = audio_array[start_idx:end_idx]
-                chunk_duration = len(chunk_audio) / sampling_rate
-                
-                print(f"[INFO] Processing chunk {i+1}/{num_chunks} ({chunk_duration:.2f}s)...")
-                
-                # Preprocesar el chunk
-                inputs = processor(
-                    chunk_audio,
-                    sampling_rate=sampling_rate,
-                    return_tensors="pt"
-                )
-                
-                # Mover inputs al dispositivo correcto y convertir al dtype del modelo
-                # Esto es crítico para evitar errores de dtype mismatch (float32 vs float16)
-                # Obtener el dtype real del modelo (después de .half() o .to())
-                model_dtype = next(model.parameters()).dtype
-                
-                processed_inputs = {}
-                for k, v in inputs.items():
-                    if isinstance(v, torch.Tensor):
-                        # Mover al dispositivo y convertir al dtype del modelo
-                        v = v.to(device=running_device, dtype=model_dtype)
-                        processed_inputs[k] = v
-                    else:
-                        processed_inputs[k] = v
-                inputs = processed_inputs
-                
-                # Generar transcripción del chunk
-                # Asegurar que el modelo esté en modo evaluación
-                model.eval()
-                with torch.no_grad():
-                    # input_features ya está en el dtype correcto del modelo
-                    input_features = inputs["input_features"]
-                    
-                    # Usar forced_decoder_ids (método antiguo que funcionaba)
-                    generate_kwargs = {
-                        "max_new_tokens": 448,
-                        "num_beams": 5,
-                        "return_timestamps": False
-                    }
-                    
-                    if forced_decoder_ids is not None:
-                        generate_kwargs["forced_decoder_ids"] = forced_decoder_ids
-                    else:
-                        generate_kwargs["language"] = "en"
-                    
-                    generated_ids = model.generate(input_features, **generate_kwargs)
-                
-                # Decodificar el chunk
-                chunk_transcription = processor.batch_decode(
-                    generated_ids,
-                    skip_special_tokens=True
-                )[0].strip()
-                
-                if chunk_transcription:
-                    transcriptions.append(chunk_transcription)
-                
-                # Limpiar memoria del chunk
-                del inputs, generated_ids, chunk_audio
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
-            
-            # Combinar todas las transcripciones
-            text = " ".join(transcriptions).strip()
-        else:
-            # Audio corto, procesar directamente
-            # Preprocesar el audio usando el processor
-            # El processor maneja la normalización y conversión a features
-            inputs = processor(
-                audio_array,
-                sampling_rate=sampling_rate,
-                return_tensors="pt"
-            )
-            
-            # Mover inputs al dispositivo correcto y convertir al dtype del modelo
-            # Esto es crítico para evitar errores de dtype mismatch (float32 vs float16)
-            # Obtener el dtype real del modelo (después de .half() o .to())
-            model_dtype = next(model.parameters()).dtype
-            
-            processed_inputs = {}
-            for k, v in inputs.items():
-                if isinstance(v, torch.Tensor):
-                    # Mover al dispositivo y convertir al dtype del modelo
-                    v = v.to(device=running_device, dtype=model_dtype)
-                    processed_inputs[k] = v
-                else:
-                    processed_inputs[k] = v
-            inputs = processed_inputs
-            
-            # Generar transcripción usando el método generate del modelo
-            # El modelo ya tiene su propio mecanismo de chunking interno
-            # Asegurar que el modelo esté en modo evaluación
-            model.eval()
-            with torch.no_grad():
-                # input_features ya está en el dtype correcto del modelo
-                input_features = inputs["input_features"]
-                
-                # Usar forced_decoder_ids (método antiguo que funcionaba)
-                generate_kwargs = {
-                    "max_new_tokens": 448,  # Suficiente para transcripciones largas
-                    "num_beams": 5,  # Beam search para mejor calidad
-                    "return_timestamps": False
-                }
-                
-                if forced_decoder_ids is not None:
-                    generate_kwargs["forced_decoder_ids"] = forced_decoder_ids
-                else:
-                    generate_kwargs["language"] = "en"
-                
-                generated_ids = model.generate(input_features, **generate_kwargs)
-            
-            # Decodificar los tokens generados a texto
-            transcription = processor.batch_decode(
-                generated_ids,
-                skip_special_tokens=True
-            )[0]
-            
-            text = transcription.strip()
+        # Transcribir usando el pipeline
+        result = speech_pipeline(audio_path, return_timestamps=False)
+        text = result['text']
         
         print(f"Finished Transcribing...")
         print(f"Transcription length: {len(text)} characters")
@@ -762,13 +640,9 @@ def get_speech_transcription(audio_path):
         # Limpiar recursos de forma exhaustiva
         print("[INFO] Cleaning up resources...")
         
-        # Eliminar variables temporales
-        if 'inputs' in locals():
-            del inputs
-        if 'generated_ids' in locals():
-            del generated_ids
-        if 'audio_array' in locals():
-            del audio_array
+        # Eliminar pipeline primero
+        if 'speech_pipeline' in locals():
+            del speech_pipeline
         
         # Eliminar modelo
         if 'model' in locals():
