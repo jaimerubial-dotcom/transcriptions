@@ -39,13 +39,32 @@ Para generar los archivos de audio, ejecuta:
 python generate_bank_audios.py
 ```
 
-El script generará archivos MP4 para todas las conversaciones definidas en el script.
+El script generará archivos MP4 válidos para todas las conversaciones definidas.
+
+### Opciones
+
+```bash
+# Regenerar todos los archivos (sobrescribir existentes)
+python generate_bank_audios.py --force
+
+# Generar solo una categoría
+python generate_bank_audios.py --category onboarding
+
+# Generar solo un idioma
+python generate_bank_audios.py --language es
+
+# Combinar opciones
+python generate_bank_audios.py --category transfers --language en --force
+```
 
 ## Notas
 
-- Los archivos se generan usando Google Text-to-Speech (gTTS)
+- Los archivos se generan usando Google Text-to-Speech (gTTS) y ffmpeg
 - Requiere conexión a internet para generar los audios
+- Los archivos MP4 se generan con el **moov atom en la posición correcta** (al principio)
+- Esto asegura que los archivos sean válidos y puedan ser procesados correctamente por ffmpeg
 - Los archivos se guardan con el formato: `{categoria}_{idioma}_{numero}_{titulo}.mp4`
-- Si ffmpeg no está disponible, los archivos se guardan como MP3 pero con extensión MP4
+- Requiere `ffmpeg` instalado y en el PATH
+- Requiere el paquete Python `gtts` (instalado con `pip install gtts`)
 
 

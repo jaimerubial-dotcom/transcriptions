@@ -12,3 +12,4 @@ markdown
 cryptography
 singlestoredb
 flask-cors
+gtts
