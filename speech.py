@@ -403,27 +403,41 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[INFO] Model distributed across {num_gpus} H100 GPUs using device_map")
                     print(f"[INFO] Device map: {device_map}")
                     print(f"[INFO] Each H100 has 94GB VRAM - plenty of memory for large batches")
-                    # El modelo ya está en el dtype correcto desde from_pretrained
-                    # No necesitamos convertir porque se cargó con torch_dtype desde el inicio
+                    # Asegurar que el modelo distribuido mantenga el dtype correcto
+                    # dispatch_model puede cambiar algunos parámetros, verificar y corregir
+                    if torch_dtype == torch.float16:
+                        model = model.half()  # Forzar conversión a half precision
+                    print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
                 except ImportError:
                     print(f"[WARNING] accelerate not available. Using single GPU.")
                     print(f"[INFO] Install accelerate for multi-GPU support: pip install accelerate")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    # Mover modelo al dispositivo - el dtype ya está correcto desde from_pretrained
                     model = model.to(running_device)
+                    # Asegurar dtype después de mover al dispositivo
+                    if torch_dtype == torch.float16:
+                        model = model.half()
+                    print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
                 except Exception as e:
                     print(f"[WARNING] Could not use device_map: {e}")
                     print(f"[INFO] Falling back to single GPU (GPU 0)")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    # Mover modelo al dispositivo - el dtype ya está correcto desde from_pretrained
                     model = model.to(running_device)
+                    # Asegurar dtype después de mover al dispositivo
+                    if torch_dtype == torch.float16:
+                        model = model.half()
+                    print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
             else:
                 # Solo una GPU, usar normalmente
-                # Mover modelo al dispositivo - el dtype ya está correcto desde from_pretrained
                 model = model.to(running_device)
+                # Asegurar dtype después de mover al dispositivo
+                if torch_dtype == torch.float16:
+                    model = model.half()
+                print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
         else:
-            # CPU only - el modelo ya está en float32 desde from_pretrained
+            # CPU only - asegurar float32
             model = model.to(running_device)
+            model = model.float()  # Asegurar float32 en CPU
+            print(f"[INFO] Model dtype verified: {next(model.parameters()).dtype}")
         
         return model
         
@@ -595,8 +609,8 @@ def get_speech_transcription(audio_path):
         # CPU: usar batch_size más pequeño
         batch_size = 4
 
-    # Usar el pipeline de transformers (método anterior que funcionaba)
-    # El pipeline maneja automáticamente el dtype y evita problemas de dtype mismatch
+    # Usar el pipeline de transformers según documentación oficial
+    # IMPORTANTE: Especificar torch_dtype en el pipeline para que maneje correctamente el dtype
     try:
         # Verificar memoria antes de procesar
         if running_device == "cuda" and torch.cuda.is_available():
@@ -606,21 +620,51 @@ def get_speech_transcription(audio_path):
         
         print(f"Transcribing {audio_path}...")
         
-        # Crear pipeline usando el modelo ya cargado (evita cargar dos veces)
-        # El pipeline maneja automáticamente el dtype de los inputs
-        # IMPORTANTE: Pasar el modelo ya cargado para evitar problemas de dtype
+        # Verificar dtype del modelo antes de crear el pipeline
+        # Verificar TODOS los parámetros, no solo el primero
+        model_params = list(model.parameters())
+        if model_params:
+            first_param_dtype = model_params[0].dtype
+            # Verificar si hay parámetros con dtype diferente
+            different_dtypes = set(p.dtype for p in model_params if p.dtype.is_floating_point)
+            print(f"[DEBUG] Model dtype check:")
+            print(f"       First parameter dtype: {first_param_dtype}")
+            print(f"       All floating point dtypes found: {different_dtypes}")
+            print(f"       Expected dtype: {torch_dtype}")
+            
+            if len(different_dtypes) > 1 or (different_dtypes and torch_dtype not in different_dtypes):
+                print(f"[WARNING] Model has mixed dtypes! Converting all to {torch_dtype}...")
+                if torch_dtype == torch.float16:
+                    model = model.half()
+                else:
+                    model = model.float()
+                # Verificar después de la conversión
+                model_params_after = list(model.parameters())
+                different_dtypes_after = set(p.dtype for p in model_params_after if p.dtype.is_floating_point)
+                print(f"[DEBUG] After conversion - dtypes found: {different_dtypes_after}")
+                if len(different_dtypes_after) > 1 or (different_dtypes_after and torch_dtype not in different_dtypes_after):
+                    print(f"[ERROR] Failed to convert all parameters to {torch_dtype}")
+                    print(f"[INFO] Falling back to float32 for stability...")
+                    model = model.float()
+                    torch_dtype = torch.float32  # Actualizar para el pipeline
+                    print(f"[INFO] Using float32 instead of float16 to avoid dtype mismatch")
+        
+        # Crear pipeline según documentación oficial de Hugging Face
+        # Especificar torch_dtype explícitamente en el pipeline para asegurar consistencia
+        print(f"[DEBUG] Creating pipeline with torch_dtype={torch_dtype}, device={running_device}")
         speech_pipeline = pipeline(
             "automatic-speech-recognition",
-            model=model,  # Usar el modelo ya cargado con el dtype correcto
+            model=model,  # Modelo ya cargado
             tokenizer=processor.tokenizer,
             feature_extractor=processor.feature_extractor,
             max_new_tokens=448,
             chunk_length_s=30,  # Chunk de 30 segundos
             batch_size=batch_size,
             device=running_device,
-            # No especificar torch_dtype aquí porque el modelo ya está cargado con el dtype correcto
+            torch_dtype=torch_dtype,  # CRITICO: Especificar dtype en el pipeline
             generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"}
         )
+        print(f"[DEBUG] Pipeline created successfully")
         
         # Transcribir usando el pipeline
         result = speech_pipeline(audio_path, return_timestamps=False)
