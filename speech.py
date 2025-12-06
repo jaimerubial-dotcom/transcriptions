@@ -31,6 +31,45 @@ MEMORY_PER_CHUNK_GB = 0.5
 BASE_BATCH_SIZE_PER_GPU = 16
 
 
+def convert_model_to_dtype(model, target_dtype, device):
+    """
+    Convierte TODOS los parámetros y buffers del modelo al dtype especificado.
+    Esto es más robusto que model.half() o model.to() porque convierte explícitamente
+    todos los parámetros, incluyendo bias y buffers que pueden quedar en float32.
+    
+    Args:
+        model: Modelo de PyTorch
+        target_dtype: dtype objetivo (torch.float16, torch.float32, etc.)
+        device: dispositivo donde está el modelo
+    
+    Returns:
+        Modelo con todos los parámetros convertidos al dtype especificado
+    """
+    # Mover modelo al dispositivo primero
+    model = model.to(device)
+    
+    # Convertir TODOS los parámetros explícitamente
+    for param in model.parameters():
+        if param.dtype.is_floating_point:
+            param.data = param.data.to(dtype=target_dtype)
+        if param.grad is not None and param.grad.dtype.is_floating_point:
+            param.grad.data = param.grad.data.to(dtype=target_dtype)
+    
+    # Convertir TODOS los buffers (incluyendo buffers que no son parámetros)
+    for buffer in model.buffers():
+        if buffer.dtype.is_floating_point:
+            buffer.data = buffer.data.to(dtype=target_dtype)
+    
+    # También convertir módulos anidados recursivamente
+    for module in model.modules():
+        # Convertir buffers del módulo
+        for name, buffer in module.named_buffers(recurse=False):
+            if buffer.dtype.is_floating_point:
+                buffer.data = buffer.data.to(dtype=target_dtype)
+    
+    return model
+
+
 def get_cuda_memory_info():
     """
     Obtiene información sobre la memoria CUDA disponible y usada.
@@ -232,44 +271,42 @@ def _load_model_with_lock(torch_dtype, running_device):
             lock_file = None
     
     try:
-        # Intentar cargar el modelo SIN safetensors primero (más compatible)
-        # Si el archivo safetensors tiene problemas, esto evita el error "header too large"
-        # Solo intentar con safetensors si falla sin safetensors y el error no es de safetensors
+        # Intentar cargar el modelo CON safetensors primero (preferido)
+        # Si falla, intentar con pytorch_model.bin como fallback
         try:
-            print("Attempting to load model without safetensors (using pytorch_model.bin)...")
+            print("Attempting to load model with safetensors...")
             print(f"[DEBUG] Loading from local path: {model_path_str}")
             # IMPORTANTE: Asegurar que Hugging Face reconozca esto como una ruta local
-            # Usar use_safetensors=False para evitar problemas con archivos safetensors corruptos
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
                 model_path_str,  # Ruta absoluta como string
                 dtype=torch_dtype,  # dtype en lugar de torch_dtype (deprecation fix)
                 low_cpu_mem_usage=True,
-                use_safetensors=False,  # NO usar safetensors para evitar "header too large"
+                use_safetensors=True,  # Usar safetensors por defecto
                 local_files_only=True  # CRITICO: Forzar que use solo archivos locales
             )
-            print("Model loaded successfully without safetensors (using pytorch_model.bin)")
+            print("Model loaded successfully with safetensors")
         except Exception as e:
             error_msg = str(e).lower()
-            # Si el error NO es de safetensors, intentar con safetensors como fallback
-            if "safetensor" not in error_msg and "header too large" not in error_msg:
-                print(f"Warning: Error loading without safetensors: {e}")
-                print("Retrying with safetensors...")
+            # Si el error es de safetensors, intentar con pytorch_model.bin como fallback
+            if "safetensor" in error_msg or "header too large" in error_msg:
+                print(f"Warning: Error loading with safetensors: {e}")
+                print("Retrying with pytorch_model.bin...")
                 try:
-                    print(f"[DEBUG] Loading from local path (with safetensors): {model_path_str}")
+                    print(f"[DEBUG] Loading from local path (with pytorch_model.bin): {model_path_str}")
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
                         model_path_str,  # Ruta absoluta como string
                         dtype=torch_dtype,
                         low_cpu_mem_usage=True,
-                        use_safetensors=True,  # Intentar con safetensors
+                        use_safetensors=False,  # Fallback a pytorch_model.bin
                         local_files_only=True  # CRITICO: Forzar que use solo archivos locales
                     )
-                    print("Model loaded successfully with safetensors")
+                    print("Model loaded successfully with pytorch_model.bin")
                 except Exception as e2:
-                    print(f"Error loading model with safetensors: {e2}")
+                    print(f"Error loading model with pytorch_model.bin: {e2}")
                     raise RuntimeError(
                         f"Cannot load model with either safetensors or pytorch_model.bin.\n"
-                        f"Error without safetensors: {e}\n"
-                        f"Error with safetensors: {e2}\n"
+                        f"Error with safetensors: {e}\n"
+                        f"Error with pytorch_model.bin: {e2}\n"
                         f"Please check the model files in: {model_path_str}"
                     )
             elif "safetensor" in error_msg or "header too large" in error_msg:
@@ -362,45 +399,34 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[INFO] Model distributed across {num_gpus} H100 GPUs using device_map")
                     print(f"[INFO] Device map: {device_map}")
                     print(f"[INFO] Each H100 has 94GB VRAM - plenty of memory for large batches")
-                    # Asegurar que todos los parámetros estén en el dtype correcto
-                    # Usar .half() para convertir TODOS los parámetros a float16, no solo .to()
-                    if torch_dtype == torch.float16:
-                        model = model.half()
-                    else:
-                        model = model.to(torch_dtype)
+                    # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
+                    # Usar función personalizada que convierte explícitamente todo
+                    model = convert_model_to_dtype(model, torch_dtype, running_device)
+                    print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
                 except ImportError:
                     print(f"[WARNING] accelerate not available. Using single GPU.")
                     print(f"[INFO] Install accelerate for multi-GPU support: pip install accelerate")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    model = model.to(running_device)
-                    # Usar .half() para convertir TODOS los parámetros a float16
-                    if torch_dtype == torch.float16:
-                        model = model.half()
-                    else:
-                        model = model.to(torch_dtype)
+                    # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
+                    model = convert_model_to_dtype(model, torch_dtype, running_device)
+                    print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
                 except Exception as e:
                     print(f"[WARNING] Could not use device_map: {e}")
                     print(f"[INFO] Falling back to single GPU (GPU 0)")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    model = model.to(running_device)
-                    # Usar .half() para convertir TODOS los parámetros a float16
-                    if torch_dtype == torch.float16:
-                        model = model.half()
-                    else:
-                        model = model.to(torch_dtype)
+                    # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
+                    model = convert_model_to_dtype(model, torch_dtype, running_device)
+                    print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
             else:
                 # Solo una GPU, usar normalmente
-                model = model.to(running_device)
-                # Usar .half() para convertir TODOS los parámetros a float16
-                if torch_dtype == torch.float16:
-                    model = model.half()
-                else:
-                    model = model.to(torch_dtype)
+                # Asegurar que TODOS los parámetros y buffers estén en el dtype correcto
+                model = convert_model_to_dtype(model, torch_dtype, running_device)
+                print(f"[INFO] All model parameters and buffers converted to {torch_dtype}")
         else:
             # CPU only
-            model = model.to(running_device)
-            # En CPU, asegurar float32 explícitamente
-            model = model.float()  # .float() convierte todos los parámetros a float32
+            # Asegurar que TODOS los parámetros y buffers estén en float32
+            model = convert_model_to_dtype(model, torch.float32, running_device)
+            print(f"[INFO] All model parameters and buffers converted to float32")
         
         return model
         
