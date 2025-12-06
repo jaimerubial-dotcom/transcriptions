@@ -16,10 +16,31 @@ except (AttributeError, RuntimeError):
     from config import get_config
     
     config = get_config()
+    broker_url = config.rabbitmq_broker_url
+    
+    # Log para debugging (sin mostrar contraseña)
+    broker_url_display = broker_url
+    if '@' in broker_url:
+        parts = broker_url.split('@')
+        auth_part = parts[0]
+        if ':' in auth_part:
+            username = auth_part.split('://')[1].split(':')[0]
+            broker_url_display = broker_url.replace(f":{config.rabbitmq_password}", ":****")
+    print(f"[DEBUG] Configurando Celery con broker: {broker_url_display}")
+    
     celery_app = Celery(
         'meetings',
         backend=config.redis_backend_url,
-        broker=config.rabbitmq_broker_url
+        broker=broker_url
+    )
+    
+    # Configurar autenticación explícitamente
+    celery_app.conf.update(
+        broker_url=broker_url,
+        result_backend=config.redis_backend_url,
+        broker_connection_retry_on_startup=True,
+        broker_connection_retry=True,
+        broker_connection_max_retries=10
     )
 
 @celery_app.task(bind=True)

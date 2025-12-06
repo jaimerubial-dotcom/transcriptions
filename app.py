@@ -19,12 +19,23 @@ from config import get_config
 def make_celery(app):
     """Crea instancia de Celery usando configuración desde config.json"""
     config = get_config()
+    broker_url = config.rabbitmq_broker_url
+    
     celery = Celery(
         app.import_name,
         backend=config.redis_backend_url,
-        broker=config.rabbitmq_broker_url
+        broker=broker_url
     )
+    
+    # Configurar autenticación explícitamente
     celery.conf.update(app.config)
+    celery.conf.update(
+        broker_url=broker_url,
+        result_backend=config.redis_backend_url,
+        broker_connection_retry_on_startup=True,
+        broker_connection_retry=True,
+        broker_connection_max_retries=10
+    )
     class ContextTask(celery.Task):
         def __call__(self, *args, **kwargs):
             with app.app_context():
