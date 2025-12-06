@@ -151,3 +151,4 @@ def diagnose_encryption():
 
 if __name__ == "__main__":
     diagnose_encryption()
+

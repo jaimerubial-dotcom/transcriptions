@@ -27,3 +27,4 @@ print("✓ Valores actualizados:")
 print(f"  Password: {pwd_enc[:50]}...")
 print(f"  Secret: {secret_enc[:50]}...")
 print(f"  Test: {test_enc[:50]}...")
+
