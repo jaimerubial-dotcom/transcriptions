@@ -362,22 +362,33 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[INFO] Model distributed across {num_gpus} H100 GPUs using device_map")
                     print(f"[INFO] Device map: {device_map}")
                     print(f"[INFO] Each H100 has 94GB VRAM - plenty of memory for large batches")
+                    # Asegurar que todos los parámetros estén en el dtype correcto
+                    # Esto es crítico para evitar errores de dtype mismatch
+                    model = model.to(torch_dtype)
                 except ImportError:
                     print(f"[WARNING] accelerate not available. Using single GPU.")
                     print(f"[INFO] Install accelerate for multi-GPU support: pip install accelerate")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    model.to(running_device)
+                    model = model.to(running_device)
+                    # Asegurar que todos los parámetros estén en el dtype correcto
+                    model = model.to(torch_dtype)
                 except Exception as e:
                     print(f"[WARNING] Could not use device_map: {e}")
                     print(f"[INFO] Falling back to single GPU (GPU 0)")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    model.to(running_device)
+                    model = model.to(running_device)
+                    # Asegurar que todos los parámetros estén en el dtype correcto
+                    model = model.to(torch_dtype)
             else:
                 # Solo una GPU, usar normalmente
-                model.to(running_device)
+                model = model.to(running_device)
+                # Asegurar que todos los parámetros estén en el dtype correcto
+                model = model.to(torch_dtype)
         else:
             # CPU only
-            model.to(running_device)
+            model = model.to(running_device)
+            # En CPU, asegurar float32 explícitamente
+            model = model.to(torch.float32)
         
         return model
         
@@ -601,9 +612,13 @@ def get_speech_transcription(audio_path):
                 inputs = processed_inputs
                 
                 # Generar transcripción del chunk
+                # Asegurar que el modelo esté en modo evaluación
+                model.eval()
                 with torch.no_grad():
+                    # Asegurar que input_features esté en el dtype correcto
+                    input_features = inputs["input_features"].to(torch_dtype)
                     generated_ids = model.generate(
-                        inputs["input_features"],
+                        input_features,
                         max_new_tokens=448,
                         num_beams=5,
                         return_timestamps=False
@@ -652,9 +667,13 @@ def get_speech_transcription(audio_path):
             
             # Generar transcripción usando el método generate del modelo
             # El modelo ya tiene su propio mecanismo de chunking interno
+            # Asegurar que el modelo esté en modo evaluación
+            model.eval()
             with torch.no_grad():
+                # Asegurar que input_features esté en el dtype correcto
+                input_features = inputs["input_features"].to(torch_dtype)
                 generated_ids = model.generate(
-                    inputs["input_features"],
+                    input_features,
                     max_new_tokens=448,  # Suficiente para transcripciones largas
                     num_beams=5,  # Beam search para mejor calidad
                     return_timestamps=False
