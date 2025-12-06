@@ -523,6 +523,16 @@ def get_speech_transcription(audio_path):
         print(f"Error loading processor: {e}")
         print(f"Model path used: {model_path_str}")
         raise
+    
+    # Obtener forced_decoder_ids para forzar inglés (método antiguo que funcionaba)
+    # Esto es más robusto que solo pasar language="en"
+    try:
+        forced_decoder_ids = processor.get_decoder_prompt_ids(language="english", task="transcribe")
+        print(f"[INFO] Using forced_decoder_ids for English transcription")
+    except Exception as e:
+        print(f"[WARNING] Could not get forced_decoder_ids: {e}")
+        print(f"[INFO] Falling back to language='en' parameter")
+        forced_decoder_ids = None
 
     # Configurar batch_size según memoria disponible y número de GPUs
     # Para H100 (94GB), podemos usar batch_size mucho más grandes
@@ -655,13 +665,20 @@ def get_speech_transcription(audio_path):
                 with torch.no_grad():
                     # input_features ya está en el dtype correcto del modelo
                     input_features = inputs["input_features"]
-                    generated_ids = model.generate(
-                        input_features,
-                        max_new_tokens=448,
-                        num_beams=5,
-                        return_timestamps=False,
-                        language="en"  # Forzar traducción a inglés en lugar de solo transcripción
-                    )
+                    
+                    # Usar forced_decoder_ids (método antiguo que funcionaba)
+                    generate_kwargs = {
+                        "max_new_tokens": 448,
+                        "num_beams": 5,
+                        "return_timestamps": False
+                    }
+                    
+                    if forced_decoder_ids is not None:
+                        generate_kwargs["forced_decoder_ids"] = forced_decoder_ids
+                    else:
+                        generate_kwargs["language"] = "en"
+                    
+                    generated_ids = model.generate(input_features, **generate_kwargs)
                 
                 # Decodificar el chunk
                 chunk_transcription = processor.batch_decode(
@@ -711,13 +728,20 @@ def get_speech_transcription(audio_path):
             with torch.no_grad():
                 # input_features ya está en el dtype correcto del modelo
                 input_features = inputs["input_features"]
-                generated_ids = model.generate(
-                    input_features,
-                    max_new_tokens=448,  # Suficiente para transcripciones largas
-                    num_beams=5,  # Beam search para mejor calidad
-                    return_timestamps=False,
-                    language="en"  # Forzar traducción a inglés en lugar de solo transcripción
-                )
+                
+                # Usar forced_decoder_ids (método antiguo que funcionaba)
+                generate_kwargs = {
+                    "max_new_tokens": 448,  # Suficiente para transcripciones largas
+                    "num_beams": 5,  # Beam search para mejor calidad
+                    "return_timestamps": False
+                }
+                
+                if forced_decoder_ids is not None:
+                    generate_kwargs["forced_decoder_ids"] = forced_decoder_ids
+                else:
+                    generate_kwargs["language"] = "en"
+                
+                generated_ids = model.generate(input_features, **generate_kwargs)
             
             # Decodificar los tokens generados a texto
             transcription = processor.batch_decode(
