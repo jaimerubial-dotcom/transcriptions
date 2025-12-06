@@ -5,19 +5,135 @@ import time
 import fcntl  # Para locks en Linux
 import sys
 from pathlib import Path
+import gc  # Para garbage collection
 
 from global_variables import SPEECH_MODEL_PATH
 
 # Lock file para evitar cargas simultáneas del modelo
 LOCK_FILE_PATH = os.path.join(os.path.dirname(SPEECH_MODEL_PATH), '.model_loading.lock')
 
+# Memoria CUDA requerida estimada para el modelo (en GB)
+# Whisper large-v3 requiere aproximadamente 3-4 GB de VRAM
+# Para H100 (94GB), podemos ser más agresivos con el batch_size
+ESTIMATED_MODEL_MEMORY_GB = 4.0
+# Memoria adicional necesaria para procesar audio (en GB)
+# Con H100 podemos procesar más chunks en paralelo
+ESTIMATED_AUDIO_PROCESSING_MEMORY_GB = 2.0
+# Memoria total requerida estimada
+TOTAL_REQUIRED_MEMORY_GB = ESTIMATED_MODEL_MEMORY_GB + ESTIMATED_AUDIO_PROCESSING_MEMORY_GB
+# Margen de seguridad (GB) - más pequeño para H100 ya que tienen mucha memoria
+MEMORY_SAFETY_MARGIN_GB = 2.0
+# Memoria por chunk de audio (GB) - puede ser menor con H100
+MEMORY_PER_CHUNK_GB = 0.5
+# Batch size base por GPU - más alto para H100
+BASE_BATCH_SIZE_PER_GPU = 16
+
+
+def get_cuda_memory_info():
+    """
+    Obtiene información sobre la memoria CUDA disponible y usada.
+    
+    Returns:
+        dict con información de memoria CUDA o None si CUDA no está disponible
+    """
+    if not torch.cuda.is_available():
+        return None
+    
+    device = torch.cuda.current_device()
+    total_memory = torch.cuda.get_device_properties(device).total_memory / (1024**3)  # GB
+    allocated_memory = torch.cuda.memory_allocated(device) / (1024**3)  # GB
+    reserved_memory = torch.cuda.memory_reserved(device) / (1024**3)  # GB
+    free_memory = total_memory - reserved_memory
+    
+    return {
+        'device': device,
+        'total_gb': total_memory,
+        'allocated_gb': allocated_memory,
+        'reserved_gb': reserved_memory,
+        'free_gb': free_memory,
+        'used_percent': (reserved_memory / total_memory) * 100 if total_memory > 0 else 0
+    }
+
+
+def wait_for_cuda_memory(required_memory_gb, max_wait_time=300, check_interval=5):
+    """
+    Espera hasta que haya suficiente memoria CUDA disponible.
+    
+    Args:
+        required_memory_gb: Memoria requerida en GB
+        max_wait_time: Tiempo máximo de espera en segundos (default: 5 minutos)
+        check_interval: Intervalo entre verificaciones en segundos (default: 5 segundos)
+    
+    Returns:
+        True si hay suficiente memoria, False si se agotó el tiempo de espera
+    
+    Raises:
+        RuntimeError si CUDA no está disponible
+    """
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is not available")
+    
+    start_time = time.time()
+    wait_count = 0
+    
+    while True:
+        mem_info = get_cuda_memory_info()
+        if mem_info is None:
+            raise RuntimeError("Could not get CUDA memory information")
+        
+        available_memory = mem_info['free_gb']
+        
+        if available_memory >= required_memory_gb:
+            if wait_count > 0:
+                print(f"[INFO] Sufficient CUDA memory available after {wait_count} checks ({time.time() - start_time:.1f}s)")
+            return True
+        
+        elapsed_time = time.time() - start_time
+        if elapsed_time >= max_wait_time:
+            print(f"[ERROR] Timeout waiting for CUDA memory. Required: {required_memory_gb} GB, Available: {available_memory:.2f} GB")
+            return False
+        
+        wait_count += 1
+        if wait_count % 6 == 0:  # Log cada 30 segundos (6 * 5s)
+            print(f"[INFO] Waiting for CUDA memory... (attempt {wait_count}, {elapsed_time:.1f}s elapsed)")
+            print(f"       Required: {required_memory_gb:.2f} GB, Available: {available_memory:.2f} GB, Used: {mem_info['used_percent']:.1f}%")
+        
+        # Limpiar memoria antes de esperar
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        
+        time.sleep(check_interval)
+
 
 def _load_model_with_lock(torch_dtype, running_device):
     """
     Carga el modelo con un lock de archivo para evitar cargas simultáneas.
+    Verifica y espera por memoria CUDA disponible antes de cargar.
     """
     model = None
     lock_file = None
+    
+    # Verificar memoria CUDA antes de cargar el modelo
+    if running_device == "cuda" and torch.cuda.is_available():
+        mem_info = get_cuda_memory_info()
+        if mem_info:
+            print(f"[INFO] CUDA Memory Status:")
+            print(f"       Total: {mem_info['total_gb']:.2f} GB")
+            print(f"       Used: {mem_info['reserved_gb']:.2f} GB ({mem_info['used_percent']:.1f}%)")
+            print(f"       Free: {mem_info['free_gb']:.2f} GB")
+            print(f"       Required: {TOTAL_REQUIRED_MEMORY_GB:.2f} GB (model + processing + safety margin)")
+            
+            # Esperar por memoria suficiente
+            required_memory = TOTAL_REQUIRED_MEMORY_GB + MEMORY_SAFETY_MARGIN_GB
+            if mem_info['free_gb'] < required_memory:
+                print(f"[INFO] Insufficient CUDA memory. Waiting for {required_memory:.2f} GB to be available...")
+                if not wait_for_cuda_memory(required_memory):
+                    raise RuntimeError(
+                        f"Insufficient CUDA memory. Required: {required_memory:.2f} GB, "
+                        f"Available: {mem_info['free_gb']:.2f} GB. "
+                        f"Please free up GPU memory or reduce concurrent processing."
+                    )
     
     # Verificar que la ruta del modelo existe y es un directorio válido
     model_path = Path(SPEECH_MODEL_PATH)
@@ -205,7 +321,62 @@ def _load_model_with_lock(torch_dtype, running_device):
         if model is None:
             raise RuntimeError("Failed to load model")
         
-        model.to(running_device)
+        # Configurar para usar múltiples GPUs si están disponibles
+        if torch.cuda.is_available():
+            num_gpus = torch.cuda.device_count()
+            print(f"[INFO] CUDA available with {num_gpus} GPU(s)")
+            
+            if num_gpus > 1:
+                print(f"[INFO] Multiple GPUs detected ({num_gpus} GPUs).")
+                # Para H100 con 94GB cada una, podemos usar device_map para distribuir
+                # o simplemente cargar el modelo en una GPU y usar batch_size grande
+                # Con H100, es más eficiente usar una GPU por worker de Celery
+                # pero también podemos intentar device_map si accelerate está disponible
+                try:
+                    # Intentar usar device_map="auto" para distribuir el modelo entre GPUs
+                    # Esto requiere que accelerate esté instalado
+                    from accelerate import dispatch_model, infer_auto_device_map
+                    from accelerate.utils import get_balanced_memory
+                    
+                    # Para H100, podemos especificar max_memory por GPU (94GB cada una)
+                    # Pero dejamos que accelerate lo calcule automáticamente
+                    max_memory = get_balanced_memory(
+                        model,
+                        max_memory=None,  # Usar toda la memoria disponible
+                        no_split_module_classes=["WhisperEncoder", "WhisperDecoder"],
+                        dtype=torch_dtype
+                    )
+                    
+                    # Inferir el device_map automáticamente
+                    device_map = infer_auto_device_map(
+                        model,
+                        max_memory=max_memory,
+                        no_split_module_classes=["WhisperEncoder", "WhisperDecoder"],
+                        dtype=torch_dtype
+                    )
+                    
+                    # Distribuir el modelo entre GPUs
+                    model = dispatch_model(model, device_map=device_map)
+                    print(f"[INFO] Model distributed across {num_gpus} H100 GPUs using device_map")
+                    print(f"[INFO] Device map: {device_map}")
+                    print(f"[INFO] Each H100 has 94GB VRAM - plenty of memory for large batches")
+                except ImportError:
+                    print(f"[WARNING] accelerate not available. Using single GPU.")
+                    print(f"[INFO] Install accelerate for multi-GPU support: pip install accelerate")
+                    print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
+                    model.to(running_device)
+                except Exception as e:
+                    print(f"[WARNING] Could not use device_map: {e}")
+                    print(f"[INFO] Falling back to single GPU (GPU 0)")
+                    print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
+                    model.to(running_device)
+            else:
+                # Solo una GPU, usar normalmente
+                model.to(running_device)
+        else:
+            # CPU only
+            model.to(running_device)
+        
         return model
         
     finally:
@@ -267,8 +438,22 @@ def get_speech_transcription(audio_path):
     running_device = "cuda" if torch.cuda.is_available() else "cpu"
     torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
     
+    # Verificar memoria antes de cargar el modelo
+    if running_device == "cuda" and torch.cuda.is_available():
+        mem_info_before = get_cuda_memory_info()
+        if mem_info_before:
+            print(f"[INFO] Memory before model load: {mem_info_before['free_gb']:.2f} GB free")
+    
     # Cargar modelo con lock (ya se mueve al device dentro de _load_model_with_lock)
+    # La función _load_model_with_lock ya verifica y espera por memoria
     model = _load_model_with_lock(torch_dtype, running_device)
+    
+    # Verificar memoria después de cargar el modelo
+    if running_device == "cuda" and torch.cuda.is_available():
+        mem_info_after = get_cuda_memory_info()
+        if mem_info_after:
+            memory_used = mem_info_before['free_gb'] - mem_info_after['free_gb'] if mem_info_before else 0
+            print(f"[INFO] Memory after model load: {mem_info_after['free_gb']:.2f} GB free (used: {memory_used:.2f} GB)")
     
     if model is None:
         raise RuntimeError("Failed to load model")
@@ -288,7 +473,73 @@ def get_speech_transcription(audio_path):
         print(f"Model path used: {model_path_str}")
         raise
 
+    # Configurar batch_size según memoria disponible y número de GPUs
+    # Para H100 (94GB), podemos usar batch_size mucho más grandes
+    num_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    
+    if running_device == "cuda" and torch.cuda.is_available():
+        mem_info = get_cuda_memory_info()
+        if mem_info:
+            # Calcular batch_size basado en memoria disponible
+            # H100 tiene 94GB, así que podemos ser más agresivos
+            available_memory = mem_info['free_gb']
+            
+            # Detectar si es H100 (94GB) u otra GPU
+            is_h100 = mem_info['total_gb'] >= 90  # H100 tiene ~94GB
+            
+            if is_h100:
+                print(f"[INFO] Detected H100 GPU with {mem_info['total_gb']:.2f} GB total memory")
+                # Para H100, podemos usar batch_size mucho más grande
+                # Reservar menos memoria de seguridad ya que hay mucha disponible
+                usable_memory = max(0, available_memory - ESTIMATED_MODEL_MEMORY_GB - (MEMORY_SAFETY_MARGIN_GB / 2))
+                # Con H100, cada chunk requiere menos memoria relativa
+                memory_per_chunk = MEMORY_PER_CHUNK_GB
+                max_batch_by_memory = int(usable_memory / memory_per_chunk) if usable_memory > 0 else 1
+                
+                # Base batch más alto para H100
+                if num_gpus > 1:
+                    # Si usamos device_map, el modelo está distribuido, así que batch_size puede ser alto
+                    base_batch = BASE_BATCH_SIZE_PER_GPU * num_gpus
+                else:
+                    base_batch = BASE_BATCH_SIZE_PER_GPU * 4  # H100 puede manejar mucho más
+            else:
+                # Otra GPU, usar cálculo más conservador
+                usable_memory = max(0, available_memory - ESTIMATED_MODEL_MEMORY_GB - MEMORY_SAFETY_MARGIN_GB)
+                memory_per_chunk = 0.75  # GB por chunk
+                max_batch_by_memory = int(usable_memory / memory_per_chunk) if usable_memory > 0 else 1
+                
+                if num_gpus > 1:
+                    base_batch = 8 * num_gpus
+                else:
+                    base_batch = 8
+            
+            # Usar el menor entre el batch calculado por GPUs y el calculado por memoria
+            # Pero para H100, confiar más en el cálculo por memoria
+            if is_h100:
+                batch_size = min(base_batch, max_batch_by_memory)
+                # Para H100, permitir batch_size más alto
+                batch_size = max(BASE_BATCH_SIZE_PER_GPU, batch_size)
+            else:
+                batch_size = min(base_batch, max_batch_by_memory)
+                batch_size = max(1, batch_size)  # Al menos 1
+            
+            print(f"[INFO] Memory-based batch_size calculation:")
+            print(f"       GPU Type: {'H100' if is_h100 else 'Other'}")
+            print(f"       Available memory: {available_memory:.2f} GB")
+            print(f"       Usable memory: {usable_memory:.2f} GB")
+            print(f"       Max batch by memory: {max_batch_by_memory}")
+            print(f"       Base batch: {base_batch}")
+            print(f"       Using batch_size={batch_size} (GPUs: {num_gpus})")
+        else:
+            # Fallback: batch_size alto para H100
+            batch_size = BASE_BATCH_SIZE_PER_GPU * num_gpus if num_gpus > 1 else BASE_BATCH_SIZE_PER_GPU * 4
+    else:
+        # CPU: usar batch_size más pequeño
+        batch_size = 4
+
     # Crear pipeline
+    # El pipeline de transformers puede distribuir automáticamente entre GPUs
+    # si se aumenta el batch_size y se procesan múltiples chunks
     speech_pipeline = pipeline(
         "automatic-speech-recognition",
         model=model,
@@ -296,12 +547,18 @@ def get_speech_transcription(audio_path):
         feature_extractor=processor.feature_extractor,
         max_new_tokens=128,
         chunk_length_s=20,
-        batch_size=8,
+        batch_size=batch_size,  # Batch size aumentado para múltiples GPUs
         dtype=torch_dtype,  # dtype en lugar de torch_dtype (deprecation fix)
         device=running_device,
     )
     
     try:
+        # Verificar memoria antes de procesar
+        if running_device == "cuda" and torch.cuda.is_available():
+            mem_info_before_process = get_cuda_memory_info()
+            if mem_info_before_process:
+                print(f"[INFO] Memory before transcription: {mem_info_before_process['free_gb']:.2f} GB free")
+        
         print(f"Transcribing {audio_path}...")
         result = speech_pipeline(audio_path, return_timestamps=False)
         print(f"Finished Transcribing...")
@@ -309,11 +566,33 @@ def get_speech_transcription(audio_path):
         
         text = result['text']
     finally:
-        # Limpiar recursos
-        del speech_pipeline
-        del model
-        del processor
+        # Limpiar recursos de forma exhaustiva
+        print("[INFO] Cleaning up resources...")
+        
+        # Eliminar pipeline primero
+        if 'speech_pipeline' in locals():
+            del speech_pipeline
+        
+        # Eliminar modelo
+        if 'model' in locals():
+            del model
+        
+        # Eliminar processor
+        if 'processor' in locals():
+            del processor
+        
+        # Forzar garbage collection
+        gc.collect()
+        
+        # Limpiar caché de CUDA
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+            torch.cuda.synchronize()  # Sincronizar para asegurar que la limpieza se complete
+        
+        # Verificar memoria después de limpiar
+        if running_device == "cuda" and torch.cuda.is_available():
+            mem_info_after_cleanup = get_cuda_memory_info()
+            if mem_info_after_cleanup:
+                print(f"[INFO] Memory after cleanup: {mem_info_after_cleanup['free_gb']:.2f} GB free")
     
     return text

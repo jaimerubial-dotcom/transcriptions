@@ -17,14 +17,25 @@ Este script permite procesar todos los archivos de audio de la carpeta `mock_dat
 3. **Celery worker debe estar corriendo** para procesar las tareas
 
 Para iniciar el Celery worker:
+
+### Opción 1: Un solo worker (GPU única)
 ```bash
 celery -A tasks worker --loglevel=info
 ```
 
-O si usas Flask:
+### Opción 2: Múltiples workers (una GPU por worker) - RECOMENDADO para H100
 ```bash
-celery -A app.celery worker --loglevel=info
+# Usar el script automático (detecta GPUs automáticamente)
+python start_celery_workers_multi_gpu.py --detach
+
+# O manualmente en terminales separadas:
+# Terminal 1: CUDA_VISIBLE_DEVICES=0 celery -A tasks worker --loglevel info --concurrency 1 --hostname=worker-gpu0@%h
+# Terminal 2: CUDA_VISIBLE_DEVICES=1 celery -A tasks worker --loglevel info --concurrency 1 --hostname=worker-gpu1@%h
+# Terminal 3: CUDA_VISIBLE_DEVICES=2 celery -A tasks worker --loglevel info --concurrency 1 --hostname=worker-gpu2@%h
+# Terminal 4: CUDA_VISIBLE_DEVICES=3 celery -A tasks worker --loglevel info --concurrency 1 --hostname=worker-gpu3@%h
 ```
+
+**Ver documentación completa en `README_MULTI_GPU_CELERY.md`**
 
 ## Uso Básico
 
