@@ -1,0 +1,74 @@
+[2025-12-06 10:01:39,121: CRITICAL/MainProcess] Unrecoverable error: ModuleNotFoundError("No module named 'redis'")
+Traceback (most recent call last):
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\worker\worker.py", line 203, in start
+    self.blueprint.start(self)
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\bootsteps.py", line 112, in start
+    self.on_start()
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\apps\worker.py", line 136, in on_start
+    self.emit_banner()
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\apps\worker.py", line 170, in emit_banner
+    ' \n', self.startup_info(artlines=not use_image))),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\apps\worker.py", line 232, in startup_info
+    results=self.app.backend.as_uri(),
+            ^^^^^^^^^^^^^^^^
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\app\base.py", line 1452, in backend
+    self._backend = self._get_backend()
+                    ^^^^^^^^^^^^^^^^^^^
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\app\base.py", line 1117, in _get_backend
+    backend, url = backends.by_url(
+                   ^^^^^^^^^^^^^^^^
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\app\backends.py", line 69, in by_url
+    return by_name(backend, loader), url
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\app\backends.py", line 49, in by_name
+    cls = symbol_by_name(backend, aliases)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\meetings\meetings\.venv\Lib\site-packages\kombu\utils\imports.py", line 59, in symbol_by_name
+    module = imp(module_name, package=package, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jaime\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "F:\meetings\meetings\.venv\Lib\site-packages\celery\backends\redis.py", line 12, in <module>
+    from redis import CredentialProvider
+ModuleNotFoundError: No module named 'redis'
+[2025-12-06 10:02:24,159: INFO/SpawnPoolWorker-2] child process 27444 calling self.run()
+[2025-12-06 10:02:24,162: INFO/SpawnPoolWorker-1] child process 27160 calling self.run()
+[2025-12-06 10:02:24,171: INFO/SpawnPoolWorker-3] child process 25520 calling self.run()
+[2025-12-06 10:02:24,186: INFO/SpawnPoolWorker-5] child process 1300 calling self.run()
+[2025-12-06 10:02:24,188: INFO/SpawnPoolWorker-4] child process 26524 calling self.run()
+[2025-12-06 10:02:24,198: INFO/SpawnPoolWorker-6] child process 11984 calling self.run()
+[2025-12-06 10:02:24,219: INFO/SpawnPoolWorker-7] child process 25392 calling self.run()
+[2025-12-06 10:02:24,290: INFO/SpawnPoolWorker-8] child process 2908 calling self.run()
+[2025-12-06 10:02:24,294: INFO/SpawnPoolWorker-10] child process 28420 calling self.run()
+[2025-12-06 10:02:24,306: INFO/SpawnPoolWorker-9] child process 28440 calling self.run()
+[2025-12-06 10:02:24,359: INFO/SpawnPoolWorker-12] child process 8376 calling self.run()
+[2025-12-06 10:02:24,371: INFO/SpawnPoolWorker-11] child process 24940 calling self.run()
+[2025-12-06 10:02:26,371: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 11001] getaddrinfo failed.
+Trying again in 2.00 seconds... (1/100)
+
+[2025-12-06 10:02:30,636: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 11001] getaddrinfo failed.
+Trying again in 4.00 seconds... (2/100)
+
+[2025-12-06 10:02:37,339: ERROR/MainProcess] consumer: Cannot connect to amqp://admin:**@gvaiadev1:5672//: [Errno 11001] getaddrinfo failed.
+Trying again in 6.00 seconds... (3/100)
+
+[2025-12-06 10:02:44,809: INFO/SpawnPoolWorker-14] child process 13404 calling self.run()
+[2025-12-06 10:02:44,815: INFO/SpawnPoolWorker-13] child process 5988 calling self.run()
+[2025-12-06 10:02:44,832: INFO/SpawnPoolWorker-17] child process 27668 calling self.run()
+[2025-12-06 10:02:44,841: INFO/SpawnPoolWorker-15] child process 5688 calling self.run()
+[2025-12-06 10:02:44,864: INFO/SpawnPoolWorker-16] child process 23372 calling self.run()
+[2025-12-06 10:02:44,916: INFO/SpawnPoolWorker-18] child process 12612 calling self.run()
+[2025-12-06 10:02:44,918: INFO/SpawnPoolWorker-19] child process 24620 calling self.run()
+[2025-12-06 10:02:44,936: INFO/SpawnPoolWorker-21] child process 7472 calling self.run()
+[2025-12-06 10:02:44,938: INFO/SpawnPoolWorker-20] child process 6208 calling self.run()
+[2025-12-06 10:02:45,011: INFO/SpawnPoolWorker-22] child process 2124 calling self.run()
+[2025-12-06 10:02:45,017: INFO/SpawnPoolWorker-24] child process 16036 calling self.run()
+[2025-12-06 10:02:45,082: INFO/SpawnPoolWorker-23] child process 18944 calling self.run()
