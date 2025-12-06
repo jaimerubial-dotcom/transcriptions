@@ -402,6 +402,25 @@ class Config:
         return f"redis://{host}:{port}/{db}"
     
     # ========================================================================
+    # Propiedades de Flask
+    # ========================================================================
+    
+    @property
+    def flask_host(self) -> str:
+        """Host del servidor Flask"""
+        return self._config.get('flask', {}).get('host', '0.0.0.0')
+    
+    @property
+    def flask_port(self) -> int:
+        """Puerto del servidor Flask"""
+        return self._config.get('flask', {}).get('port', 5000)
+    
+    @property
+    def flask_debug(self) -> bool:
+        """Modo debug de Flask"""
+        return self._config.get('flask', {}).get('debug', False)
+    
+    # ========================================================================
     # Métodos helper para compatibilidad con código existente
     # ========================================================================
     

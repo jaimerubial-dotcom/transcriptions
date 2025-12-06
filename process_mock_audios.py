@@ -202,7 +202,9 @@ def main():
                 print(f"  - {task_id}")
             print()
             print("Para verificar el estado de las tareas:")
-            print("  - Visita: http://gvaiadev1.corp.sch.ch:8085/check_task/<task_id>")
+            config = get_config()
+            flask_url = f"http://{config.flask_host}:{config.flask_port}"
+            print(f"  - Visita: {flask_url}/check_task/<task_id>")
             print("  - O usa: celery -A tasks inspect active")
     print()
     print("NOTA: Los archivos se procesarán en paralelo usando RabbitMQ/Celery")

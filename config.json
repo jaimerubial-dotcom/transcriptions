@@ -103,5 +103,10 @@
     "host": "127.0.0.1",
     "port": 6379,
     "db": 0
+  },
+  "flask": {
+    "host": "gvaiadev1.corp.sch.ch",
+    "port": 8085,
+    "debug": true
   }
 }

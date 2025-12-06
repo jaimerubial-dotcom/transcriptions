@@ -14,6 +14,15 @@ except (AttributeError, RuntimeError):
     # Si no hay instancia actual, crear una nueva
     from celery import Celery
     from config import get_config
+    import os
+    
+    # Limpiar variables de entorno que puedan sobrescribir la configuración
+    # Celery puede leer CELERY_BROKER_URL de las variables de entorno
+    env_vars_to_remove = ['CELERY_BROKER_URL', 'BROKER_URL', 'CELERY_BROKER']
+    for env_var in env_vars_to_remove:
+        if env_var in os.environ:
+            print(f"[DEBUG] Removiendo variable de entorno {env_var} que podria sobrescribir configuracion")
+            del os.environ[env_var]
     
     config = get_config()
     broker_url = config.rabbitmq_broker_url
@@ -28,20 +37,32 @@ except (AttributeError, RuntimeError):
             broker_url_display = broker_url.replace(f":{config.rabbitmq_password}", ":****")
     print(f"[DEBUG] Configurando Celery con broker: {broker_url_display}")
     
-    celery_app = Celery(
-        'meetings',
-        backend=config.redis_backend_url,
-        broker=broker_url
-    )
+    # Crear instancia de Celery sin broker inicialmente para evitar valores por defecto
+    celery_app = Celery('meetings')
     
-    # Configurar autenticación explícitamente
+    # Configurar broker y backend explícitamente ANTES de cualquier otra configuración
+    celery_app.conf.broker_url = broker_url
+    celery_app.conf.result_backend = config.redis_backend_url
+    
+    # Actualizar configuración completa
     celery_app.conf.update(
         broker_url=broker_url,
+        broker=broker_url,  # También establecer broker directamente
         result_backend=config.redis_backend_url,
         broker_connection_retry_on_startup=True,
         broker_connection_retry=True,
         broker_connection_max_retries=10
     )
+    
+    # Forzar que use la URL configurada (no valores por defecto)
+    celery_app.set_default()
+    
+    # Verificar que se estableció correctamente
+    actual_broker = celery_app.conf.broker_url
+    if actual_broker != broker_url:
+        print(f"[WARNING] Broker URL no coincide! Configurado: {broker_url_display}, Actual: {actual_broker}")
+    else:
+        print(f"[DEBUG] Broker URL confirmado: {broker_url_display}")
 
 @celery_app.task(bind=True)
 def process_audio(self, audio_path, filename):

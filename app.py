@@ -18,24 +18,39 @@ from config import get_config
 
 def make_celery(app):
     """Crea instancia de Celery usando configuración desde config.json"""
+    import os
+    
+    # Limpiar variables de entorno que puedan sobrescribir la configuración
+    # Celery puede leer CELERY_BROKER_URL de las variables de entorno
+    env_vars_to_remove = ['CELERY_BROKER_URL', 'BROKER_URL', 'CELERY_BROKER']
+    for env_var in env_vars_to_remove:
+        if env_var in os.environ:
+            print(f"[DEBUG] Removiendo variable de entorno {env_var} que podria sobrescribir configuracion")
+            del os.environ[env_var]
+    
     config = get_config()
     broker_url = config.rabbitmq_broker_url
     
-    celery = Celery(
-        app.import_name,
-        backend=config.redis_backend_url,
-        broker=broker_url
-    )
+    # Crear instancia de Celery sin broker inicialmente para evitar valores por defecto
+    celery = Celery(app.import_name)
     
-    # Configurar autenticación explícitamente
+    # Configurar broker y backend explícitamente ANTES de cualquier otra configuración
+    celery.conf.broker_url = broker_url
+    celery.conf.result_backend = config.redis_backend_url
+    
+    # Actualizar configuración completa
     celery.conf.update(app.config)
     celery.conf.update(
         broker_url=broker_url,
+        broker=broker_url,  # También establecer broker directamente
         result_backend=config.redis_backend_url,
         broker_connection_retry_on_startup=True,
         broker_connection_retry=True,
         broker_connection_max_retries=10
     )
+    
+    # Forzar que use la URL configurada (no valores por defecto)
+    celery.set_default()
     class ContextTask(celery.Task):
         def __call__(self, *args, **kwargs):
             with app.app_context():
@@ -150,4 +165,9 @@ def clean_markdown(text):
     return text.strip()
 
 if __name__ == '__main__':
-    app.run(debug=True, port=8085, host="gvaiadev1.corp.sch.ch")
+    config = get_config()
+    app.run(
+        debug=config.flask_debug,
+        port=config.flask_port,
+        host=config.flask_host
+    )
