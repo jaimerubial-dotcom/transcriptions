@@ -52,7 +52,7 @@ def get_mp4_files(directory: Path) -> List[Path]:
 def force_git_add(file_path: Path, dry_run: bool = False) -> bool:
     """
     Fuerza a git a detectar cambios en un archivo.
-    Usa múltiples métodos para asegurar que git detecte los cambios.
+    Usa múltiples métodos agresivos para asegurar que git detecte los cambios.
     
     Args:
         file_path: Path relativo al archivo desde la raíz del repo
@@ -66,17 +66,56 @@ def force_git_add(file_path: Path, dry_run: bool = False) -> bool:
         return True
     
     try:
-        # Método 1: Forzar actualización del índice de git
-        # Esto hace que git re-examine el archivo
+        # Método 1: Remover del índice y volver a agregar (fuerza detección)
+        # Esto hace que git vea el archivo como nuevo
+        try:
+            subprocess.run(
+                ["git", "rm", "--cached", str(file_path)],
+                check=True,
+                capture_output=True,
+                text=True,
+                cwd=root_dir
+            )
+            print(f"  Removido del índice: {file_path.name}")
+        except subprocess.CalledProcessError:
+            # Si no estaba en el índice, no pasa nada
+            pass
+        
+        # Método 2: Forzar actualización del índice de git
         subprocess.run(
             ["git", "update-index", "--really-refresh", str(file_path)],
-            check=True,
+            check=False,  # No fallar si el archivo no está en el índice
             capture_output=True,
             text=True,
             cwd=root_dir
         )
         
-        # Método 2: Usar git add -f para forzar la adición
+        # Método 3: Invalidar el cache de git para este archivo
+        subprocess.run(
+            ["git", "update-index", "--assume-unchanged", str(file_path)],
+            check=False,
+            capture_output=True,
+            text=True,
+            cwd=root_dir
+        )
+        subprocess.run(
+            ["git", "update-index", "--no-assume-unchanged", str(file_path)],
+            check=False,
+            capture_output=True,
+            text=True,
+            cwd=root_dir
+        )
+        
+        # Método 4: Tocar el archivo para cambiar su timestamp
+        # Esto fuerza a git a verlo como modificado
+        full_path = root_dir / file_path
+        if full_path.exists():
+            import os
+            import time
+            # Cambiar timestamp del archivo
+            os.utime(full_path, (time.time(), time.time()))
+        
+        # Método 5: Usar git add -f para forzar la adición
         result = subprocess.run(
             ["git", "add", "-f", str(file_path)],
             check=True,
@@ -85,7 +124,7 @@ def force_git_add(file_path: Path, dry_run: bool = False) -> bool:
             cwd=root_dir
         )
         
-        # Método 3: Verificar que git detecta el cambio
+        # Método 6: Verificar que git detecta el cambio
         status_result = subprocess.run(
             ["git", "status", "--short", str(file_path)],
             check=True,
@@ -98,7 +137,18 @@ def force_git_add(file_path: Path, dry_run: bool = False) -> bool:
             print(f"  [OK] Cambios detectados: {file_path.name}")
             print(f"      Estado: {status_result.stdout.strip()}")
         else:
-            print(f"  [INFO] Archivo agregado (git puede no mostrar cambios si el contenido es similar)")
+            # Verificar con diff para ver si hay cambios
+            diff_result = subprocess.run(
+                ["git", "diff", "--cached", "--stat", str(file_path)],
+                check=False,
+                capture_output=True,
+                text=True,
+                cwd=root_dir
+            )
+            if diff_result.stdout.strip():
+                print(f"  [OK] Cambios en staging: {file_path.name}")
+            else:
+                print(f"  [INFO] Archivo agregado (puede que git no muestre diff si el contenido binario es similar)")
         
         return True
     except subprocess.CalledProcessError as e:
