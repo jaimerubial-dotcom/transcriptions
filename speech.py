@@ -19,6 +19,17 @@ def _load_model_with_lock(torch_dtype, running_device):
     model = None
     lock_file = None
     
+    # Verificar que la ruta del modelo existe
+    model_path = Path(SPEECH_MODEL_PATH)
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"Model path does not exist: {SPEECH_MODEL_PATH}\n"
+            f"Please run setup.py to download the model first."
+        )
+    
+    # Asegurar que es una ruta absoluta para evitar problemas con Hugging Face
+    model_path_str = str(model_path.absolute())
+    
     # Intentar usar lock de archivo (solo en Linux/Unix)
     if sys.platform != 'win32':
         try:
@@ -35,7 +46,7 @@ def _load_model_with_lock(torch_dtype, running_device):
         try:
             print("Attempting to load model with safetensors...")
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
-                SPEECH_MODEL_PATH,
+                model_path_str,  # Usar ruta absoluta
                 dtype=torch_dtype,  # dtype en lugar de torch_dtype (deprecation fix)
                 low_cpu_mem_usage=True,
                 use_safetensors=True,  # Usar safetensors (preferido)
@@ -49,7 +60,7 @@ def _load_model_with_lock(torch_dtype, running_device):
                 print("Falling back to pytorch_model.bin...")
                 try:
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
-                        SPEECH_MODEL_PATH,
+                        model_path_str,  # Usar ruta absoluta
                         dtype=torch_dtype,
                         low_cpu_mem_usage=True,
                         use_safetensors=False,  # Fallback a .bin
@@ -59,6 +70,13 @@ def _load_model_with_lock(torch_dtype, running_device):
                 except Exception as e2:
                     print(f"Error loading model without safetensors: {e2}")
                     raise RuntimeError(f"Cannot load model. Safetensors file may be corrupt. Please re-download the model using setup.py")
+            elif "repo id" in error_msg or "repo_name" in error_msg:
+                # Error de formato de ruta - probablemente la ruta no es válida
+                raise RuntimeError(
+                    f"Invalid model path format: {SPEECH_MODEL_PATH}\n"
+                    f"Expected a local directory path, but got: {model_path_str}\n"
+                    f"Please verify the model path in config.json and ensure the model is downloaded."
+                )
             else:
                 print(f"Error loading model: {e}")
                 raise
@@ -97,7 +115,18 @@ def get_speech_transcription(audio_path):
     if audio_file.suffix.lower() not in ['.wav', '.mp3', '.mp4', '.m4a', '.flac', '.ogg']:
         print(f"Warning: Audio file extension {audio_file.suffix} may not be supported")
     
-    print(f"Loading model from: {SPEECH_MODEL_PATH}")
+    # Verificar que la ruta del modelo existe y es válida
+    model_path = Path(SPEECH_MODEL_PATH)
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"Model path does not exist: {SPEECH_MODEL_PATH}\n"
+            f"Please run setup.py to download the model first."
+        )
+    
+    # Asegurar que es una ruta absoluta para evitar problemas
+    model_path_str = str(model_path.absolute())
+    
+    print(f"Loading model from: {model_path_str}")
     print(f"Processing audio file: {audio_path}")
     running_device = "cuda" if torch.cuda.is_available() else "cpu"
     torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
@@ -109,9 +138,13 @@ def get_speech_transcription(audio_path):
         raise RuntimeError("Failed to load model")
 
     # Cargar processor
+    # Usar la misma ruta absoluta que para el modelo
+    model_path = Path(SPEECH_MODEL_PATH)
+    model_path_str = str(model_path.absolute())
+    
     try:
         processor = AutoProcessor.from_pretrained(
-            SPEECH_MODEL_PATH,
+            model_path_str,  # Usar ruta absoluta
             local_files_only=True
         )
     except Exception as e:
