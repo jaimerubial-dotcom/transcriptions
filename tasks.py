@@ -139,12 +139,32 @@ def process_audio(self, audio_path, filename):
     
     # Clasificar la transcripción ANTES de generar el summary
     print("Starting transcription classification...")
-    classification_result = classify_transcription(text)
-    classification_label = classification_result.get('label', 'unknown')
-    classification_score = classification_result.get('score', 0.0)
-    classification_confidence = classification_result.get('confidence', 'low')
+    print(f"[TASKS] Transcription text length: {len(text)} characters")
+    print(f"[TASKS] Transcription preview: {text[:200]}...")
     
-    print(f"Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f})")
+    try:
+        classification_result = classify_transcription(text)
+        classification_label = classification_result.get('label', 'unknown')
+        classification_score = classification_result.get('score', 0.0)
+        classification_confidence = classification_result.get('confidence', 'low')
+        
+        print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f})")
+    except Exception as e:
+        print(f"[TASKS] ERROR in classification: {e}")
+        import traceback
+        traceback.print_exc()
+        # Continuar con clasificación por defecto si falla
+        classification_result = {
+            'label': 'unknown',
+            'score': 0.0,
+            'all_scores': {},
+            'confidence': 'low',
+            'error': str(e)
+        }
+        classification_label = 'unknown'
+        classification_score = 0.0
+        classification_confidence = 'low'
+        print(f"[TASKS] Using default classification due to error")
     
     self.update_state(state='PROGRESS', meta={
         'info': f'Transcription classified as: {classification_label}', 
