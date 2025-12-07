@@ -300,7 +300,7 @@ def _load_model_with_lock(torch_dtype, running_device):
             sys.stdout.flush()
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
                 model_path_str,  # Ruta absoluta como string
-                torch_dtype=torch_dtype,  # Especificar dtype desde el inicio
+                dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
                 low_cpu_mem_usage=True,
                 use_safetensors=True,  # Usar safetensors por defecto
                 local_files_only=True  # CRITICO: Forzar que use solo archivos locales
@@ -334,7 +334,7 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...")
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
                         model_path_str,  # Ruta absoluta como string
-                        torch_dtype=torch_dtype,  # Especificar dtype desde el inicio
+                        dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
                         low_cpu_mem_usage=True,
                         use_safetensors=False,  # Fallback a pytorch_model.bin
                         local_files_only=True  # CRITICO: Forzar que use solo archivos locales
@@ -833,11 +833,11 @@ def get_speech_transcription(audio_path):
             model=model,  # Modelo ya cargado (ahora en float32)
             tokenizer=processor.tokenizer,
             feature_extractor=processor.feature_extractor,
-            max_new_tokens=448,
+            max_new_tokens=444,  # Reducido de 448 a 444 para dejar espacio para tokens especiales (4 tokens)
             chunk_length_s=30,  # Chunk de 30 segundos
             batch_size=batch_size,
             device=running_device,
-            torch_dtype=torch_dtype,  # Ahora será float32
+            dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
             generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"}
         )
         print(f"[DEBUG] Pipeline created successfully with torch_dtype={torch_dtype}", flush=True)
