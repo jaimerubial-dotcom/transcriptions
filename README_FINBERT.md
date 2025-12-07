@@ -33,17 +33,22 @@ Se ha integrado FinBERT como alternativa al clasificador zero-shot (bart-large-m
 ### Opciones de `method`:
 
 - `"zero-shot"` o `"bart-mnli"`: Usa bart-large-mnli (zero-shot, sin entrenamiento)
-- `"finbert"`: Usa FinBERT (fine-tuneado si está disponible, sino base)
+- `"finbert"`: Usa FinBERT desde ruta local o HuggingFace
+  - Si `use_finetuned: true` y existe el modelo en `model_path`: usa modelo fine-tuneado
+  - Si `use_finetuned: false` y existe el modelo en `model_path`: usa modelo base local
+  - Si no hay modelo local: intenta desde HuggingFace (solo sentimiento, no útil para categorías bancarias)
+  - Si falla: hace fallback automático a zero-shot
 
 ## Uso de FinBERT Base (Sin Fine-tuning)
 
-Si solo quieres usar FinBERT base sin fine-tuning:
+**IMPORTANTE**: FinBERT base está entrenado para sentimiento financiero (positive/negative/neutral), **NO** para nuestras categorías bancarias específicas. 
 
-1. Configura `method: "finbert"` en `config.json`
-2. Deja `model_path` vacío o no configurado
-3. El sistema cargará automáticamente `ProsusAI/finbert` desde HuggingFace
+Si configuras `method: "finbert"` pero no hay modelo fine-tuneado disponible:
+- El sistema automáticamente hará **fallback a zero-shot** (bart-mnli)
+- Se mostrará un warning en los logs
+- No se intentará usar FinBERT base para categorías bancarias
 
-**Nota**: FinBERT base está entrenado para sentimiento financiero (positive/negative/neutral), no para nuestras categorías bancarias específicas. Para mejores resultados, se recomienda hacer fine-tuning.
+**Para usar FinBERT, primero debes hacer fine-tuning** (ver sección siguiente).
 
 ## Fine-tuning de FinBERT
 

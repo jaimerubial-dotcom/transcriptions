@@ -56,27 +56,44 @@ def _load_finbert_model():
     # Verificar si existe modelo fine-tuneado y se debe usar
     model_path_str = None
     is_finetuned = False
+    use_local_base = False
     
     if use_finetuned and finbert_model_path and finbert_model_path.exists():
         # Usar modelo fine-tuneado local
         model_path_str = str(finbert_model_path.resolve())
         is_finetuned = True
         print(f"[FINBERT] Loading fine-tuned model from: {model_path_str}")
-    elif not use_finetuned:
-        # Usar modelo base de HuggingFace (solo para sentimiento, no para nuestras categorías)
-        model_path_str = finbert_base_model
+    elif finbert_model_path and finbert_model_path.exists():
+        # Hay una ruta configurada y existe, pero use_finetuned es False
+        # Intentar cargar como modelo base local
+        model_path_str = str(finbert_model_path.resolve())
         is_finetuned = False
-        print(f"[FINBERT] WARNING: Using base FinBERT model (sentiment only, not banking categories)")
-        print(f"[FINBERT] For banking classification, you need a fine-tuned model.")
-        print(f"[FINBERT] Loading base model from HuggingFace: {model_path_str}")
+        use_local_base = True
+        print(f"[FINBERT] Loading FinBERT base model from local path: {model_path_str}")
+        print(f"[FINBERT] WARNING: This is the base model (sentiment only), not fine-tuned for banking categories")
+    elif not use_finetuned:
+        # Intentar cargar modelo base desde HuggingFace o ruta local alternativa
+        # Primero verificar si hay una ruta local para el modelo base
+        if finbert_model_path and finbert_model_path.exists():
+            model_path_str = str(finbert_model_path.resolve())
+            use_local_base = True
+            print(f"[FINBERT] Loading FinBERT base model from local path: {model_path_str}")
+        else:
+            # No hay modelo disponible localmente
+            print(f"[FINBERT] WARNING: FinBERT model not found locally")
+            if finbert_model_path:
+                print(f"[FINBERT] Expected path: {finbert_model_path}")
+            print(f"[FINBERT] FinBERT base model is only for sentiment (3 classes), not banking categories")
+            print(f"[FINBERT] Cannot use FinBERT without fine-tuning. Falling back to zero-shot.")
+            return None, None, None, False
     else:
         # Se requiere fine-tuneado pero no existe
-        raise FileNotFoundError(
-            f"FinBERT fine-tuned model not found at: {finbert_model_path}\n"
-            f"FinBERT base model is trained for sentiment (3 classes), not banking categories.\n"
-            f"Please fine-tune FinBERT first using finetune_finbert.py\n"
-            f"Or set 'use_finetuned: false' in config.json to use base model (not recommended for banking)"
-        )
+        print(f"[FINBERT] WARNING: Fine-tuned FinBERT model not found")
+        if finbert_model_path:
+            print(f"[FINBERT] Expected path: {finbert_model_path}")
+        print(f"[FINBERT] FinBERT base model is only for sentiment (3 classes), not banking categories")
+        print(f"[FINBERT] Cannot use FinBERT without fine-tuning. Falling back to zero-shot.")
+        return None, None, None, False
     
     sys.stdout.flush()
     
@@ -86,24 +103,28 @@ def _load_finbert_model():
     
     try:
         # Cargar tokenizer
-        if is_finetuned:
+        if is_finetuned or use_local_base:
+            # Modelo local (fine-tuneado o base local)
             _finbert_tokenizer = AutoTokenizer.from_pretrained(
                 model_path_str,
                 local_files_only=True
             )
         else:
+            # Modelo desde HuggingFace
             _finbert_tokenizer = AutoTokenizer.from_pretrained(
                 model_path_str,
                 local_files_only=False
             )
         
         # Cargar modelo
-        if is_finetuned:
+        if is_finetuned or use_local_base:
+            # Modelo local (fine-tuneado o base local)
             _finbert_model = AutoModelForSequenceClassification.from_pretrained(
                 model_path_str,
                 local_files_only=True
             )
         else:
+            # Modelo desde HuggingFace
             _finbert_model = AutoModelForSequenceClassification.from_pretrained(
                 model_path_str,
                 local_files_only=False
@@ -140,24 +161,17 @@ def _load_finbert_model():
 
 def classify_transcription(transcription_text):
     """
-    Clasifica una transcripción usando FinBERT (fine-tuneado o base).
+    Clasifica una transcripción usando FinBERT (solo fine-tuneado).
+    
+    IMPORTANTE: Si no hay modelo fine-tuneado disponible, retorna None
+    para que el wrapper pueda hacer fallback a zero-shot.
     
     Args:
         transcription_text (str): Texto de la transcripción a clasificar
         
     Returns:
-        dict: Diccionario con la clasificación y scores:
-            {
-                'label': 'categoria_mas_probable',
-                'score': 0.95,
-                'all_scores': {
-                    'account inquiry': 0.15,
-                    'transaction dispute': 0.10,
-                    ...
-                },
-                'confidence': 'high|medium|low',
-                'model_type': 'finbert_finetuned' | 'finbert_base'
-            }
+        dict o None: Diccionario con la clasificación si el modelo está disponible,
+                     None si no hay modelo fine-tuneado disponible
     """
     if not transcription_text or len(transcription_text.strip()) == 0:
         print("[FINBERT] WARNING: Empty transcription, cannot classify")
@@ -176,6 +190,11 @@ def classify_transcription(transcription_text):
     try:
         # Cargar modelo
         model, tokenizer, pipeline_obj, is_finetuned = _load_finbert_model()
+        
+        # Si no hay modelo disponible, retornar None para fallback
+        if model is None or pipeline_obj is None:
+            print(f"[FINBERT] No fine-tuned model available, cannot classify")
+            return None
         
         config = _get_config()
         labels = config.classification_labels

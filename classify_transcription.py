@@ -177,16 +177,24 @@ def classify_transcription(transcription_text):
     
     # Seleccionar modelo según configuración
     if classification_method in ['finbert', 'finbert_finetuned', 'finbert_base']:
-        # Usar FinBERT
+        # Intentar usar FinBERT
         try:
             from classify_finbert import classify_transcription as finbert_classify
             result = finbert_classify(transcription_text)
-            return result
+            
+            # Si FinBERT retorna None (no hay modelo fine-tuneado), hacer fallback
+            if result is None:
+                print("[CLASSIFY] FinBERT fine-tuned model not available, falling back to zero-shot")
+                classification_method = 'zero-shot'
+            else:
+                return result
         except ImportError:
             print("[CLASSIFY] WARNING: FinBERT module not found, falling back to zero-shot")
             classification_method = 'zero-shot'
         except Exception as e:
             print(f"[CLASSIFY] ERROR with FinBERT, falling back to zero-shot: {e}")
+            import traceback
+            traceback.print_exc()
             classification_method = 'zero-shot'
     
     # Usar zero-shot (bart-large-mnli) por defecto o como fallback

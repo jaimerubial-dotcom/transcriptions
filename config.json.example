@@ -30,12 +30,15 @@
       "default": "openai/whisper-large-v3"
     },
     "classification": {
-      "method": "zero-shot",
+      "_comment_method": "Método de clasificación: 'zero-shot' (bart-mnli) o 'finbert'",
+      "method": "finbert",
       "model_path": "/data/scr/transcriptions/models/bart-large-mnli",
       "finbert": {
+        "_comment": "Configuración de FinBERT para clasificación bancaria. Configura la ruta a tu modelo FinBERT local.",
         "base_model": "ProsusAI/finbert",
-        "model_path": "/data/scr/transcriptions/models/finbert-finetuned",
-        "use_finetuned": true
+        "model_path": "/data/scr/transcriptions/models/finbert",
+        "use_finetuned": false,
+        "_note": "Configura la ruta exacta donde tienes tu modelo FinBERT. Si es fine-tuneado, pon use_finetuned: true. Si es el modelo base, pon use_finetuned: false (el base solo clasifica sentimiento, no categorías bancarias)."
       },
       "labels": [
         "account inquiry and balance check",
