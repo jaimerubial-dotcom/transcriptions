@@ -189,11 +189,23 @@ def classify_transcription(transcription_text):
         # Intentar usar FinBERT
         print(f"[CLASSIFY] Attempting to import classify_finbert module...")
         print(f"[CLASSIFY] Module directory: {_module_dir}")
-        print(f"[CLASSIFY] Checking if classify_finbert.py exists: {os.path.exists(os.path.join(_module_dir, 'classify_finbert.py'))}")
+        finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
+        print(f"[CLASSIFY] Checking if classify_finbert.py exists: {os.path.exists(finbert_file)}")
+        print(f"[CLASSIFY] Full path: {finbert_file}")
+        print(f"[CLASSIFY] sys.path: {sys.path[:3]}...")  # Mostrar primeros 3 paths
         sys.stdout.flush()
         try:
-            from classify_finbert import classify_transcription as finbert_classify
-            print(f"[CLASSIFY] Successfully imported classify_finbert")
+            # Intentar importar de forma absoluta primero
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
+            if spec is None or spec.loader is None:
+                raise ImportError(f"Could not load spec from {finbert_file}")
+            
+            classify_finbert_module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(classify_finbert_module)
+            finbert_classify = classify_finbert_module.classify_transcription
+            
+            print(f"[CLASSIFY] Successfully loaded classify_finbert from file")
             sys.stdout.flush()
             
             result = finbert_classify(transcription_text)

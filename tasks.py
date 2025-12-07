@@ -31,6 +31,14 @@ from speech import get_speech_transcription
 from classify_transcription import classify_transcription, get_classification_summary
 from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
+
+# Importar FinBERT si está disponible (para uso en tasks.py)
+try:
+    from classify_finbert import get_classification_summary as finbert_get_summary
+    FINBERT_AVAILABLE = True
+except ImportError:
+    FINBERT_AVAILABLE = False
+    finbert_get_summary = None
 import time
 from pathlib import Path
 from datetime import datetime
