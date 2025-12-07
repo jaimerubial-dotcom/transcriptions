@@ -56,26 +56,47 @@ def _load_classifier_model():
     config = _get_config()
     model_path = config.classification_model_path
     
+    # Verificar que model_path no sea None
+    if model_path is None:
+        raise ValueError(
+            "Classification model path is None. "
+            "Please configure models.classification.model_path in config.json"
+        )
+    
+    # Convertir a Path si es string, o asegurar que es Path
+    if isinstance(model_path, str):
+        model_path = Path(model_path)
+    elif not isinstance(model_path, Path):
+        raise ValueError(f"Invalid model_path type: {type(model_path)}")
+    
+    # Convertir a string absoluta para usar con from_pretrained
+    model_path_str = str(model_path.resolve())
+    
+    print(f"[CLASSIFY] Model path (Path object): {model_path}")
+    print(f"[CLASSIFY] Model path (string): {model_path_str}")
+    print(f"[CLASSIFY] Model path exists: {model_path.exists()}")
+    sys.stdout.flush()
+    
     # Verificar que el modelo existe
     if not model_path.exists():
         raise FileNotFoundError(
-            f"Classification model not found at: {model_path}\n"
+            f"Classification model not found at: {model_path_str}\n"
             f"Please ensure the model is downloaded and available.\n"
             f"Configure the path in config.json under models.classification.model_path"
         )
     
     try:
-        # Cargar tokenizer y modelo
-        print(f"[CLASSIFY] Loading model from: {model_path}")
+        # Cargar tokenizer y modelo usando la ruta como string
+        print(f"[CLASSIFY] Loading model from: {model_path_str}")
         sys.stdout.flush()
         
         _classifier_tokenizer = AutoTokenizer.from_pretrained(
-            str(model_path),
+            model_path_str,  # Usar string absoluta
             local_files_only=True
         )
         
         _classifier_model = AutoModelForSequenceClassification.from_pretrained(
-            str(model_path),
+            model_path_str,  # Usar string absoluta
             local_files_only=True
         )
         

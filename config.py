@@ -243,29 +243,39 @@ class Config:
     
     @property
     def classification_labels(self) -> list:
-        """Lista de etiquetas para clasificación"""
-        return self._config.get('models', {}).get('classification', {}).get('labels', [
-            "activity report",
-            "operational risk",
-            "support",
-            "money transfer",
-            "new client onboarding",
-            "private conversation"
-        ])
+        """Lista de etiquetas para clasificación bancaria"""
+        default_labels = [
+            "account inquiry and balance check",
+            "transaction dispute and investigation",
+            "fraud alert and security incident",
+            "wire transfer and payment processing",
+            "new account opening and KYC documentation",
+            "loan application and credit services",
+            "investment advisory and portfolio management",
+            "card services and ATM issues",
+            "regulatory compliance and documentation",
+            "private personal conversation"
+        ]
+        user_labels = self._config.get('models', {}).get('classification', {}).get('labels', [])
+        return user_labels if user_labels else default_labels
     
     @property
     def classification_label_descriptions(self) -> dict:
-        """Descripciones de las etiquetas de clasificación"""
+        """Descripciones de las etiquetas de clasificación bancaria"""
         default_descriptions = {
-            "activity report": "A report or discussion about client account activity, transactions, or account status",
-            "operational risk": "Discussion about security issues, fraud, suspicious activities, or risk management",
-            "support": "Technical support, account access issues, password resets, or general customer service",
-            "money transfer": "Wire transfers, payment processing, fund transfers between accounts, or payment instructions",
-            "new client onboarding": "New account opening, client registration, KYC procedures, or initial client setup",
-            "private conversation": "Personal conversation, non-business related discussion, or private matters"
+            "account inquiry and balance check": "Customer asking about account balance, transaction history, account statements, recent deposits or withdrawals, account activity review, or account status verification",
+            "transaction dispute and investigation": "Customer reporting missing transactions, unauthorized charges, transaction errors, payment not received, incorrect amounts, or requesting investigation of account activity",
+            "fraud alert and security incident": "Suspicious account activity, fraud detection, security breach, identity theft, account compromise, blocked transactions due to security, or fraud prevention measures",
+            "wire transfer and payment processing": "International wire transfers, domestic transfers, bill payments, payment processing, payment instructions, SWIFT transfers, or payment authorization",
+            "new account opening and KYC documentation": "Opening new bank account, savings account, checking account, investment account, completing KYC forms, providing identification documents, account registration, or initial account setup procedures",
+            "loan application and credit services": "Loan application process, mortgage application, credit line request, loan approval, interest rates discussion, loan terms negotiation, or credit assessment",
+            "investment advisory and portfolio management": "Investment advice, portfolio review, investment options, mutual funds, stocks, bonds, retirement planning, wealth management, or financial planning consultation",
+            "card services and ATM issues": "Debit card problems, credit card issues, ATM card replacement, card activation, PIN reset, card declined, card limits, or card-related services",
+            "regulatory compliance and documentation": "KYC documentation updates, regulatory requirements, compliance forms, annual documentation review, tax documentation, regulatory reporting, or compliance procedures",
+            "private personal conversation": "Personal matters unrelated to banking, casual conversation, social discussion, non-business topics, or private personal issues not related to financial services"
         }
         user_descriptions = self._config.get('models', {}).get('classification', {}).get('label_descriptions', {})
-        # Combinar descripciones por defecto con las del usuario
+        # Combinar descripciones por defecto con las del usuario (las del usuario tienen prioridad)
         default_descriptions.update(user_descriptions)
         return default_descriptions
     
