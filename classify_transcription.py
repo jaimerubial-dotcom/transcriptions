@@ -185,53 +185,78 @@ def classify_transcription(transcription_text):
     sys.stdout.flush()
     
     # Seleccionar modelo según configuración
-    if classification_method in ['finbert', 'finbert_finetuned', 'finbert_base']:
-        # Intentar usar FinBERT
-        print(f"[CLASSIFY] Attempting to import classify_finbert module...")
-        print(f"[CLASSIFY] Module directory: {_module_dir}")
-        finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
-        print(f"[CLASSIFY] Checking if classify_finbert.py exists: {os.path.exists(finbert_file)}")
-        print(f"[CLASSIFY] Full path: {finbert_file}")
-        print(f"[CLASSIFY] sys.path: {sys.path[:3]}...")  # Mostrar primeros 3 paths
-        sys.stdout.flush()
-        try:
-            # Intentar importar de forma absoluta primero
-            import importlib.util
-            spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
-            if spec is None or spec.loader is None:
-                raise ImportError(f"Could not load spec from {finbert_file}")
-            
-            classify_finbert_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(classify_finbert_module)
-            finbert_classify = classify_finbert_module.classify_transcription
-            
-            print(f"[CLASSIFY] Successfully loaded classify_finbert from file")
+    if classification_method in ['finbert', 'finbert_finetuned', 'finbert_base', 'hybrid']:
+        # Estrategia híbrida: usar FinBERT para sentimiento + zero-shot para categorías
+        use_hybrid = (classification_method == 'hybrid')
+        use_finbert_only = (classification_method in ['finbert', 'finbert_finetuned', 'finbert_base'])
+        
+        finbert_result = None
+        sentiment_info = None
+        
+        # Intentar usar FinBERT para sentimiento (si está disponible)
+        if use_hybrid or use_finbert_only:
+            print(f"[CLASSIFY] Attempting to import classify_finbert module...")
+            print(f"[CLASSIFY] Module directory: {_module_dir}")
+            finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
+            print(f"[CLASSIFY] Checking if classify_finbert.py exists: {os.path.exists(finbert_file)}")
             sys.stdout.flush()
-            
-            result = finbert_classify(transcription_text)
-            
-            # Si FinBERT retorna None (no hay modelo fine-tuneado), hacer fallback
-            if result is None:
-                print("[CLASSIFY] FinBERT fine-tuned model not available, falling back to zero-shot")
-                classification_method = 'zero-shot'
-            else:
-                return result
-        except ImportError as e:
-            print(f"[CLASSIFY] WARNING: FinBERT module import failed: {e}")
-            print(f"[CLASSIFY] ImportError details: {type(e).__name__}: {str(e)}")
-            import traceback
-            traceback.print_exc()
-            print("[CLASSIFY] Falling back to zero-shot")
-            classification_method = 'zero-shot'
-        except Exception as e:
-            print(f"[CLASSIFY] ERROR with FinBERT, falling back to zero-shot: {e}")
-            print(f"[CLASSIFY] Exception type: {type(e).__name__}")
-            import traceback
-            traceback.print_exc()
-            classification_method = 'zero-shot'
+            try:
+                # Intentar importar de forma absoluta primero
+                import importlib.util
+                spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
+                if spec is None or spec.loader is None:
+                    raise ImportError(f"Could not load spec from {finbert_file}")
+                
+                classify_finbert_module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(classify_finbert_module)
+                finbert_classify = classify_finbert_module.classify_transcription
+                
+                print(f"[CLASSIFY] Successfully loaded classify_finbert from file")
+                sys.stdout.flush()
+                
+                finbert_result = finbert_classify(transcription_text)
+                
+                # Si FinBERT retorna None (no hay modelo fine-tuneado), hacer fallback
+                if finbert_result is None:
+                    print("[CLASSIFY] FinBERT fine-tuned model not available")
+                    if use_finbert_only:
+                        classification_method = 'zero-shot'
+                elif finbert_result.get('model_type') == 'finbert_base':
+                    # FinBERT base solo da sentimiento, extraerlo
+                    sentiment_info = finbert_result.get('sentiment')
+                    print(f"[CLASSIFY] FinBERT base provided sentiment: {sentiment_info}")
+                    if use_finbert_only:
+                        # Si solo queremos FinBERT y es base, retornar el resultado (con unknown label)
+                        return finbert_result
+                    # Si es híbrido, continuar con zero-shot para categorías
+                elif finbert_result.get('model_type') == 'finbert_finetuned':
+                    # FinBERT fine-tuneado puede clasificar categorías
+                    return finbert_result
+                    
+            except ImportError as e:
+                print(f"[CLASSIFY] WARNING: FinBERT module import failed: {e}")
+                if use_finbert_only:
+                    classification_method = 'zero-shot'
+            except Exception as e:
+                print(f"[CLASSIFY] ERROR with FinBERT: {e}")
+                if use_finbert_only:
+                    classification_method = 'zero-shot'
+        
+        # Si es híbrido, continuar con zero-shot para categorías (se procesa abajo)
+        if use_hybrid:
+            print(f"[CLASSIFY] Hybrid mode: Using zero-shot for categories, FinBERT for sentiment")
+            if sentiment_info:
+                print(f"[CLASSIFY] FinBERT sentiment: {sentiment_info.get('label')} ({sentiment_info.get('score', 0):.2%})")
+            sys.stdout.flush()
+        elif use_finbert_only and finbert_result and finbert_result.get('model_type') != 'finbert_base':
+            # FinBERT fine-tuneado puede clasificar, retornar resultado
+            return finbert_result
+        elif use_finbert_only:
+            # Solo FinBERT pero es base (solo sentimiento), retornar resultado
+            return finbert_result
     
-    # Usar zero-shot (bart-large-mnli) por defecto o como fallback
-    if classification_method in ['zero-shot', 'bart-mnli', 'default', '']:
+    # Usar zero-shot (bart-large-mnli) por defecto, como fallback, o en modo híbrido
+    if classification_method in ['zero-shot', 'bart-mnli', 'default', ''] or use_hybrid:
         print(f"[CLASSIFY] Using zero-shot classification (bart-large-mnli)")
         print(f"[CLASSIFY] Classifying transcription (length: {len(transcription_text)} chars)")
         print(f"[CLASSIFY] Transcription preview: {transcription_text[:200]}...")
@@ -280,7 +305,7 @@ def classify_transcription(transcription_text):
             print(f"[CLASSIFY]   All scores: {all_scores}")
             sys.stdout.flush()
             
-            return {
+            result = {
                 'label': label,
                 'score': score,
                 'all_scores': all_scores,
@@ -288,6 +313,15 @@ def classify_transcription(transcription_text):
                 'description': label_descriptions.get(label, ''),
                 'model_type': 'zero-shot'
             }
+            
+            # Si tenemos información de sentimiento de FinBERT, añadirla
+            if sentiment_info:
+                result['sentiment'] = sentiment_info
+                result['model_type'] = 'hybrid_zero-shot_finbert'
+                print(f"[CLASSIFY] Added sentiment analysis from FinBERT: {sentiment_info.get('label')}")
+                sys.stdout.flush()
+            
+            return result
             
         except Exception as e:
             print(f"[CLASSIFY] ERROR during zero-shot classification: {e}")
@@ -322,9 +356,22 @@ def get_classification_summary(classification_result):
     score = classification_result.get('score', 0.0)
     confidence = classification_result.get('confidence', 'low')
     description = classification_result.get('description', '')
+    model_type = classification_result.get('model_type', 'zero-shot')
+    sentiment = classification_result.get('sentiment')
     
     summary = f"**Category**: {label}\n"
     summary += f"**Confidence**: {confidence} ({score:.2%})\n"
+    summary += f"**Model**: {model_type}\n"
+    
+    # Si hay información de sentimiento (de FinBERT), añadirla
+    if sentiment:
+        sentiment_label = sentiment.get('label', 'unknown')
+        sentiment_score = sentiment.get('score', 0.0)
+        summary += f"**Sentiment** (FinBERT): {sentiment_label} ({sentiment_score:.2%})\n"
+        summary += f"  - Positive: {sentiment.get('all_scores', {}).get('positive', 0):.2%}\n"
+        summary += f"  - Negative: {sentiment.get('all_scores', {}).get('negative', 0):.2%}\n"
+        summary += f"  - Neutral: {sentiment.get('all_scores', {}).get('neutral', 0):.2%}\n"
+    
     if description:
         summary += f"**Description**: {description}\n"
     

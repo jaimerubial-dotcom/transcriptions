@@ -362,6 +362,8 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         classification_score = classification_result.get('score', 0.0)
         classification_confidence = classification_result.get('confidence', 'low')
         classification_description = classification_result.get('description', '')
+        classification_model_type = classification_result.get('model_type', 'zero-shot')
+        
         # Obtener summary de clasificación (compatible con ambos modelos)
         try:
             from classify_finbert import get_classification_summary as finbert_get_summary

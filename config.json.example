@@ -30,8 +30,8 @@
       "default": "openai/whisper-large-v3"
     },
     "classification": {
-      "_comment_method": "Método de clasificación: 'zero-shot' (bart-mnli) o 'finbert'",
-      "method": "finbert",
+      "_comment_method": "Método de clasificación: 'zero-shot' (bart-mnli), 'finbert', o 'hybrid' (zero-shot + FinBERT sentimiento)",
+      "method": "hybrid",
       "model_path": "/data/scr/transcriptions/models/bart-large-mnli",
       "finbert": {
         "_comment": "Configuración de FinBERT para clasificación bancaria. Configura la ruta a tu modelo FinBERT local.",

@@ -204,22 +204,45 @@ def classify_transcription(transcription_text):
         # El pipeline retorna una lista de diccionarios con scores para cada clase
         results = pipeline_obj(transcription_text)
         
+        # El pipeline puede retornar una lista anidada [[{...}]] o una lista simple [{...}]
+        # Normalizar a lista simple
+        if results and isinstance(results, list) and len(results) > 0:
+            if isinstance(results[0], list):
+                results = results[0]  # Desanidar si está anidado
+            elif not isinstance(results[0], dict):
+                # Si no es lista de dicts, puede ser formato diferente
+                print(f"[FINBERT] WARNING: Unexpected results format: {type(results)}")
+                sys.stdout.flush()
+        
         # Si es modelo base (sentimiento), los labels serán diferentes
-        # Necesitamos mapear o usar directamente
+        # Retornar sentimiento como información adicional
         if not is_finetuned:
             # Modelo base: resultados son para sentimiento (positive/negative/neutral)
-            # No podemos usar esto directamente para nuestras categorías bancarias
-            print(f"[FINBERT] WARNING: Base model returns sentiment labels, not banking categories")
-            print(f"[FINBERT] Results: {results}")
-            # Retornar unknown ya que no podemos mapear sentimiento a categorías bancarias
+            # Extraer sentimiento para uso como metadata
+            sentiment_scores = {item['label']: item['score'] for item in results}
+            best_sentiment = max(results, key=lambda x: x['score'])
+            sentiment_label = best_sentiment['label']
+            sentiment_score = best_sentiment['score']
+            
+            print(f"[FINBERT] Base model sentiment analysis:")
+            print(f"[FINBERT]   Sentiment: {sentiment_label} (score: {sentiment_score:.4f})")
+            print(f"[FINBERT]   All sentiment scores: {sentiment_scores}")
+            sys.stdout.flush()
+            
+            # Retornar sentimiento como metadata, pero indicar que no puede clasificar categorías
             return {
-                'label': 'unknown',
+                'label': 'unknown',  # No puede clasificar categorías bancarias
                 'score': 0.0,
-                'all_scores': {item['label']: item['score'] for item in results},
+                'all_scores': {},
                 'confidence': 'low',
                 'model_type': 'finbert_base',
-                'description': 'Base FinBERT model is for sentiment, not banking categories. Fine-tuning required.',
-                'warning': 'Base model cannot classify banking categories. Please use fine-tuned model.'
+                'sentiment': {
+                    'label': sentiment_label,
+                    'score': sentiment_score,
+                    'all_scores': sentiment_scores
+                },
+                'description': 'Base FinBERT model provides sentiment only, not banking categories.',
+                'warning': 'Base model cannot classify banking categories. Use zero-shot for categories or fine-tune FinBERT.'
             }
         
         # Modelo fine-tuneado: convertir resultados a formato estándar
