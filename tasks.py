@@ -216,8 +216,16 @@ def process_audio(self, audio_path, filename):
     print(f"Final result prepared. Summary length: {len(minutes_of_meeting)}, Recommendations length: {len(next_steps)}, Priority length: {len(priority_items)}")
     
     # Guardar resultados en disco
+    print("[SAVE] Attempting to save results to disk...")
+    print(f"[SAVE] Audio path: {audio_path}")
+    print(f"[SAVE] Filename: {filename}")
+    print(f"[SAVE] Transcription length: {len(text)}")
+    print(f"[SAVE] Summary length: {len(minutes_of_meeting)}")
+    print(f"[SAVE] Recommendations length: {len(next_steps)}")
+    print(f"[SAVE] Priority items length: {len(priority_items)}")
+    
     try:
-        save_results_to_disk(
+        saved_path = save_results_to_disk(
             audio_path=audio_path,
             filename=filename,
             transcription=text,
@@ -225,10 +233,12 @@ def process_audio(self, audio_path, filename):
             recommendations=next_steps,
             priority_items=priority_items
         )
-        print("Results saved to disk successfully!")
+        print(f"[SAVE] Results saved to disk successfully at: {saved_path}")
     except Exception as e:
-        print(f"Error saving results to disk: {e}")
-        print(f"Full error details: {str(e)}")
+        print(f"[SAVE] ERROR: Error saving results to disk: {e}")
+        print(f"[SAVE] ERROR: Full error details: {str(e)}")
+        import traceback
+        traceback.print_exc()
         # Continuar aunque falle el guardado
     
     print("Task completed successfully!")
@@ -247,26 +257,34 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
         recommendations: Recomendaciones generadas por Ollama
         priority_items: Items prioritarios generados por Ollama
     """
-    from config import get_config
-    
-    config = get_config()
-    results_dir = config.results_directory
-    
-    # Crear directorio si no existe
-    results_dir.mkdir(parents=True, exist_ok=True)
-    
-    # Generar nombre de archivo basado en el nombre del audio
-    # Remover extensión y agregar timestamp
-    audio_name = Path(filename).stem
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_filename = f"{audio_name}_{timestamp}.md"
-    output_path = results_dir / output_filename
-    
-    # Formatear fecha y hora para mostrar
-    processed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    
-    # Generar contenido Markdown
-    markdown_content = f"""# Meeting Transcription and Analysis
+    try:
+        from config import get_config
+        
+        print(f"[SAVE] Starting to save results for: {filename}")
+        config = get_config()
+        results_dir = config.results_directory
+        
+        print(f"[SAVE] Results directory: {results_dir}")
+        print(f"[SAVE] Results directory exists: {results_dir.exists()}")
+        
+        # Crear directorio si no existe
+        results_dir.mkdir(parents=True, exist_ok=True)
+        print(f"[SAVE] Results directory created/verified: {results_dir.exists()}")
+        
+        # Generar nombre de archivo basado en el nombre del audio
+        # Remover extensión y agregar timestamp
+        audio_name = Path(filename).stem
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_filename = f"{audio_name}_{timestamp}.md"
+        output_path = results_dir / output_filename
+        
+        print(f"[SAVE] Output file: {output_path}")
+        
+        # Formatear fecha y hora para mostrar
+        processed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        
+        # Generar contenido Markdown
+        markdown_content = f"""# Meeting Transcription and Analysis
 
 ## Metadata
 
@@ -315,13 +333,26 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
 
 *Generated automatically by the meetings processing system*
 """
-    
-    # Guardar en formato Markdown
-    with open(output_path, 'w', encoding='utf-8') as f:
-        f.write(markdown_content)
-    
-    print(f"Results saved to: {output_path}")
-    return output_path
+        
+        # Guardar en formato Markdown
+        print(f"[SAVE] Writing to file: {output_path}")
+        with open(output_path, 'w', encoding='utf-8') as f:
+            f.write(markdown_content)
+        
+        # Verificar que el archivo se creó
+        if output_path.exists():
+            file_size = output_path.stat().st_size
+            print(f"[SAVE] Results saved successfully to: {output_path}")
+            print(f"[SAVE] File size: {file_size} bytes")
+        else:
+            print(f"[SAVE] ERROR: File was not created at: {output_path}")
+        
+        return output_path
+    except Exception as e:
+        print(f"[SAVE] ERROR in save_results_to_disk: {e}")
+        import traceback
+        traceback.print_exc()
+        raise
 
 
     #return {'summary': minutes_of_meeting, 'audio_path': audio_path, 'audio_filename': filename}
