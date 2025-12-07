@@ -625,15 +625,11 @@ def get_speech_transcription(audio_path):
         print(f"Model path used: {model_path_str}")
         raise
     
-    # Obtener forced_decoder_ids para forzar inglés (método antiguo que funcionaba)
-    # Esto es más robusto que solo pasar language="en"
-    try:
-        forced_decoder_ids = processor.get_decoder_prompt_ids(language="english", task="transcribe")
-        print(f"[INFO] Using forced_decoder_ids for English transcription")
-    except Exception as e:
-        print(f"[WARNING] Could not get forced_decoder_ids: {e}")
-        print(f"[INFO] Falling back to language='en' parameter")
-        forced_decoder_ids = None
+    # Usar el método moderno con language y task en lugar de forced_decoder_ids (deprecated)
+    # forced_decoder_ids está deprecated en favor de language y task
+    # Siempre usar el método moderno para evitar warnings
+    forced_decoder_ids = None
+    print(f"[INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)")
 
     # Configurar batch_size según memoria disponible y número de GPUs
     # Para H100 (94GB), podemos usar batch_size mucho más grandes
@@ -680,11 +676,14 @@ def get_speech_transcription(audio_path):
             # Usar el menor entre el batch calculado por GPUs y el calculado por memoria
             # Pero para H100, confiar más en el cálculo por memoria y ser más agresivo
             if is_h100:
-                # Para H100, usar hasta el 80% del máximo calculado por memoria para mejor utilización
-                aggressive_max_batch = int(max_batch_by_memory * 0.8)
-                batch_size = min(base_batch, aggressive_max_batch)
-                # Para H100, permitir batch_size mucho más alto para mejor uso de GPU
-                batch_size = max(BASE_BATCH_SIZE_PER_GPU * 2, batch_size)  # Mínimo 64 para H100
+                # Para H100, usar hasta el 90% del máximo calculado por memoria para mejor utilización de GPU
+                # Con 84.97 GB usable y 0.35 GB por chunk, podemos usar hasta ~242 chunks
+                # Pero ser conservadores y usar 90% = ~218, que es mucho más que el base_batch
+                aggressive_max_batch = int(max_batch_by_memory * 0.9)
+                # Usar el máximo entre base_batch y 90% del máximo por memoria, pero limitado al máximo por memoria
+                batch_size = min(max(base_batch, aggressive_max_batch), max_batch_by_memory)
+                # Para H100, asegurar mínimo de 64 pero preferir valores más altos para mejor uso de GPU
+                batch_size = max(64, batch_size)  # Mínimo 64 para H100, pero preferir valores más altos
             else:
                 batch_size = min(base_batch, max_batch_by_memory)
                 batch_size = max(1, batch_size)  # Al menos 1
@@ -815,6 +814,14 @@ def get_speech_transcription(audio_path):
             print(f"[DEBUG] Model converted to float32: {final_model_dtype_after}", flush=True)
             sys.stdout.flush()
         
+        # Configurar generate_kwargs usando el método moderno (sin forced_decoder_ids deprecated)
+        if forced_decoder_ids:
+            # Solo usar forced_decoder_ids si está explícitamente habilitado (deprecated)
+            generate_kwargs = {"forced_decoder_ids": forced_decoder_ids}
+        else:
+            # Método moderno recomendado: usar language y task directamente
+            generate_kwargs = {"language": "en", "task": "transcribe"}
+        
         speech_pipeline = pipeline(
             "automatic-speech-recognition",
             model=model,  # Modelo ya cargado (ahora en float32)
@@ -825,7 +832,7 @@ def get_speech_transcription(audio_path):
             batch_size=batch_size,
             device=running_device,
             dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
-            generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"},
+            generate_kwargs=generate_kwargs,
             ignore_warning=True  # Suprimir warnings experimentales para logs más limpios
         )
         print(f"[DEBUG] Pipeline created successfully with torch_dtype={torch_dtype}", flush=True)
@@ -834,6 +841,9 @@ def get_speech_transcription(audio_path):
         # Transcribir usando el pipeline
         print(f"[DEBUG] Starting transcription with pipeline...", flush=True)
         sys.stdout.flush()
+        # return_timestamps=False es el método correcto (no deprecated)
+        # El warning de return_token_timestamps viene del feature_extractor internamente
+        # pero no afecta la funcionalidad ya que estamos usando return_timestamps (no return_token_timestamps)
         result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
         
