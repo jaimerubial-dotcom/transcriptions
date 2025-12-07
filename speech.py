@@ -1,5 +1,5 @@
 import torch
-from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline, WhisperFeatureExtractor
 import os
 import time
 import fcntl  # Para locks en Linux
@@ -8,6 +8,7 @@ from pathlib import Path
 import gc  # Para garbage collection
 import librosa  # Para cargar archivos de audio
 import numpy as np
+import warnings  # Para suprimir warnings específicos
 
 from global_variables import SPEECH_MODEL_PATH
 
@@ -620,11 +621,31 @@ def get_speech_transcription(audio_path):
             model_path_str,  # Usar ruta absoluta normalizada
             local_files_only=True  # Forzar que use solo archivos locales
         )
-        # Configurar feature_extractor para usar return_attention_mask en lugar de return_token_timestamps (deprecated)
+        # Crear un nuevo feature_extractor con return_attention_mask=True y sin return_token_timestamps
+        # Esto evita el warning deprecado completamente
         if hasattr(processor, 'feature_extractor'):
-            # Establecer return_attention_mask=True para evitar el warning de return_token_timestamps
-            processor.feature_extractor.return_attention_mask = True
-            print(f"[INFO] Configured feature_extractor to use return_attention_mask=True (replaces deprecated return_token_timestamps)")
+            # Crear un nuevo WhisperFeatureExtractor con la configuración correcta
+            old_fe = processor.feature_extractor
+            processor.feature_extractor = WhisperFeatureExtractor.from_pretrained(
+                model_path_str,
+                return_attention_mask=True,  # Método moderno
+                local_files_only=True
+            )
+            # Copiar otros atributos importantes del feature_extractor original
+            if hasattr(old_fe, 'sampling_rate'):
+                processor.feature_extractor.sampling_rate = old_fe.sampling_rate
+            if hasattr(old_fe, 'n_fft'):
+                processor.feature_extractor.n_fft = old_fe.n_fft
+            if hasattr(old_fe, 'hop_length'):
+                processor.feature_extractor.hop_length = old_fe.hop_length
+            if hasattr(old_fe, 'chunk_length'):
+                processor.feature_extractor.chunk_length = old_fe.chunk_length
+            if hasattr(old_fe, 'n_samples'):
+                processor.feature_extractor.n_samples = old_fe.n_samples
+            # Asegurar que return_token_timestamps NO esté configurado (deprecated)
+            if hasattr(processor.feature_extractor, 'return_token_timestamps'):
+                processor.feature_extractor.return_token_timestamps = False
+            print(f"[INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)")
     except Exception as e:
         print(f"Error loading processor: {e}")
         print(f"Model path used: {model_path_str}")
@@ -827,36 +848,36 @@ def get_speech_transcription(audio_path):
             # Método moderno recomendado: usar language y task directamente
             generate_kwargs = {"language": "en", "task": "transcribe"}
         
-        # Asegurar que el feature_extractor use return_attention_mask en lugar de return_token_timestamps
-        if hasattr(processor, 'feature_extractor'):
-            processor.feature_extractor.return_attention_mask = True
-            # Deshabilitar return_token_timestamps si existe (deprecated)
-            if hasattr(processor.feature_extractor, 'return_token_timestamps'):
-                processor.feature_extractor.return_token_timestamps = False
-        
-        speech_pipeline = pipeline(
-            "automatic-speech-recognition",
-            model=model,  # Modelo ya cargado (ahora en float32)
-            tokenizer=processor.tokenizer,
-            feature_extractor=processor.feature_extractor,
-            max_new_tokens=444,  # Reducido de 448 a 444 para dejar espacio para tokens especiales (4 tokens)
-            # chunk_length_s eliminado: Whisper maneja el chunking automáticamente según su paper
-            batch_size=batch_size,
-            device=running_device,
-            dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
-            generate_kwargs=generate_kwargs,
-            ignore_warning=True  # Suprimir warnings experimentales para logs más limpios
-        )
+        # Suprimir el warning específico de return_token_timestamps deprecated
+        # El warning viene del código interno de transformers, así que lo suprimimos explícitamente
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=".*return_token_timestamps.*deprecated.*")
+            warnings.filterwarnings("ignore", message=".*WhisperFeatureExtractor.*return_token_timestamps.*")
+            
+            speech_pipeline = pipeline(
+                "automatic-speech-recognition",
+                model=model,  # Modelo ya cargado (ahora en float32)
+                tokenizer=processor.tokenizer,
+                feature_extractor=processor.feature_extractor,
+                max_new_tokens=444,  # Reducido de 448 a 444 para dejar espacio para tokens especiales (4 tokens)
+                # chunk_length_s eliminado: Whisper maneja el chunking automáticamente según su paper
+                batch_size=batch_size,
+                device=running_device,
+                dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
+                generate_kwargs=generate_kwargs,
+                ignore_warning=True  # Suprimir warnings experimentales para logs más limpios
+            )
         print(f"[DEBUG] Pipeline created successfully with torch_dtype={torch_dtype}", flush=True)
         sys.stdout.flush()
         
         # Transcribir usando el pipeline
         print(f"[DEBUG] Starting transcription with pipeline...", flush=True)
         sys.stdout.flush()
-        # return_timestamps=False es el método correcto (no deprecated)
-        # El warning de return_token_timestamps viene del feature_extractor internamente
-        # pero no afecta la funcionalidad ya que estamos usando return_timestamps (no return_token_timestamps)
-        result = speech_pipeline(audio_path, return_timestamps=False)
+        # Suprimir el warning de return_token_timestamps durante la transcripción
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=".*return_token_timestamps.*deprecated.*")
+            warnings.filterwarnings("ignore", message=".*WhisperFeatureExtractor.*return_token_timestamps.*")
+            result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
         
         print(f"Finished Transcribing...")
