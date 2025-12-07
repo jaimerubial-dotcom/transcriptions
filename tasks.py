@@ -28,6 +28,7 @@ os.environ['BROKER_URL'] = broker_url  # Algunas versiones de Celery usan BROKER
 
 from celery import Celery, current_app as celery
 from speech import get_speech_transcription
+from classify_transcription import classify_transcription, get_classification_summary
 from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
 import time
@@ -133,8 +134,25 @@ def process_audio(self, audio_path, filename):
     text = get_speech_transcription(audio_path)
     #text = "Wow, what an audience. But if I'm being honest, I don't care what you think of my talk. I don't. I care what the internet thinks of my talk. Because they're the ones who get it seen and get it shared. And I think that's where most people get it wrong. They're talking to you here. Instead of talking to you random person, scrolling Facebook. Thanks for the click. You see, back in 2009, we all had these weird little things called attention spans. Yeah, they're gone. They're gone. We killed them. They're dead. I'm trying to think of the last time I watched an 18 minute TED Talk. It's been years, literally years. So if you're giving a TED Talk, keep it quick. I'm doing mine in under a minute. I'm at 44 seconds right now. That means we got time for one final joke. Why are balloons so expensive? Inflation. Thank you."
     
-    self.update_state(state='PROGRESS', meta={'info': 'Text extracted, Summarizing now.', 'audio_path': audio_path, 'audio_filename': filename})
-    time.sleep(10)
+    self.update_state(state='PROGRESS', meta={'info': 'Text extracted, Classifying transcription...', 'audio_path': audio_path, 'audio_filename': filename})
+    time.sleep(5)
+    
+    # Clasificar la transcripción ANTES de generar el summary
+    print("Starting transcription classification...")
+    classification_result = classify_transcription(text)
+    classification_label = classification_result.get('label', 'unknown')
+    classification_score = classification_result.get('score', 0.0)
+    classification_confidence = classification_result.get('confidence', 'low')
+    
+    print(f"Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f})")
+    
+    self.update_state(state='PROGRESS', meta={
+        'info': f'Transcription classified as: {classification_label}', 
+        'classification': classification_result,
+        'audio_path': audio_path, 
+        'audio_filename': filename
+    })
+    time.sleep(5)
     
     print("Starting summary generation...")
     minutes_of_meeting = get_minutes_of_meeting(text)
@@ -197,6 +215,7 @@ def process_audio(self, audio_path, filename):
 
     self.update_state(state='SUCCESS', meta={
         'info': 'Summary and Recommendations Ready.',
+        'classification': classification_result,
         'summary': minutes_of_meeting,
         'recommendations': next_steps,
         'priority_items': priority_items,
@@ -207,6 +226,7 @@ def process_audio(self, audio_path, filename):
 
     print("Preparing final return...")
     result = {
+        'classification': classification_result,
         'summary': minutes_of_meeting,
         'recommendations': next_steps,
         'priority_items': priority_items,
@@ -237,6 +257,7 @@ def process_audio(self, audio_path, filename):
             audio_path=audio_path,
             filename=filename,
             transcription=text,  # Asegurar que se pasa el texto completo
+            classification_result=classification_result,
             summary=minutes_of_meeting,
             recommendations=next_steps,
             priority_items=priority_items
@@ -253,7 +274,7 @@ def process_audio(self, audio_path, filename):
     return result
 
 
-def save_results_to_disk(audio_path, filename, transcription, summary, recommendations, priority_items):
+def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items):
     """
     Guarda todos los resultados del procesamiento en un archivo Markdown.
     
@@ -261,6 +282,7 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
         audio_path: Ruta del archivo de audio procesado
         filename: Nombre del archivo de audio
         transcription: Texto transcrito del audio
+        classification_result: Resultado de la clasificación zero-shot
         summary: Resumen generado por Ollama
         recommendations: Recomendaciones generadas por Ollama
         priority_items: Items prioritarios generados por Ollama
@@ -304,6 +326,13 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
         # Formatear fecha y hora para mostrar
         processed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
+        # Preparar información de clasificación
+        classification_label = classification_result.get('label', 'unknown')
+        classification_score = classification_result.get('score', 0.0)
+        classification_confidence = classification_result.get('confidence', 'low')
+        classification_description = classification_result.get('description', '')
+        classification_summary = get_classification_summary(classification_result)
+        
         # Generar contenido Markdown
         # IMPORTANTE: Usar el texto completo sin truncar
         markdown_content = f"""# Meeting Transcription and Analysis
@@ -314,6 +343,23 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
 - **Audio Path**: `{audio_path}`
 - **Processed At**: {processed_at}
 - **Timestamp**: {timestamp}
+
+---
+
+## Classification
+
+*Source: BART-large-MNLI Zero-Shot Classifier (classify_transcription.py)*
+
+{classification_summary}
+
+**Full Classification Details:**
+- **Category**: {classification_label}
+- **Confidence Level**: {classification_confidence}
+- **Score**: {classification_score:.4f} ({classification_score:.2%})
+- **Description**: {classification_description}
+
+**All Category Scores:**
+{chr(10).join([f"- {label}: {score:.4f} ({score:.2%})" for label, score in sorted(classification_result.get('all_scores', {}).items(), key=lambda x: x[1], reverse=True)])}
 
 ---
 

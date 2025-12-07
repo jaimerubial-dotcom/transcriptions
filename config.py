@@ -231,6 +231,52 @@ class Config:
         """Ruta del modelo de resumen por defecto"""
         return self.models_directory / self.default_summary_model[0]
     
+    @property
+    def classification_model_path(self) -> Path:
+        """Ruta del modelo de clasificación zero-shot"""
+        path_str = self._config.get('models', {}).get('classification', {}).get('model_path', '/data/scr/transcriptions/models/bart-large-mnli')
+        # Si es una ruta absoluta, usarla directamente
+        if Path(path_str).is_absolute():
+            return Path(path_str)
+        # Si es relativa, construirla desde root_directory
+        return self._root_directory / path_str
+    
+    @property
+    def classification_labels(self) -> list:
+        """Lista de etiquetas para clasificación"""
+        return self._config.get('models', {}).get('classification', {}).get('labels', [
+            "activity report",
+            "operational risk",
+            "support",
+            "money transfer",
+            "new client onboarding",
+            "private conversation"
+        ])
+    
+    @property
+    def classification_label_descriptions(self) -> dict:
+        """Descripciones de las etiquetas de clasificación"""
+        default_descriptions = {
+            "activity report": "A report or discussion about client account activity, transactions, or account status",
+            "operational risk": "Discussion about security issues, fraud, suspicious activities, or risk management",
+            "support": "Technical support, account access issues, password resets, or general customer service",
+            "money transfer": "Wire transfers, payment processing, fund transfers between accounts, or payment instructions",
+            "new client onboarding": "New account opening, client registration, KYC procedures, or initial client setup",
+            "private conversation": "Personal conversation, non-business related discussion, or private matters"
+        }
+        user_descriptions = self._config.get('models', {}).get('classification', {}).get('label_descriptions', {})
+        # Combinar descripciones por defecto con las del usuario
+        default_descriptions.update(user_descriptions)
+        return default_descriptions
+    
+    @property
+    def classification_confidence_thresholds(self) -> dict:
+        """Umbrales de confianza para clasificación"""
+        return self._config.get('models', {}).get('classification', {}).get('confidence_thresholds', {
+            "high": 0.7,
+            "medium": 0.5
+        })
+    
     # ========================================================================
     # Propiedades de ConnectAPI
     # ========================================================================
