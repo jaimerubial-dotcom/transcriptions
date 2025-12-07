@@ -223,20 +223,10 @@ def _load_model_with_lock(torch_dtype, running_device):
             f"Please ensure the model is downloaded correctly."
         )
     
-    # Si existe safetensors pero tiene problemas, renombrarlo temporalmente
+    # NO renombrar safetensors antes de intentar cargar
+    # Intentaremos cargar con safetensors primero, y solo si falla usaremos pytorch_model.bin
     safetensors_renamed = False
     safetensors_backup = None
-    if safetensors_file.exists() and pytorch_bin.exists():
-        # Si tenemos ambos, renombrar safetensors temporalmente para forzar uso de .bin
-        try:
-            safetensors_backup = model_path / "model.safetensors.temp_disabled"
-            if not safetensors_backup.exists():
-                safetensors_file.rename(safetensors_backup)
-                safetensors_renamed = True
-                print(f"[INFO] Temporarily renamed model.safetensors to force use of pytorch_model.bin")
-        except Exception as rename_error:
-            print(f"[WARNING] Could not rename safetensors file: {rename_error}")
-            safetensors_renamed = False
     
     # Asegurar que es una ruta absoluta para evitar problemas con Hugging Face
     # IMPORTANTE: Usar la ruta absoluta como string para que Hugging Face
@@ -498,14 +488,6 @@ def _load_model_with_lock(torch_dtype, running_device):
         return model
         
     finally:
-        # Restaurar safetensors si fue renombrado
-        if safetensors_renamed and safetensors_backup and safetensors_backup.exists():
-            try:
-                safetensors_backup.rename(safetensors_file)
-                print(f"[INFO] Restored model.safetensors file")
-            except Exception as restore_error:
-                print(f"[WARNING] Could not restore safetensors file: {restore_error}")
-        
         # Liberar lock
         if lock_file:
             try:
@@ -834,7 +816,7 @@ def get_speech_transcription(audio_path):
             tokenizer=processor.tokenizer,
             feature_extractor=processor.feature_extractor,
             max_new_tokens=444,  # Reducido de 448 a 444 para dejar espacio para tokens especiales (4 tokens)
-            chunk_length_s=30,  # Chunk de 30 segundos
+            # chunk_length_s eliminado: Whisper maneja el chunking automáticamente según su paper
             batch_size=batch_size,
             device=running_device,
             dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)

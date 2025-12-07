@@ -453,11 +453,22 @@ class Config:
     
     @property
     def ollama_options(self) -> Dict[str, Any]:
-        """Opciones adicionales para las peticiones a Ollama"""
-        return self._config.get('ollama', {}).get('options', {
+        """
+        Opciones adicionales para las peticiones a Ollama
+        
+        Nota sobre GPU: Para que Ollama use GPU, el servidor Ollama debe estar configurado
+        con CUDA_VISIBLE_DEVICES o iniciado con soporte GPU. Las opciones aquí solo afectan
+        el comportamiento de generación, no la selección de dispositivo.
+        Para usar GPU, asegúrate de que el servidor Ollama esté corriendo con soporte GPU.
+        """
+        default_options = {
             'num_predict': 4096,
             'stop': ['<|end|>']
-        })
+        }
+        # Si hay opciones personalizadas en config.json, combinarlas con las por defecto
+        user_options = self._config.get('ollama', {}).get('options', {})
+        default_options.update(user_options)
+        return default_options
     
     # ========================================================================
     # Métodos helper para compatibilidad con código existente
