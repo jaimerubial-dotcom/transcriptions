@@ -11,7 +11,8 @@
     "converted_recordings": "data/converted_audio_recordings",
     "database": "db",
     "mock_data": "mock_data",
-    "audios": "mock_data/audios"
+    "audios": "mock_data/audios",
+    "results": "data/results"
   },
   "models": {
     "speech": {
