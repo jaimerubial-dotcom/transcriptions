@@ -28,7 +28,8 @@ MEMORY_SAFETY_MARGIN_GB = 2.0
 # Memoria por chunk de audio (GB) - puede ser menor con H100
 MEMORY_PER_CHUNK_GB = 0.5
 # Batch size base por GPU - más alto para H100
-BASE_BATCH_SIZE_PER_GPU = 16
+# H100 puede manejar batch_size mucho más grandes para mejor utilización de GPU
+BASE_BATCH_SIZE_PER_GPU = 32  # Aumentado de 16 a 32 para mejor uso de GPU
 
 
 def convert_model_to_dtype(model, target_dtype, device):
@@ -654,15 +655,17 @@ def get_speech_transcription(audio_path):
                 # Reservar menos memoria de seguridad ya que hay mucha disponible
                 usable_memory = max(0, available_memory - ESTIMATED_MODEL_MEMORY_GB - (MEMORY_SAFETY_MARGIN_GB / 2))
                 # Con H100, cada chunk requiere menos memoria relativa
-                memory_per_chunk = MEMORY_PER_CHUNK_GB
+                # Reducir memoria por chunk para permitir batch_size más grandes y mejor uso de GPU
+                memory_per_chunk = MEMORY_PER_CHUNK_GB * 0.7  # Reducido de 0.5 a 0.35 GB por chunk
                 max_batch_by_memory = int(usable_memory / memory_per_chunk) if usable_memory > 0 else 1
                 
                 # Base batch más alto para H100
+                # Con H100 de 94GB, podemos ser mucho más agresivos
                 if num_gpus > 1:
                     # Si usamos device_map, el modelo está distribuido, así que batch_size puede ser alto
-                    base_batch = BASE_BATCH_SIZE_PER_GPU * num_gpus
+                    base_batch = BASE_BATCH_SIZE_PER_GPU * num_gpus * 2  # Más agresivo para multi-GPU
                 else:
-                    base_batch = BASE_BATCH_SIZE_PER_GPU * 4  # H100 puede manejar mucho más
+                    base_batch = BASE_BATCH_SIZE_PER_GPU * 8  # H100 puede manejar mucho más (aumentado de 4 a 8)
             else:
                 # Otra GPU, usar cálculo más conservador
                 usable_memory = max(0, available_memory - ESTIMATED_MODEL_MEMORY_GB - MEMORY_SAFETY_MARGIN_GB)
@@ -675,11 +678,13 @@ def get_speech_transcription(audio_path):
                     base_batch = 8
             
             # Usar el menor entre el batch calculado por GPUs y el calculado por memoria
-            # Pero para H100, confiar más en el cálculo por memoria
+            # Pero para H100, confiar más en el cálculo por memoria y ser más agresivo
             if is_h100:
-                batch_size = min(base_batch, max_batch_by_memory)
-                # Para H100, permitir batch_size más alto
-                batch_size = max(BASE_BATCH_SIZE_PER_GPU, batch_size)
+                # Para H100, usar hasta el 80% del máximo calculado por memoria para mejor utilización
+                aggressive_max_batch = int(max_batch_by_memory * 0.8)
+                batch_size = min(base_batch, aggressive_max_batch)
+                # Para H100, permitir batch_size mucho más alto para mejor uso de GPU
+                batch_size = max(BASE_BATCH_SIZE_PER_GPU * 2, batch_size)  # Mínimo 64 para H100
             else:
                 batch_size = min(base_batch, max_batch_by_memory)
                 batch_size = max(1, batch_size)  # Al menos 1
@@ -820,7 +825,8 @@ def get_speech_transcription(audio_path):
             batch_size=batch_size,
             device=running_device,
             dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
-            generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"}
+            generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"},
+            ignore_warning=True  # Suprimir warnings experimentales para logs más limpios
         )
         print(f"[DEBUG] Pipeline created successfully with torch_dtype={torch_dtype}", flush=True)
         sys.stdout.flush()
