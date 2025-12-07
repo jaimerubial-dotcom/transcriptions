@@ -283,9 +283,39 @@ class Config:
     def classification_confidence_thresholds(self) -> dict:
         """Umbrales de confianza para clasificación"""
         return self._config.get('models', {}).get('classification', {}).get('confidence_thresholds', {
-            "high": 0.7,
-            "medium": 0.5
+            "high": 0.65,
+            "medium": 0.45
         })
+    
+    @property
+    def classification_method(self) -> str:
+        """Método de clasificación a usar: 'zero-shot' o 'finbert'"""
+        return self._config.get('models', {}).get('classification', {}).get('method', 'zero-shot')
+    
+    @property
+    def finbert_base_model(self) -> str:
+        """Modelo base de FinBERT desde HuggingFace"""
+        return self._config.get('models', {}).get('classification', {}).get('finbert', {}).get('base_model', 'ProsusAI/finbert')
+    
+    @property
+    def finbert_model_path(self) -> Path:
+        """Ruta del modelo FinBERT fine-tuneado (opcional)"""
+        finbert_config = self._config.get('models', {}).get('classification', {}).get('finbert', {})
+        path_str = finbert_config.get('model_path', None)
+        
+        if path_str is None:
+            return None
+        
+        # Si es una ruta absoluta, usarla directamente
+        if Path(path_str).is_absolute():
+            return Path(path_str)
+        # Si es relativa, construirla desde root_directory
+        return self._root_directory / path_str
+    
+    @property
+    def finbert_use_finetuned(self) -> bool:
+        """Si usar modelo fine-tuneado de FinBERT (si existe)"""
+        return self._config.get('models', {}).get('classification', {}).get('finbert', {}).get('use_finetuned', True)
     
     # ========================================================================
     # Propiedades de ConnectAPI

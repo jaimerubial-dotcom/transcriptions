@@ -39,8 +39,9 @@ def _load_finbert_model():
     """
     Carga el modelo FinBERT con lazy loading.
     
-    Si existe un modelo fine-tuneado en la ruta configurada, lo carga.
-    Si no, carga el modelo base de FinBERT.
+    IMPORTANTE: FinBERT base está entrenado para sentimiento (3 clases),
+    no para nuestras categorías bancarias. Por lo tanto, solo se puede usar
+    un modelo fine-tuneado con nuestras categorías.
     
     Returns:
         tuple: (model, tokenizer, pipeline, is_finetuned)
@@ -50,21 +51,32 @@ def _load_finbert_model():
     config = _get_config()
     finbert_model_path = config.finbert_model_path
     finbert_base_model = config.finbert_base_model
+    use_finetuned = config.finbert_use_finetuned
     
-    # Verificar si existe modelo fine-tuneado
+    # Verificar si existe modelo fine-tuneado y se debe usar
     model_path_str = None
     is_finetuned = False
     
-    if finbert_model_path and finbert_model_path.exists():
+    if use_finetuned and finbert_model_path and finbert_model_path.exists():
         # Usar modelo fine-tuneado local
         model_path_str = str(finbert_model_path.resolve())
         is_finetuned = True
         print(f"[FINBERT] Loading fine-tuned model from: {model_path_str}")
-    else:
-        # Usar modelo base de HuggingFace
+    elif not use_finetuned:
+        # Usar modelo base de HuggingFace (solo para sentimiento, no para nuestras categorías)
         model_path_str = finbert_base_model
         is_finetuned = False
+        print(f"[FINBERT] WARNING: Using base FinBERT model (sentiment only, not banking categories)")
+        print(f"[FINBERT] For banking classification, you need a fine-tuned model.")
         print(f"[FINBERT] Loading base model from HuggingFace: {model_path_str}")
+    else:
+        # Se requiere fine-tuneado pero no existe
+        raise FileNotFoundError(
+            f"FinBERT fine-tuned model not found at: {finbert_model_path}\n"
+            f"FinBERT base model is trained for sentiment (3 classes), not banking categories.\n"
+            f"Please fine-tune FinBERT first using finetune_finbert.py\n"
+            f"Or set 'use_finetuned: false' in config.json to use base model (not recommended for banking)"
+        )
     
     sys.stdout.flush()
     
@@ -173,7 +185,25 @@ def classify_transcription(transcription_text):
         # El pipeline retorna una lista de diccionarios con scores para cada clase
         results = pipeline_obj(transcription_text)
         
-        # Convertir resultados a formato estándar
+        # Si es modelo base (sentimiento), los labels serán diferentes
+        # Necesitamos mapear o usar directamente
+        if not is_finetuned:
+            # Modelo base: resultados son para sentimiento (positive/negative/neutral)
+            # No podemos usar esto directamente para nuestras categorías bancarias
+            print(f"[FINBERT] WARNING: Base model returns sentiment labels, not banking categories")
+            print(f"[FINBERT] Results: {results}")
+            # Retornar unknown ya que no podemos mapear sentimiento a categorías bancarias
+            return {
+                'label': 'unknown',
+                'score': 0.0,
+                'all_scores': {item['label']: item['score'] for item in results},
+                'confidence': 'low',
+                'model_type': 'finbert_base',
+                'description': 'Base FinBERT model is for sentiment, not banking categories. Fine-tuning required.',
+                'warning': 'Base model cannot classify banking categories. Please use fine-tuned model.'
+            }
+        
+        # Modelo fine-tuneado: convertir resultados a formato estándar
         # results es una lista de [{'label': 'label1', 'score': 0.5}, ...]
         all_scores = {item['label']: item['score'] for item in results}
         
