@@ -219,16 +219,24 @@ def process_audio(self, audio_path, filename):
     print("[SAVE] Attempting to save results to disk...")
     print(f"[SAVE] Audio path: {audio_path}")
     print(f"[SAVE] Filename: {filename}")
-    print(f"[SAVE] Transcription length: {len(text)}")
-    print(f"[SAVE] Summary length: {len(minutes_of_meeting)}")
-    print(f"[SAVE] Recommendations length: {len(next_steps)}")
-    print(f"[SAVE] Priority items length: {len(priority_items)}")
+    print(f"[SAVE] Transcription length: {len(text)} characters")
+    print(f"[SAVE] Transcription preview (first 200 chars): {text[:200]}...")
+    print(f"[SAVE] Transcription preview (last 200 chars): ...{text[-200:]}")
+    print(f"[SAVE] Summary length: {len(minutes_of_meeting)} characters")
+    print(f"[SAVE] Recommendations length: {len(next_steps)} characters")
+    print(f"[SAVE] Priority items length: {len(priority_items)} characters")
+    
+    # Verificar que el texto de transcripción no esté vacío o truncado
+    if not text or len(text.strip()) == 0:
+        print("[SAVE] WARNING: Transcription text is empty!")
+    if len(text) < 50:
+        print(f"[SAVE] WARNING: Transcription seems very short ({len(text)} chars), might be truncated")
     
     try:
         saved_path = save_results_to_disk(
             audio_path=audio_path,
             filename=filename,
-            transcription=text,
+            transcription=text,  # Asegurar que se pasa el texto completo
             summary=minutes_of_meeting,
             recommendations=next_steps,
             priority_items=priority_items
@@ -280,10 +288,24 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
         
         print(f"[SAVE] Output file: {output_path}")
         
+        # Verificar que la transcripción no esté vacía o None
+        if transcription is None:
+            transcription = "[ERROR: Transcription is None]"
+            print("[SAVE] WARNING: Transcription is None, using placeholder")
+        elif not isinstance(transcription, str):
+            transcription = str(transcription)
+            print(f"[SAVE] WARNING: Transcription is not a string, converted to string")
+        
+        transcription_length = len(transcription)
+        print(f"[SAVE] Transcription to save: {transcription_length} characters")
+        print(f"[SAVE] Transcription preview (first 300 chars): {transcription[:300]}")
+        print(f"[SAVE] Transcription preview (last 300 chars): {transcription[-300:]}")
+        
         # Formatear fecha y hora para mostrar
         processed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
         # Generar contenido Markdown
+        # IMPORTANTE: Usar el texto completo sin truncar
         markdown_content = f"""# Meeting Transcription and Analysis
 
 ## Metadata
@@ -298,7 +320,7 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
 ## Transcription
 
 *Source: Whisper (speech.py)*  
-*Length: {len(transcription)} characters*
+*Length: {transcription_length} characters*
 
 {transcription}
 
@@ -336,14 +358,29 @@ def save_results_to_disk(audio_path, filename, transcription, summary, recommend
         
         # Guardar en formato Markdown
         print(f"[SAVE] Writing to file: {output_path}")
+        print(f"[SAVE] Markdown content length: {len(markdown_content)} characters")
+        
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(markdown_content)
         
-        # Verificar que el archivo se creó
+        # Verificar que el archivo se creó y contiene el contenido completo
         if output_path.exists():
             file_size = output_path.stat().st_size
             print(f"[SAVE] Results saved successfully to: {output_path}")
             print(f"[SAVE] File size: {file_size} bytes")
+            
+            # Verificar que el archivo contiene la transcripción completa
+            with open(output_path, 'r', encoding='utf-8') as f:
+                saved_content = f.read()
+                if transcription in saved_content:
+                    print(f"[SAVE] VERIFIED: Full transcription is present in saved file")
+                else:
+                    print(f"[SAVE] WARNING: Transcription might be missing or truncated in saved file")
+                    # Verificar al menos el inicio y fin
+                    if transcription[:100] in saved_content:
+                        print(f"[SAVE] First 100 chars of transcription found in file")
+                    if transcription[-100:] in saved_content:
+                        print(f"[SAVE] Last 100 chars of transcription found in file")
         else:
             print(f"[SAVE] ERROR: File was not created at: {output_path}")
         
