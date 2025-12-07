@@ -11,7 +11,8 @@
     "converted_recordings": "data/converted_audio_recordings",
     "database": "db",
     "mock_data": "mock_data",
-    "audios": "mock_data/audios"
+    "audios": "mock_data/audios",
+    "results": "data/results"
   },
   "models": {
     "speech": {
@@ -27,6 +28,45 @@
         "openai/whisper-small"
       ],
       "default": "openai/whisper-large-v3"
+    },
+    "classification": {
+      "_comment_method": "Método de clasificación: 'zero-shot' (bart-mnli) o 'finbert'",
+      "method": "finbert",
+      "model_path": "/data/scr/transcriptions/models/bart-large-mnli",
+      "finbert": {
+        "_comment": "Configuración de FinBERT para clasificación bancaria. Configura la ruta a tu modelo FinBERT local.",
+        "model_path": "/data/scr/transcriptions/models/finbert",
+        "use_finetuned": false,
+        "_note": "Configura la ruta exacta donde tienes tu modelo FinBERT. Si es fine-tuneado, pon use_finetuned: true. Si es el modelo base, pon use_finetuned: false (el base solo clasifica sentimiento, no categorías bancarias)."
+      },
+      "labels": [
+        "account inquiry and balance check",
+        "transaction dispute and investigation",
+        "fraud alert and security incident",
+        "wire transfer and payment processing",
+        "new account opening and KYC documentation",
+        "loan application and credit services",
+        "investment advisory and portfolio management",
+        "card services and ATM issues",
+        "regulatory compliance and documentation",
+        "private personal conversation"
+      ],
+      "label_descriptions": {
+        "account inquiry and balance check": "Customer asking about account balance, transaction history, account statements, recent deposits or withdrawals, account activity review, or account status verification",
+        "transaction dispute and investigation": "Customer reporting missing transactions, unauthorized charges, transaction errors, payment not received, incorrect amounts, or requesting investigation of account activity",
+        "fraud alert and security incident": "Suspicious account activity, fraud detection, security breach, identity theft, account compromise, blocked transactions due to security, or fraud prevention measures",
+        "wire transfer and payment processing": "International wire transfers, domestic transfers, bill payments, payment processing, payment instructions, SWIFT transfers, or payment authorization",
+        "new account opening and KYC documentation": "Opening new bank account, savings account, checking account, investment account, completing KYC forms, providing identification documents, account registration, or initial account setup procedures",
+        "loan application and credit services": "Loan application process, mortgage application, credit line request, loan approval, interest rates discussion, loan terms negotiation, or credit assessment",
+        "investment advisory and portfolio management": "Investment advice, portfolio review, investment options, mutual funds, stocks, bonds, retirement planning, wealth management, or financial planning consultation",
+        "card services and ATM issues": "Debit card problems, credit card issues, ATM card replacement, card activation, PIN reset, card declined, card limits, or card-related services",
+        "regulatory compliance and documentation": "KYC documentation updates, regulatory requirements, compliance forms, annual documentation review, tax documentation, regulatory reporting, or compliance procedures",
+        "private personal conversation": "Personal matters unrelated to banking, casual conversation, social discussion, non-business topics, or private personal issues not related to financial services"
+      },
+      "confidence_thresholds": {
+        "high": 0.65,
+        "medium": 0.45
+      }
     },
     "summary": {
       "available": [
@@ -93,10 +133,10 @@
     }
   },
   "rabbitmq": {
-    "host": "gvaiadev1",
+    "host": "gvaaiprd1.corp.sch.ch",
     "port": 5672,
     "username": "admin",
-    "password": "changeme_password",
+    "password": "admin",
     "vhost": "/"
   },
   "redis": {
@@ -105,13 +145,13 @@
     "db": 0
   },
   "flask": {
-    "host": "gvaiadev1.corp.sch.ch",
+    "host": "gvaaiprd1.corp.sch.ch",
     "port": 8085,
     "debug": true
   },
   "ollama": {
-    "url": "http://localhost:11434/api/generate",
-    "model": "llama3.3",
+    "url": "http://gvaaiprd1.corp.sch.ch:11434/api/generate",
+    "model": "llama3.3:70B",
     "timeout": 120,
     "options": {
       "num_predict": 4096,

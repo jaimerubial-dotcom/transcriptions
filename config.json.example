@@ -35,7 +35,6 @@
       "model_path": "/data/scr/transcriptions/models/bart-large-mnli",
       "finbert": {
         "_comment": "Configuración de FinBERT para clasificación bancaria. Configura la ruta a tu modelo FinBERT local.",
-        "base_model": "ProsusAI/finbert",
         "model_path": "/data/scr/transcriptions/models/finbert",
         "use_finetuned": false,
         "_note": "Configura la ruta exacta donde tienes tu modelo FinBERT. Si es fine-tuneado, pon use_finetuned: true. Si es el modelo base, pon use_finetuned: false (el base solo clasifica sentimiento, no categorías bancarias)."
@@ -71,22 +70,49 @@
     },
     "summary": {
       "available": [
-        ["bartowski/Phi-3-medium-128k-instruct-GGUF", "Phi-3-medium-128k-instruct-Q6_K.gguf"],
-        ["bartowski/Phi-3-medium-128k-instruct-GGUF", "Phi-3-medium-128k-instruct-Q5_K_S.gguf"],
-        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q8_0.gguf"],
-        ["QuantFactory/Phi-3-mini-4k-instruct-GGUF", "Phi-3-mini-4k-instruct.Q5_0.gguf"],
-        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q5_0.gguf"],
-        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q5_1.gguf"],
-        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q5_K_M.gguf"],
-        ["QuantFactory/Phi-3-mini-128k-instruct-GGUF", "Phi-3-mini-128k-instruct.Q6_K.gguf"]
+        [
+          "bartowski/Phi-3-medium-128k-instruct-GGUF",
+          "Phi-3-medium-128k-instruct-Q6_K.gguf"
+        ],
+        [
+          "bartowski/Phi-3-medium-128k-instruct-GGUF",
+          "Phi-3-medium-128k-instruct-Q5_K_S.gguf"
+        ],
+        [
+          "QuantFactory/Phi-3-mini-128k-instruct-GGUF",
+          "Phi-3-mini-128k-instruct.Q8_0.gguf"
+        ],
+        [
+          "QuantFactory/Phi-3-mini-4k-instruct-GGUF",
+          "Phi-3-mini-4k-instruct.Q5_0.gguf"
+        ],
+        [
+          "QuantFactory/Phi-3-mini-128k-instruct-GGUF",
+          "Phi-3-mini-128k-instruct.Q5_0.gguf"
+        ],
+        [
+          "QuantFactory/Phi-3-mini-128k-instruct-GGUF",
+          "Phi-3-mini-128k-instruct.Q5_1.gguf"
+        ],
+        [
+          "QuantFactory/Phi-3-mini-128k-instruct-GGUF",
+          "Phi-3-mini-128k-instruct.Q5_K_M.gguf"
+        ],
+        [
+          "QuantFactory/Phi-3-mini-128k-instruct-GGUF",
+          "Phi-3-mini-128k-instruct.Q6_K.gguf"
+        ]
       ],
-      "default": ["QuantFactory/phi-3-mini-4k-instruct-gguf", "Phi-3-mini-4k-instruct.Q5_0.gguf"]
+      "default": [
+        "QuantFactory/phi-3-mini-4k-instruct-gguf",
+        "Phi-3-mini-4k-instruct.Q5_0.gguf"
+      ]
     }
   },
   "connectapi": {
     "base_url": "https://api.nice.com/connectapi",
     "client_id": "your_client_id_here",
-    "client_secret": "your_client_secret_here",
+    "client_secret": "changeme_client_secret",
     "token_url": "/oauth/token",
     "api_version": "v1",
     "timeout": 30,
@@ -96,7 +122,7 @@
     "host": "localhost",
     "port": 3306,
     "user": "root",
-    "password": "your_password_here",
+    "password": "changeme_password",
     "database": "connectapi"
   },
   "mock_server": {
@@ -106,6 +132,30 @@
       "test_client": "test_secret"
     }
   },
-  "_note": "Los valores password, client_secret y credentials pueden estar encriptados con prefijo ENCRYPTED:. Ver CRYPTO_README.md para más información."
+  "rabbitmq": {
+    "host": "gvaaiprd1.corp.sch.ch",
+    "port": 5672,
+    "username": "admin",
+    "password": "admin",
+    "vhost": "/"
+  },
+  "redis": {
+    "host": "127.0.0.1",
+    "port": 6379,
+    "db": 0
+  },
+  "flask": {
+    "host": "gvaaiprd1.corp.sch.ch",
+    "port": 8085,
+    "debug": true
+  },
+  "ollama": {
+    "url": "http://gvaaiprd1.corp.sch.ch:11434/api/generate",
+    "model": "llama3.3:70B",
+    "timeout": 120,
+    "options": {
+      "num_predict": 4096,
+      "stop": ["<|end|>"]
+    }
+  }
 }
-
