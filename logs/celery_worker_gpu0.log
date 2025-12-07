@@ -1,10 +1,10 @@
  
  -------------- worker-gpu0@gvaaiprd1 v5.6.0 (recovery)
 --- ***** ----- 
--- ******* ---- Linux-5.14.0-611.7.1.el9_7.x86_64-x86_64-with-glibc2.34 2025-12-07 01:06:06
+-- ******* ---- Linux-5.14.0-611.7.1.el9_7.x86_64-x86_64-with-glibc2.34 2025-12-07 01:11:12
 - *** --- * --- 
 - ** ---------- [config]
-- ** ---------- .> app:         default:0x7f4d57bc31d0 (.default.Loader)
+- ** ---------- .> app:         default:0x7f41f941f1a0 (.default.Loader)
 - ** ---------- .> transport:   amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
 - ** ---------- .> results:     disabled://
 - *** --- * --- .> concurrency: 1 (prefork)
@@ -17,533 +17,807 @@
 [tasks]
   . tasks.process_audio
 
-[2025-12-07 01:06:06,517: INFO/MainProcess] Connected to amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
-[2025-12-07 01:06:06,528: INFO/MainProcess] mingle: searching for neighbors
-[2025-12-07 01:06:07,553: INFO/MainProcess] mingle: all alone
-[2025-12-07 01:06:07,577: INFO/MainProcess] worker-gpu0@gvaaiprd1 ready.
-[2025-12-07 01:06:07,578: INFO/MainProcess] Task tasks.process_audio[0a13869c-a4fa-4c8d-8e2c-c10152a06e92] received
-[2025-12-07 01:06:07,579: INFO/MainProcess] Task tasks.process_audio[558ee5cd-8fe5-4c9c-9d1a-66b3a038d9d3] received
-[2025-12-07 01:06:07,580: INFO/MainProcess] Task tasks.process_audio[eca70c82-b9a7-4489-a7e3-f38f2a0c3c6a] received
-[2025-12-07 01:06:07,581: INFO/MainProcess] Task tasks.process_audio[134156bc-ee9e-4e2c-9732-4490ba80f6ca] received
-[2025-12-07 01:06:07,683: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-07 01:06:07,684: INFO/MainProcess] Task tasks.process_audio[4b4a3c4d-0668-41ed-aa27-e1f1c2b2b76a] received
-[2025-12-07 01:06:08,460: INFO/MainProcess] sync with worker-gpu1@gvaaiprd1
-[2025-12-07 01:06:10,666: INFO/MainProcess] sync with worker-gpu2@gvaaiprd1
-[2025-12-07 01:06:12,417: INFO/MainProcess] sync with worker-gpu3@gvaaiprd1
-[2025-12-07 01:06:17,684: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-07 01:06:17,684: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
-[2025-12-07 01:06:18,225: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-07 01:06:18,379: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-07 01:06:18,385: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-07 01:06:18,386: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-07 01:06:18,387: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 93.09 GB free
-[2025-12-07 01:06:18,387: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-07 01:06:18,387: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-07 01:06:18,387: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-07 01:06:18,387: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-07 01:06:18,387: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-07 01:06:18,387: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-07 01:06:18,388: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
-[2025-12-07 01:06:18,388: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
-[2025-12-07 01:06:18,388: WARNING/ForkPoolWorker-1]        Used: 0.00 GB (0.0%)
-[2025-12-07 01:06:18,388: WARNING/ForkPoolWorker-1]        Free: 93.09 GB
-[2025-12-07 01:06:18,388: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
-[2025-12-07 01:06:18,388: WARNING/ForkPoolWorker-1] [INFO] Temporarily renamed model.safetensors to force use of pytorch_model.bin
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-07 01:06:18,389: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-`torch_dtype` is deprecated! Use `dtype` instead!
-[2025-12-07 01:06:18,414: WARNING/ForkPoolWorker-1] Warning: Error loading with safetensors: Error no file named model.safetensors found in directory /data/scr/transcriptions/models/openai/whisper-large-v3.
-[2025-12-07 01:06:18,414: WARNING/ForkPoolWorker-1] Retrying with pytorch_model.bin...
-[2025-12-07 01:06:18,414: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path (with pytorch_model.bin): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:18,414: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-07 01:06:18,414: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-07 01:06:19,515: WARNING/ForkPoolWorker-1] Model loaded successfully with pytorch_model.bin
-[2025-12-07 01:06:19,515: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-07 01:06:19,515: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-07 01:06:19,515: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-07 01:06:19,515: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-07 01:06:20,948: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
-[2025-12-07 01:06:20,948: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
-[2025-12-07 01:06:20,949: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
-[2025-12-07 01:06:20,955: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
-[2025-12-07 01:06:20,955: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
-[2025-12-07 01:06:20,955: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
-[2025-12-07 01:06:20,955: WARNING/ForkPoolWorker-1] [INFO] Restored model.safetensors file
-[2025-12-07 01:06:20,955: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-07 01:06:20,955: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 89.97 GB free (used: 3.11 GB)
-[2025-12-07 01:06:20,955: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
-[2025-12-07 01:06:20,957: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
-[2025-12-07 01:06:20,957: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
-[2025-12-07 01:06:20,957: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
-[2025-12-07 01:06:20,957: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
-[2025-12-07 01:06:20,957: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
-[2025-12-07 01:06:20,957: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
-[2025-12-07 01:06:20,957: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1]        GPU Type: H100
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1]        Available memory: 89.97 GB
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1]        Usable memory: 84.97 GB
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1]        Max batch by memory: 169
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1]        Base batch: 64
-[2025-12-07 01:06:21,161: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
-[2025-12-07 01:06:21,162: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 89.97 GB free
-[2025-12-07 01:06:21,162: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav...
-[2025-12-07 01:06:21,162: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
-[2025-12-07 01:06:21,164: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
-[2025-12-07 01:06:21,164: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
-[2025-12-07 01:06:21,164: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
-[2025-12-07 01:06:21,164: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
-[2025-12-07 01:06:22,261: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
-[2025-12-07 01:06:22,262: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
-[2025-12-07 01:06:22,467: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
-`torch_dtype` is deprecated! Use `dtype` instead!
+[2025-12-07 01:11:12,650: INFO/MainProcess] Connected to amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
+[2025-12-07 01:11:12,661: INFO/MainProcess] mingle: searching for neighbors
+[2025-12-07 01:11:13,686: INFO/MainProcess] mingle: all alone
+[2025-12-07 01:11:13,708: INFO/MainProcess] worker-gpu0@gvaaiprd1 ready.
+[2025-12-07 01:11:14,861: INFO/MainProcess] sync with worker-gpu1@gvaaiprd1
+[2025-12-07 01:11:16,764: INFO/MainProcess] sync with worker-gpu2@gvaaiprd1
+[2025-12-07 01:11:18,547: INFO/MainProcess] sync with worker-gpu3@gvaaiprd1
+[2025-12-07 01:11:38,419: INFO/MainProcess] Task tasks.process_audio[356b902b-fd78-4fa3-ac36-f0a8138f88d3] received
+[2025-12-07 01:11:38,421: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-07 01:11:38,678: INFO/MainProcess] Task tasks.process_audio[f18bdb7c-0b81-49d5-8664-e91bfe2cec8d] received
+[2025-12-07 01:11:38,946: INFO/MainProcess] Task tasks.process_audio[81208464-21ae-4273-a840-633c8cfebe6c] received
+[2025-12-07 01:11:39,237: INFO/MainProcess] Task tasks.process_audio[22af4e7b-c507-4df5-ae67-1f8402d48a06] received
+[2025-12-07 01:11:39,517: INFO/MainProcess] Task tasks.process_audio[6774937d-e62f-41c2-8c46-1ce675b7ce4c] received
+[2025-12-07 01:11:48,422: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-07 01:11:48,422: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-07 01:11:49,155: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-07 01:11:50,349: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-07 01:11:50,358: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-07 01:11:50,358: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-07 01:11:50,358: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:11:50,358: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-07 01:11:50,359: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-07 01:11:50,359: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-07 01:11:50,359: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-07 01:11:50,359: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-07 01:11:50,359: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-07 01:11:50,360: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 93.09 GB free
+[2025-12-07 01:11:50,360: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-07 01:11:50,360: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-07 01:11:50,360: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-07 01:11:50,360: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:11:50,360: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:11:50,360: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1]        Used: 0.00 GB (0.0%)
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1]        Free: 93.09 GB
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1] [INFO] Temporarily renamed model.safetensors to force use of pytorch_model.bin
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-07 01:11:50,361: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-07 01:11:50,362: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-07 01:11:50,362: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:11:50,362: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:11:50,362: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:11:50,362: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:11:50,362: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-07 01:11:50,362: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:11:50,386: WARNING/ForkPoolWorker-1] Warning: Error loading with safetensors: Error no file named model.safetensors found in directory /data/scr/transcriptions/models/openai/whisper-large-v3.
+[2025-12-07 01:11:50,386: WARNING/ForkPoolWorker-1] Retrying with pytorch_model.bin...
+[2025-12-07 01:11:50,386: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path (with pytorch_model.bin): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:11:50,386: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:11:50,386: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:11:51,510: WARNING/ForkPoolWorker-1] Model loaded successfully with pytorch_model.bin
+[2025-12-07 01:11:51,510: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-07 01:11:51,510: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-07 01:11:51,510: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-07 01:11:51,510: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-07 01:11:52,316: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-07 01:11:52,316: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-07 01:11:52,316: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-07 01:11:52,322: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-07 01:11:52,322: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-07 01:11:52,322: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-07 01:11:52,323: WARNING/ForkPoolWorker-1] [INFO] Restored model.safetensors file
+[2025-12-07 01:11:52,323: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-07 01:11:52,323: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 89.97 GB free (used: 3.11 GB)
+[2025-12-07 01:11:52,323: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-07 01:11:52,325: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:11:52,325: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-07 01:11:52,325: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-07 01:11:52,325: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:11:52,325: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-07 01:11:52,325: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-07 01:11:52,325: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-07 01:11:52,520: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
+[2025-12-07 01:11:52,520: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-07 01:11:52,520: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1]        Available memory: 89.97 GB
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1]        Usable memory: 84.97 GB
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1]        Max batch by memory: 169
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1]        Base batch: 64
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 89.97 GB free
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav...
+[2025-12-07 01:11:52,521: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-07 01:11:52,523: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:11:52,523: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-07 01:11:52,523: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:11:52,523: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-07 01:11:53,396: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-07 01:11:53,397: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-07 01:11:53,432: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
 Device set to use cuda
 Using `chunk_length_s` is very experimental with seq2seq models. The results will not necessarily be entirely accurate and will have caveats. More information: https://github.com/huggingface/transformers/pull/20104. Ignore this warning with pipeline(..., ignore_warning=True). To use Whisper for long-form transcription, use rather the model's `generate` method directly as the model relies on it's own chunking mechanism (cf. Whisper original paper, section 3.8. Long-form Transcription).
-[2025-12-07 01:06:22,475: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
-[2025-12-07 01:06:22,475: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-07 01:11:53,439: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-07 01:11:53,439: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
 Using custom `forced_decoder_ids` from the (generation) config. This is deprecated in favor of the `task` and `language` flags/config options.
-[2025-12-07 01:06:22,529: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:22,531: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 849, in get_speech_transcription
-    result = speech_pipeline(audio_path, return_timestamps=False)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
-    return super().__call__(inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
-    return next(
-           ^^^^^
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
-    item = next(self.iterator)
-           ^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
-    processed = self.infer(next(self.iterator), **self.params)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1374, in forward
-    model_outputs = self._forward(model_inputs, **forward_params)
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 542, in _forward
-    tokens = self.model.generate(**generate_kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 847, in generate
-    self._set_max_new_tokens_and_length(
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 1946, in _set_max_new_tokens_and_length
-    raise ValueError(
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1] ValueError: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:22,532: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
-[2025-12-07 01:06:22,679: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.97 GB free
-[2025-12-07 01:06:22,683: ERROR/ForkPoolWorker-1] Task tasks.process_audio[0a13869c-a4fa-4c8d-8e2c-c10152a06e92] raised unexpected: ValueError('The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.')
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 131, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 849, in get_speech_transcription
-    result = speech_pipeline(audio_path, return_timestamps=False)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
-    return super().__call__(inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
-    return next(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
-    item = next(self.iterator)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
-    processed = self.infer(next(self.iterator), **self.params)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1374, in forward
-    model_outputs = self._forward(model_inputs, **forward_params)
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 542, in _forward
-    tokens = self.model.generate(**generate_kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 847, in generate
-    self._set_max_new_tokens_and_length(
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 1946, in _set_max_new_tokens_and_length
-    raise ValueError(
-ValueError: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:22,695: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-07 01:06:22,696: INFO/MainProcess] Task tasks.process_audio[18ab8082-a6e9-4f8f-bf3a-19f6588a6d36] received
-[2025-12-07 01:06:32,695: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-07 01:06:32,695: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_02_New_Client_Onboarding_Business.wav
-[2025-12-07 01:06:32,696: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-07 01:06:32,696: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-07 01:06:32,696: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
-[2025-12-07 01:06:32,696: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-07 01:06:32,696: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:32,696: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_02_New_Client_Onboarding_Business.wav
-[2025-12-07 01:06:32,697: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-07 01:06:32,697: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-07 01:06:32,697: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-07 01:06:32,697: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-07 01:06:32,697: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-07 01:06:32,698: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 86.97 GB free
-[2025-12-07 01:06:32,698: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-07 01:06:32,698: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-07 01:06:32,698: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-07 01:06:32,698: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-07 01:06:32,698: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-07 01:06:32,698: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-07 01:06:32,699: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
-[2025-12-07 01:06:32,699: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
-[2025-12-07 01:06:32,699: WARNING/ForkPoolWorker-1]        Used: 6.11 GB (6.6%)
-[2025-12-07 01:06:32,699: WARNING/ForkPoolWorker-1]        Free: 86.97 GB
-[2025-12-07 01:06:32,699: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] [INFO] Temporarily renamed model.safetensors to force use of pytorch_model.bin
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:32,700: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-07 01:06:32,701: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-07 01:06:32,701: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-07 01:06:32,701: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-07 01:06:32,701: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-07 01:06:32,704: WARNING/ForkPoolWorker-1] Warning: Error loading with safetensors: Error no file named model.safetensors found in directory /data/scr/transcriptions/models/openai/whisper-large-v3.
-[2025-12-07 01:06:32,704: WARNING/ForkPoolWorker-1] Retrying with pytorch_model.bin...
-[2025-12-07 01:06:32,704: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path (with pytorch_model.bin): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:32,704: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-07 01:06:32,704: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-07 01:06:33,796: WARNING/ForkPoolWorker-1] Model loaded successfully with pytorch_model.bin
-[2025-12-07 01:06:33,796: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-07 01:06:33,796: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-07 01:06:33,796: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-07 01:06:33,796: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-07 01:06:34,373: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
-[2025-12-07 01:06:34,374: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
-[2025-12-07 01:06:34,374: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
-[2025-12-07 01:06:34,380: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
-[2025-12-07 01:06:34,380: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
-[2025-12-07 01:06:34,380: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
-[2025-12-07 01:06:34,380: WARNING/ForkPoolWorker-1] [INFO] Restored model.safetensors file
-[2025-12-07 01:06:34,380: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-07 01:06:34,380: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 83.89 GB free (used: 3.08 GB)
-[2025-12-07 01:06:34,380: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
-[2025-12-07 01:06:34,382: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
-[2025-12-07 01:06:34,382: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
-[2025-12-07 01:06:34,382: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
-[2025-12-07 01:06:34,382: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
-[2025-12-07 01:06:34,382: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
-[2025-12-07 01:06:34,382: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
-[2025-12-07 01:06:34,382: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1]        GPU Type: H100
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1]        Available memory: 83.89 GB
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1]        Usable memory: 78.89 GB
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1]        Max batch by memory: 157
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1]        Base batch: 64
-[2025-12-07 01:06:34,577: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
-[2025-12-07 01:06:34,578: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 83.89 GB free
-[2025-12-07 01:06:34,578: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_02_New_Client_Onboarding_Business.wav...
-[2025-12-07 01:06:34,578: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
-[2025-12-07 01:06:34,580: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
-[2025-12-07 01:06:34,580: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
-[2025-12-07 01:06:34,580: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
-[2025-12-07 01:06:34,580: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
-[2025-12-07 01:06:34,584: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
-[2025-12-07 01:06:34,585: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
-[2025-12-07 01:06:34,585: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
-[2025-12-07 01:06:34,585: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
-[2025-12-07 01:06:34,585: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
-[2025-12-07 01:06:34,585: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
-[2025-12-07 01:06:34,613: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+[2025-12-07 01:11:54,561: WARNING/ForkPoolWorker-1] Finished Transcribing...
+[2025-12-07 01:11:54,561: WARNING/ForkPoolWorker-1] Transcription length: 164 characters
+[2025-12-07 01:11:54,561: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-07 01:11:54,733: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.93 GB free
+[2025-12-07 01:12:04,755: WARNING/ForkPoolWorker-1] Starting summary generation...
+[2025-12-07 01:12:04,757: WARNING/ForkPoolWorker-1] Generating Summary using Ollama
+[2025-12-07 01:12:04,757: WARNING/ForkPoolWorker-1] Conversation length: 164
+[2025-12-07 01:12:04,757: WARNING/ForkPoolWorker-1] Generating MoM
+[2025-12-07 01:12:04,757: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:12:04,757: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:13:37,357: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:13:37,358: WARNING/ForkPoolWorker-1] Finished Generating MoM
+[2025-12-07 01:13:37,358: WARNING/ForkPoolWorker-1] Response length: 1722
+[2025-12-07 01:13:37,358: WARNING/ForkPoolWorker-1] Summary generated successfully. Length: 1722
+[2025-12-07 01:13:37,358: WARNING/ForkPoolWorker-1] Summary preview: ## Conversation Summary
+- The conversation starts with a **greeting**, where the speaker wishes the listener a **good morning**.
+  - This indicates that the conversation is taking place during the mor...
+[2025-12-07 01:13:42,359: WARNING/ForkPoolWorker-1] Generating next steps recommendations...
+[2025-12-07 01:13:42,359: WARNING/ForkPoolWorker-1] Generating Recommendations using Ollama
+[2025-12-07 01:13:42,359: WARNING/ForkPoolWorker-1] Summary length: 1722
+[2025-12-07 01:13:42,359: WARNING/ForkPoolWorker-1] Generating Recommendations
+[2025-12-07 01:13:42,359: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:13:42,359: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:13:56,411: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:13:56,412: WARNING/ForkPoolWorker-1] Finished Generating Recommendations
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Response length: 1085
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Next steps generated successfully. Length: 1085
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Generating priority recommendations...
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Generating Priority Recommendations using Ollama
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Summary length: 1722
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Generating Priority Recommendations
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:13:56,413: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:14:05,980: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:14:05,980: WARNING/ForkPoolWorker-1] Finished Generating Priority Recommendations
+[2025-12-07 01:14:05,980: WARNING/ForkPoolWorker-1] Response length: 876
+[2025-12-07 01:14:05,981: WARNING/ForkPoolWorker-1] Priority items generated successfully. Length: 876
+[2025-12-07 01:14:05,981: WARNING/ForkPoolWorker-1] All recommendations generated successfully!
+[2025-12-07 01:14:20,981: WARNING/ForkPoolWorker-1] Preparing final return...
+[2025-12-07 01:14:20,981: WARNING/ForkPoolWorker-1] Final result prepared. Summary length: 1722, Recommendations length: 1085, Priority length: 876
+[2025-12-07 01:14:20,982: WARNING/ForkPoolWorker-1] Task completed successfully!
+[2025-12-07 01:14:20,983: INFO/ForkPoolWorker-1] Task tasks.process_audio[356b902b-fd78-4fa3-ac36-f0a8138f88d3] succeeded in 162.56161868700292s: {'summary': '## Conversation Summary
+- The conversation starts with a **greeting**, where the speaker wishes the listener a **good morning**.
+  - This indicates that the conversation is taking place during the morning hours.
+- The speaker then introduces the **purpose of the call**, which is to discuss the listener\'s **investment portfolio**.
+  - This suggests that the speaker is likely a financial advisor or someone with knowledge of the listener\'s investments.
+- The speaker mentions that they have conducted a **recent analysis** of the listener\'s investment portfolio.
+  - This implies that the speaker has access to the listener\'s financial information and has been monitoring their investments.
+- Based on this analysis, the speaker wants to recommend some **adjustments** to optimize the listener\'s **returns**.
+  - This indicates that the speaker believes there are opportunities to improve the performance of the listener\'s investments.
+
+## Key Points
+- The conversation is about **investments** and **financial...', ...}
+[2025-12-07 01:14:20,986: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-07 01:14:30,987: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-07 01:14:30,987: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-07 01:14:30,988: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-07 01:14:30,988: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-07 01:14:30,988: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-07 01:14:30,988: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-07 01:14:30,988: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:14:30,988: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-07 01:14:30,989: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-07 01:14:30,989: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-07 01:14:30,989: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-07 01:14:30,989: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-07 01:14:30,989: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-07 01:14:30,990: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 86.93 GB free
+[2025-12-07 01:14:30,990: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-07 01:14:30,990: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-07 01:14:30,990: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-07 01:14:30,990: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:14:30,990: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:14:30,990: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-07 01:14:30,991: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-07 01:14:30,991: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-07 01:14:30,991: WARNING/ForkPoolWorker-1]        Used: 6.15 GB (6.6%)
+[2025-12-07 01:14:30,991: WARNING/ForkPoolWorker-1]        Free: 86.93 GB
+[2025-12-07 01:14:30,992: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-07 01:14:30,992: WARNING/ForkPoolWorker-1] [INFO] Temporarily renamed model.safetensors to force use of pytorch_model.bin
+[2025-12-07 01:14:30,992: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:14:30,992: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-07 01:14:30,992: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-07 01:14:30,992: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-07 01:14:31,614: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-07 01:14:31,614: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-07 01:14:31,614: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:14:31,614: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:14:31,614: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:14:31,614: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:14:31,614: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-07 01:14:31,615: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:14:31,619: WARNING/ForkPoolWorker-1] Warning: Error loading with safetensors: Error no file named model.safetensors found in directory /data/scr/transcriptions/models/openai/whisper-large-v3.
+[2025-12-07 01:14:31,619: WARNING/ForkPoolWorker-1] Retrying with pytorch_model.bin...
+[2025-12-07 01:14:31,619: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path (with pytorch_model.bin): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:14:31,619: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:14:31,619: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:14:32,633: WARNING/ForkPoolWorker-1] Model loaded successfully with pytorch_model.bin
+[2025-12-07 01:14:32,633: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-07 01:14:32,633: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-07 01:14:32,633: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-07 01:14:32,633: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-07 01:14:33,159: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-07 01:14:33,159: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-07 01:14:33,159: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-07 01:14:33,165: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-07 01:14:33,165: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-07 01:14:33,165: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-07 01:14:33,166: WARNING/ForkPoolWorker-1] [INFO] Restored model.safetensors file
+[2025-12-07 01:14:33,166: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-07 01:14:33,166: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 86.93 GB free (used: 0.00 GB)
+[2025-12-07 01:14:33,166: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-07 01:14:33,168: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:14:33,168: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-07 01:14:33,168: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-07 01:14:33,168: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:14:33,168: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-07 01:14:33,168: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-07 01:14:33,168: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1]        Available memory: 86.93 GB
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1]        Usable memory: 81.93 GB
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1]        Max batch by memory: 163
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1]        Base batch: 64
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 86.93 GB free
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav...
+[2025-12-07 01:14:33,363: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-07 01:14:33,365: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:14:33,365: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-07 01:14:33,365: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:14:33,366: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-07 01:14:33,370: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-07 01:14:33,388: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
 Device set to use cuda
 Using `chunk_length_s` is very experimental with seq2seq models. The results will not necessarily be entirely accurate and will have caveats. More information: https://github.com/huggingface/transformers/pull/20104. Ignore this warning with pipeline(..., ignore_warning=True). To use Whisper for long-form transcription, use rather the model's `generate` method directly as the model relies on it's own chunking mechanism (cf. Whisper original paper, section 3.8. Long-form Transcription).
-[2025-12-07 01:06:34,620: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
-[2025-12-07 01:06:34,620: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
-[2025-12-07 01:06:34,662: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 849, in get_speech_transcription
-    result = speech_pipeline(audio_path, return_timestamps=False)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
-    return super().__call__(inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
-    return next(
-           ^^^^^
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
-    item = next(self.iterator)
-           ^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
-    processed = self.infer(next(self.iterator), **self.params)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1374, in forward
-    model_outputs = self._forward(model_inputs, **forward_params)
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:34,665: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 542, in _forward
-    tokens = self.model.generate(**generate_kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:34,666: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 847, in generate
-    self._set_max_new_tokens_and_length(
-[2025-12-07 01:06:34,666: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 1946, in _set_max_new_tokens_and_length
-    raise ValueError(
-[2025-12-07 01:06:34,666: WARNING/ForkPoolWorker-1] ValueError: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:34,666: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
-[2025-12-07 01:06:34,847: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 80.90 GB free
-[2025-12-07 01:06:34,850: ERROR/ForkPoolWorker-1] Task tasks.process_audio[558ee5cd-8fe5-4c9c-9d1a-66b3a038d9d3] raised unexpected: ValueError('The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.')
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 131, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 849, in get_speech_transcription
-    result = speech_pipeline(audio_path, return_timestamps=False)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
-    return super().__call__(inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
-    return next(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
-    item = next(self.iterator)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
-    processed = self.infer(next(self.iterator), **self.params)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1374, in forward
-    model_outputs = self._forward(model_inputs, **forward_params)
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 542, in _forward
-    tokens = self.model.generate(**generate_kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 847, in generate
-    self._set_max_new_tokens_and_length(
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 1946, in _set_max_new_tokens_and_length
-    raise ValueError(
-ValueError: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:34,861: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-07 01:06:34,862: INFO/MainProcess] Task tasks.process_audio[ba271424-634c-44cc-b93f-7f07daa9a159] received
-[2025-12-07 01:06:44,862: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-07 01:06:44,863: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_03_New_Client_Onboarding_Savings.wav
-[2025-12-07 01:06:44,863: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-07 01:06:44,863: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-07 01:06:44,863: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_03_New_Client_Onboarding_Savings.wav
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-07 01:06:44,864: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-07 01:06:44,865: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 80.90 GB free
-[2025-12-07 01:06:44,865: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-07 01:06:44,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-07 01:06:44,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-07 01:06:44,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-07 01:06:44,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-07 01:06:44,865: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-07 01:06:44,866: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
-[2025-12-07 01:06:44,866: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
-[2025-12-07 01:06:44,866: WARNING/ForkPoolWorker-1]        Used: 12.19 GB (13.1%)
-[2025-12-07 01:06:44,866: WARNING/ForkPoolWorker-1]        Free: 80.90 GB
-[2025-12-07 01:06:44,866: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
-[2025-12-07 01:06:44,867: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:44,867: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-07 01:06:44,867: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-07 01:06:44,867: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-07 01:06:44,944: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-07 01:06:44,945: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-07 01:06:44,945: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-07 01:06:44,945: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-07 01:06:44,945: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-07 01:06:44,945: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-07 01:06:44,945: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-07 01:06:44,945: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-07 01:06:45,123: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
-[2025-12-07 01:06:45,124: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-07 01:06:45,124: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-07 01:06:45,124: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
-[2025-12-07 01:06:45,124: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
-[2025-12-07 01:06:45,124: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-07 01:06:45,124: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-07 01:06:45,719: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
-[2025-12-07 01:06:45,719: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
-[2025-12-07 01:06:45,719: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
-[2025-12-07 01:06:45,726: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
-[2025-12-07 01:06:45,727: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
-[2025-12-07 01:06:45,727: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
-[2025-12-07 01:06:45,727: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-07 01:06:45,727: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 77.80 GB free (used: 3.10 GB)
-[2025-12-07 01:06:45,727: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
-[2025-12-07 01:06:45,729: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
-[2025-12-07 01:06:45,729: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
-[2025-12-07 01:06:45,729: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
-[2025-12-07 01:06:45,729: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
-[2025-12-07 01:06:45,729: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
-[2025-12-07 01:06:45,729: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
-[2025-12-07 01:06:45,729: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
-[2025-12-07 01:06:45,939: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1]        GPU Type: H100
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1]        Available memory: 77.80 GB
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1]        Usable memory: 72.80 GB
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1]        Max batch by memory: 145
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1]        Base batch: 64
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 77.80 GB free
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_03_New_Client_Onboarding_Savings.wav...
-[2025-12-07 01:06:45,940: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
-[2025-12-07 01:06:45,942: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
-[2025-12-07 01:06:45,942: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
-[2025-12-07 01:06:45,942: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
-[2025-12-07 01:06:45,942: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
-[2025-12-07 01:06:45,952: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
-[2025-12-07 01:06:45,953: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
-[2025-12-07 01:06:45,985: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+[2025-12-07 01:14:33,396: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-07 01:14:33,396: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-07 01:14:34,151: WARNING/ForkPoolWorker-1] Finished Transcribing...
+[2025-12-07 01:14:34,151: WARNING/ForkPoolWorker-1] Transcription length: 145 characters
+[2025-12-07 01:14:34,151: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-07 01:14:34,304: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.96 GB free
+[2025-12-07 01:14:44,324: WARNING/ForkPoolWorker-1] Starting summary generation...
+[2025-12-07 01:14:44,325: WARNING/ForkPoolWorker-1] Generating Summary using Ollama
+[2025-12-07 01:14:44,325: WARNING/ForkPoolWorker-1] Conversation length: 145
+[2025-12-07 01:14:44,325: WARNING/ForkPoolWorker-1] Generating MoM
+[2025-12-07 01:14:44,325: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:14:44,326: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:14:57,228: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:14:57,229: WARNING/ForkPoolWorker-1] Finished Generating MoM
+[2025-12-07 01:14:57,229: WARNING/ForkPoolWorker-1] Response length: 1086
+[2025-12-07 01:14:57,229: WARNING/ForkPoolWorker-1] Summary generated successfully. Length: 1086
+[2025-12-07 01:14:57,229: WARNING/ForkPoolWorker-1] Summary preview: ## Conversation Summary
+- The user is experiencing **trouble logging into** their mobile banking app.
+  - They have attempted to **reset their password**, but this has not resolved the issue.
+- The us...
+[2025-12-07 01:15:02,230: WARNING/ForkPoolWorker-1] Generating next steps recommendations...
+[2025-12-07 01:15:02,230: WARNING/ForkPoolWorker-1] Generating Recommendations using Ollama
+[2025-12-07 01:15:02,230: WARNING/ForkPoolWorker-1] Summary length: 1086
+[2025-12-07 01:15:02,230: WARNING/ForkPoolWorker-1] Generating Recommendations
+[2025-12-07 01:15:02,230: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:15:02,230: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:15:15,549: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:15:15,550: WARNING/ForkPoolWorker-1] Finished Generating Recommendations
+[2025-12-07 01:15:15,550: WARNING/ForkPoolWorker-1] Response length: 1061
+[2025-12-07 01:15:15,550: WARNING/ForkPoolWorker-1] Next steps generated successfully. Length: 1061
+[2025-12-07 01:15:15,550: WARNING/ForkPoolWorker-1] Generating priority recommendations...
+[2025-12-07 01:15:15,551: WARNING/ForkPoolWorker-1] Generating Priority Recommendations using Ollama
+[2025-12-07 01:15:15,551: WARNING/ForkPoolWorker-1] Summary length: 1086
+[2025-12-07 01:15:15,551: WARNING/ForkPoolWorker-1] Generating Priority Recommendations
+[2025-12-07 01:15:15,551: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:15:15,551: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:15:26,341: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:15:26,341: WARNING/ForkPoolWorker-1] Finished Generating Priority Recommendations
+[2025-12-07 01:15:26,341: WARNING/ForkPoolWorker-1] Response length: 791
+[2025-12-07 01:15:26,342: WARNING/ForkPoolWorker-1] Priority items generated successfully. Length: 791
+[2025-12-07 01:15:26,342: WARNING/ForkPoolWorker-1] All recommendations generated successfully!
+[2025-12-07 01:15:41,342: WARNING/ForkPoolWorker-1] Preparing final return...
+[2025-12-07 01:15:41,342: WARNING/ForkPoolWorker-1] Final result prepared. Summary length: 1086, Recommendations length: 1061, Priority length: 791
+[2025-12-07 01:15:41,343: WARNING/ForkPoolWorker-1] Task completed successfully!
+[2025-12-07 01:15:41,343: INFO/ForkPoolWorker-1] Task tasks.process_audio[f18bdb7c-0b81-49d5-8664-e91bfe2cec8d] succeeded in 80.35733906499809s: {'summary': '## Conversation Summary
+- The user is experiencing **trouble logging into** their mobile banking app.
+  - They have attempted to **reset their password**, but this has not resolved the issue.
+- The user is seeking **assistance** to gain access to their account.
+  - The primary issue is related to **login credentials** or the **password reset process**.
+
+## Key Points
+- **Mobile banking app**: The platform where the user is experiencing login issues.
+- **Password reset**: The user has already tried this step, indicating that the problem may not be solely with their password.
+- **Account access**: The ultimate goal of the user is to successfully log in and access their account.
+
+## Potential Next Steps
+- **Further troubleshooting**: Additional steps could be taken to diagnose the issue, such as checking for app updates or ensuring the device\'s operating system is compatible.
+- **Contacting support**: Since password reset was unsuccessful, reaching out to the banking institution\'s support team might...', ...}
+[2025-12-07 01:15:41,346: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-07 01:15:51,346: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-07 01:15:51,346: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
+[2025-12-07 01:15:51,346: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-07 01:15:51,346: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-07 01:15:51,347: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-07 01:15:51,348: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 86.96 GB free
+[2025-12-07 01:15:51,348: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-07 01:15:51,348: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-07 01:15:51,349: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-07 01:15:51,349: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:15:51,349: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:15:51,349: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-07 01:15:51,349: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-07 01:15:51,349: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-07 01:15:51,349: WARNING/ForkPoolWorker-1]        Used: 6.13 GB (6.6%)
+[2025-12-07 01:15:51,350: WARNING/ForkPoolWorker-1]        Free: 86.96 GB
+[2025-12-07 01:15:51,350: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-07 01:15:51,350: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:15:51,350: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-07 01:15:51,350: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-07 01:15:51,350: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-07 01:15:53,195: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-07 01:15:53,196: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-07 01:15:53,196: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:15:53,196: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:15:53,196: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:15:53,196: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:15:53,196: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-07 01:15:53,196: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:15:53,394: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-07 01:15:53,394: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-07 01:15:53,394: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-07 01:15:53,394: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-07 01:15:53,394: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-07 01:15:53,394: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-07 01:15:53,394: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-07 01:15:53,989: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-07 01:15:53,990: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-07 01:15:53,990: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-07 01:15:53,997: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-07 01:15:53,997: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-07 01:15:53,997: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-07 01:15:53,997: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-07 01:15:53,997: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 86.96 GB free (used: 0.00 GB)
+[2025-12-07 01:15:53,998: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-07 01:15:53,999: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:15:53,999: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-07 01:15:53,999: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-07 01:15:53,999: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:15:53,999: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-07 01:15:53,999: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-07 01:15:54,000: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1]        Available memory: 86.96 GB
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1]        Usable memory: 81.96 GB
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1]        Max batch by memory: 163
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1]        Base batch: 64
+[2025-12-07 01:15:54,229: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
+[2025-12-07 01:15:54,230: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 86.96 GB free
+[2025-12-07 01:15:54,230: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav...
+[2025-12-07 01:15:54,230: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-07 01:15:54,232: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:15:54,232: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-07 01:15:54,232: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:15:54,232: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-07 01:15:54,241: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-07 01:15:54,242: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-07 01:15:54,243: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-07 01:15:54,243: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-07 01:15:54,243: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-07 01:15:54,243: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-07 01:15:54,243: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-07 01:15:54,262: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
 Device set to use cuda
 Using `chunk_length_s` is very experimental with seq2seq models. The results will not necessarily be entirely accurate and will have caveats. More information: https://github.com/huggingface/transformers/pull/20104. Ignore this warning with pipeline(..., ignore_warning=True). To use Whisper for long-form transcription, use rather the model's `generate` method directly as the model relies on it's own chunking mechanism (cf. Whisper original paper, section 3.8. Long-form Transcription).
-[2025-12-07 01:06:45,993: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
-[2025-12-07 01:06:45,993: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
-[2025-12-07 01:06:46,039: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:46,041: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 849, in get_speech_transcription
-    result = speech_pipeline(audio_path, return_timestamps=False)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
-    return super().__call__(inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
-    return next(
-           ^^^^^
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
-    item = next(self.iterator)
-           ^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
-    processed = self.infer(next(self.iterator), **self.params)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1374, in forward
-    model_outputs = self._forward(model_inputs, **forward_params)
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 542, in _forward
-    tokens = self.model.generate(**generate_kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 847, in generate
-    self._set_max_new_tokens_and_length(
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 1946, in _set_max_new_tokens_and_length
-    raise ValueError(
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1] ValueError: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:46,042: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
-[2025-12-07 01:06:46,314: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 80.75 GB free
-[2025-12-07 01:06:46,317: ERROR/ForkPoolWorker-1] Task tasks.process_audio[eca70c82-b9a7-4489-a7e3-f38f2a0c3c6a] raised unexpected: ValueError('The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.')
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 131, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 849, in get_speech_transcription
-    result = speech_pipeline(audio_path, return_timestamps=False)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
-    return super().__call__(inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
-    return next(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
-    item = next(self.iterator)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
-    processed = self.infer(next(self.iterator), **self.params)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1374, in forward
-    model_outputs = self._forward(model_inputs, **forward_params)
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 542, in _forward
-    tokens = self.model.generate(**generate_kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 847, in generate
-    self._set_max_new_tokens_and_length(
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/whisper/generation_whisper.py", line 1946, in _set_max_new_tokens_and_length
-    raise ValueError(
-ValueError: The length of `decoder_input_ids`, including special start tokens, prompt tokens, and previous tokens, is 4,  and `max_new_tokens` is 448. Thus, the combined length of `decoder_input_ids` and `max_new_tokens` is: 452. This exceeds the `max_target_positions` of the Whisper model: 448. You should either reduce the length of your prompt, or reduce the value of `max_new_tokens`, so that their combined length is less than 448.
-[2025-12-07 01:06:46,327: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-07 01:06:46,329: INFO/MainProcess] Task tasks.process_audio[52fb079b-a91b-413c-9aef-e2fc21bde0ce] received
+[2025-12-07 01:15:54,270: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-07 01:15:54,270: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-07 01:15:55,038: WARNING/ForkPoolWorker-1] Finished Transcribing...
+[2025-12-07 01:15:55,039: WARNING/ForkPoolWorker-1] Transcription length: 151 characters
+[2025-12-07 01:15:55,039: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-07 01:15:55,282: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.97 GB free
+[2025-12-07 01:16:05,294: WARNING/ForkPoolWorker-1] Starting summary generation...
+[2025-12-07 01:16:05,296: WARNING/ForkPoolWorker-1] Generating Summary using Ollama
+[2025-12-07 01:16:05,296: WARNING/ForkPoolWorker-1] Conversation length: 151
+[2025-12-07 01:16:05,296: WARNING/ForkPoolWorker-1] Generating MoM
+[2025-12-07 01:16:05,296: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:16:05,296: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:16:16,131: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:16:16,132: WARNING/ForkPoolWorker-1] Finished Generating MoM
+[2025-12-07 01:16:16,132: WARNING/ForkPoolWorker-1] Response length: 890
+[2025-12-07 01:16:16,132: WARNING/ForkPoolWorker-1] Summary generated successfully. Length: 890
+[2025-12-07 01:16:16,132: WARNING/ForkPoolWorker-1] Summary preview: ## Conversation Summary
+- The conversation is about setting up an **investment account** at a bank.
+  - The bank welcomes the customer and offers to assist with the account setup process.
+- To proceed...
+[2025-12-07 01:16:21,133: WARNING/ForkPoolWorker-1] Generating next steps recommendations...
+[2025-12-07 01:16:21,133: WARNING/ForkPoolWorker-1] Generating Recommendations using Ollama
+[2025-12-07 01:16:21,133: WARNING/ForkPoolWorker-1] Summary length: 890
+[2025-12-07 01:16:21,133: WARNING/ForkPoolWorker-1] Generating Recommendations
+[2025-12-07 01:16:21,133: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:16:21,133: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:16:31,511: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:16:31,511: WARNING/ForkPoolWorker-1] Finished Generating Recommendations
+[2025-12-07 01:16:31,511: WARNING/ForkPoolWorker-1] Response length: 1065
+[2025-12-07 01:16:31,512: WARNING/ForkPoolWorker-1] Next steps generated successfully. Length: 1065
+[2025-12-07 01:16:31,512: WARNING/ForkPoolWorker-1] Generating priority recommendations...
+[2025-12-07 01:16:31,512: WARNING/ForkPoolWorker-1] Generating Priority Recommendations using Ollama
+[2025-12-07 01:16:31,512: WARNING/ForkPoolWorker-1] Summary length: 890
+[2025-12-07 01:16:31,512: WARNING/ForkPoolWorker-1] Generating Priority Recommendations
+[2025-12-07 01:16:31,512: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:16:31,513: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:16:42,281: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:16:42,281: WARNING/ForkPoolWorker-1] Finished Generating Priority Recommendations
+[2025-12-07 01:16:42,281: WARNING/ForkPoolWorker-1] Response length: 827
+[2025-12-07 01:16:42,282: WARNING/ForkPoolWorker-1] Priority items generated successfully. Length: 827
+[2025-12-07 01:16:42,282: WARNING/ForkPoolWorker-1] All recommendations generated successfully!
+[2025-12-07 01:16:57,282: WARNING/ForkPoolWorker-1] Preparing final return...
+[2025-12-07 01:16:57,283: WARNING/ForkPoolWorker-1] Final result prepared. Summary length: 890, Recommendations length: 1065, Priority length: 827
+[2025-12-07 01:16:57,283: WARNING/ForkPoolWorker-1] Task completed successfully!
+[2025-12-07 01:16:57,283: INFO/ForkPoolWorker-1] Task tasks.process_audio[81208464-21ae-4273-a840-633c8cfebe6c] succeeded in 75.9379633210483s: {'summary': '## Conversation Summary
+- The conversation is about setting up an **investment account** at a bank.
+  - The bank welcomes the customer and offers to assist with the account setup process.
+- To proceed with the account setup, the bank needs to:
+  - Verify the customer\'s **identity**.
+  - Collect some **basic information** from the customer.
+## Key Points
+- The primary goal of the conversation is to **set up an investment account**.
+  - This involves verifying the customer\'s identity and gathering necessary information.
+- The bank is taking a **customer-centric approach** by offering assistance throughout the process.
+## Next Steps
+- The conversation will likely proceed with the customer providing the required **identification documents** and **personal details**.
+  - The bank will then use this information to verify the customer\'s identity and complete the account setup process.', 'recommendations': '## Action Items
+1. **Verification of Customer Identity**: The bank needs to verify the...', 'pri...', ...}
+[2025-12-07 01:16:57,286: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-07 01:17:07,286: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-07 01:17:07,286: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
+[2025-12-07 01:17:07,287: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-07 01:17:07,287: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-07 01:17:07,287: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-07 01:17:07,287: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-07 01:17:07,287: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:17:07,287: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
+[2025-12-07 01:17:07,288: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-07 01:17:07,288: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-07 01:17:07,288: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-07 01:17:07,288: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-07 01:17:07,288: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-07 01:17:07,289: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 86.97 GB free
+[2025-12-07 01:17:07,289: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-07 01:17:07,289: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-07 01:17:07,289: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-07 01:17:07,289: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:17:07,289: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:17:07,289: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-07 01:17:07,290: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-07 01:17:07,290: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-07 01:17:07,290: WARNING/ForkPoolWorker-1]        Used: 6.11 GB (6.6%)
+[2025-12-07 01:17:07,290: WARNING/ForkPoolWorker-1]        Free: 86.97 GB
+[2025-12-07 01:17:07,290: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-07 01:17:07,290: WARNING/ForkPoolWorker-1] [INFO] Temporarily renamed model.safetensors to force use of pytorch_model.bin
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-07 01:17:07,291: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:17:07,295: WARNING/ForkPoolWorker-1] Warning: Error loading with safetensors: Error no file named model.safetensors found in directory /data/scr/transcriptions/models/openai/whisper-large-v3.
+[2025-12-07 01:17:07,296: WARNING/ForkPoolWorker-1] Retrying with pytorch_model.bin...
+[2025-12-07 01:17:07,296: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path (with pytorch_model.bin): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:17:07,296: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:17:07,296: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:17:08,096: WARNING/ForkPoolWorker-1] Model loaded successfully with pytorch_model.bin
+[2025-12-07 01:17:08,096: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-07 01:17:08,096: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-07 01:17:08,096: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-07 01:17:08,096: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-07 01:17:08,637: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-07 01:17:08,637: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-07 01:17:08,637: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-07 01:17:08,644: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-07 01:17:08,644: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-07 01:17:08,644: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-07 01:17:08,644: WARNING/ForkPoolWorker-1] [INFO] Restored model.safetensors file
+[2025-12-07 01:17:08,644: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-07 01:17:08,644: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 86.97 GB free (used: 0.00 GB)
+[2025-12-07 01:17:08,644: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-07 01:17:08,646: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:17:08,646: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-07 01:17:08,646: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-07 01:17:08,646: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:17:08,646: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-07 01:17:08,646: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-07 01:17:08,646: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-07 01:17:08,850: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1]        Available memory: 86.97 GB
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1]        Usable memory: 81.97 GB
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1]        Max batch by memory: 163
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1]        Base batch: 64
+[2025-12-07 01:17:08,851: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
+[2025-12-07 01:17:08,852: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 86.97 GB free
+[2025-12-07 01:17:08,852: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav...
+[2025-12-07 01:17:08,852: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-07 01:17:08,854: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:17:08,854: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-07 01:17:08,854: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:17:08,854: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-07 01:17:08,858: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-07 01:17:08,859: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-07 01:17:08,878: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+Using `chunk_length_s` is very experimental with seq2seq models. The results will not necessarily be entirely accurate and will have caveats. More information: https://github.com/huggingface/transformers/pull/20104. Ignore this warning with pipeline(..., ignore_warning=True). To use Whisper for long-form transcription, use rather the model's `generate` method directly as the model relies on it's own chunking mechanism (cf. Whisper original paper, section 3.8. Long-form Transcription).
+[2025-12-07 01:17:08,886: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-07 01:17:08,886: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-07 01:17:09,901: WARNING/ForkPoolWorker-1] Finished Transcribing...
+[2025-12-07 01:17:09,901: WARNING/ForkPoolWorker-1] Transcription length: 190 characters
+[2025-12-07 01:17:09,901: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-07 01:17:10,091: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.95 GB free
+[2025-12-07 01:17:20,100: WARNING/ForkPoolWorker-1] Starting summary generation...
+[2025-12-07 01:17:20,102: WARNING/ForkPoolWorker-1] Generating Summary using Ollama
+[2025-12-07 01:17:20,102: WARNING/ForkPoolWorker-1] Conversation length: 190
+[2025-12-07 01:17:20,102: WARNING/ForkPoolWorker-1] Generating MoM
+[2025-12-07 01:17:20,102: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:17:20,102: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:17:35,150: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:17:35,150: WARNING/ForkPoolWorker-1] Finished Generating MoM
+[2025-12-07 01:17:35,151: WARNING/ForkPoolWorker-1] Response length: 1719
+[2025-12-07 01:17:35,151: WARNING/ForkPoolWorker-1] Summary generated successfully. Length: 1719
+[2025-12-07 01:17:35,151: WARNING/ForkPoolWorker-1] Summary preview: ## Conversation Summary
+- The conversation appears to be between a bank representative and a customer who is interested in opening a **business account**.
+  - The bank representative is guiding the cu...
+[2025-12-07 01:17:40,151: WARNING/ForkPoolWorker-1] Generating next steps recommendations...
+[2025-12-07 01:17:40,152: WARNING/ForkPoolWorker-1] Generating Recommendations using Ollama
+[2025-12-07 01:17:40,152: WARNING/ForkPoolWorker-1] Summary length: 1719
+[2025-12-07 01:17:40,152: WARNING/ForkPoolWorker-1] Generating Recommendations
+[2025-12-07 01:17:40,152: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:17:40,152: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:17:52,219: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:17:52,220: WARNING/ForkPoolWorker-1] Finished Generating Recommendations
+[2025-12-07 01:17:52,220: WARNING/ForkPoolWorker-1] Response length: 1070
+[2025-12-07 01:17:52,220: WARNING/ForkPoolWorker-1] Next steps generated successfully. Length: 1070
+[2025-12-07 01:17:52,221: WARNING/ForkPoolWorker-1] Generating priority recommendations...
+[2025-12-07 01:17:52,221: WARNING/ForkPoolWorker-1] Generating Priority Recommendations using Ollama
+[2025-12-07 01:17:52,221: WARNING/ForkPoolWorker-1] Summary length: 1719
+[2025-12-07 01:17:52,221: WARNING/ForkPoolWorker-1] Generating Priority Recommendations
+[2025-12-07 01:17:52,221: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:17:52,221: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:18:05,941: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:18:05,941: WARNING/ForkPoolWorker-1] Finished Generating Priority Recommendations
+[2025-12-07 01:18:05,941: WARNING/ForkPoolWorker-1] Response length: 834
+[2025-12-07 01:18:05,942: WARNING/ForkPoolWorker-1] Priority items generated successfully. Length: 834
+[2025-12-07 01:18:05,942: WARNING/ForkPoolWorker-1] All recommendations generated successfully!
+[2025-12-07 01:18:20,942: WARNING/ForkPoolWorker-1] Preparing final return...
+[2025-12-07 01:18:20,942: WARNING/ForkPoolWorker-1] Final result prepared. Summary length: 1719, Recommendations length: 1070, Priority length: 834
+[2025-12-07 01:18:20,943: WARNING/ForkPoolWorker-1] Task completed successfully!
+[2025-12-07 01:18:20,943: INFO/ForkPoolWorker-1] Task tasks.process_audio[22af4e7b-c507-4df5-ae67-1f8402d48a06] succeeded in 83.65776425600052s: {'summary': '## Conversation Summary
+- The conversation appears to be between a bank representative and a customer who is interested in opening a **business account**.
+  - The bank representative is guiding the customer through the process of setting up a **current account** for their commercial needs.
+  - The customer is advised to have their **commercial documents** ready, implying that these are necessary for the account opening process.
+
+## Key Points
+- **Account Type**: The conversation specifically mentions opening a **current account**, which suggests it\'s for business or commercial purposes.
+  - This implies the account will be used for regular transactions related to the customer\'s business.
+- **Documentation**: The bank requires the customer to have their **commercial documents** ready.
+  - These documents are likely necessary for verifying the business\'s identity and legitimacy.
+  - Examples of such documents might include business licenses, registration certificates, and tax identification...', , ...}
+[2025-12-07 01:18:20,946: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-07 01:18:30,946: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-07 01:18:30,946: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
+[2025-12-07 01:18:30,947: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-07 01:18:30,947: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-07 01:18:30,947: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-07 01:18:30,947: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-07 01:18:30,947: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:18:30,947: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
+[2025-12-07 01:18:30,947: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-07 01:18:30,948: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-07 01:18:30,948: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-07 01:18:30,948: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-07 01:18:30,948: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-07 01:18:30,949: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 86.95 GB free
+[2025-12-07 01:18:30,949: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-07 01:18:30,949: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-07 01:18:30,949: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-07 01:18:30,949: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:18:30,949: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:18:30,949: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-07 01:18:30,950: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-07 01:18:30,950: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-07 01:18:30,950: WARNING/ForkPoolWorker-1]        Used: 6.14 GB (6.6%)
+[2025-12-07 01:18:30,950: WARNING/ForkPoolWorker-1]        Free: 86.95 GB
+[2025-12-07 01:18:30,950: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-07 01:18:30,950: WARNING/ForkPoolWorker-1] [INFO] Temporarily renamed model.safetensors to force use of pytorch_model.bin
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-07 01:18:30,951: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:18:30,956: WARNING/ForkPoolWorker-1] Warning: Error loading with safetensors: Error no file named model.safetensors found in directory /data/scr/transcriptions/models/openai/whisper-large-v3.
+[2025-12-07 01:18:30,956: WARNING/ForkPoolWorker-1] Retrying with pytorch_model.bin...
+[2025-12-07 01:18:30,956: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path (with pytorch_model.bin): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-07 01:18:30,956: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-07 01:18:30,957: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-07 01:18:31,725: WARNING/ForkPoolWorker-1] Model loaded successfully with pytorch_model.bin
+[2025-12-07 01:18:31,725: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-07 01:18:31,725: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-07 01:18:31,725: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-07 01:18:31,725: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-07 01:18:32,260: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-07 01:18:32,260: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-07 01:18:32,260: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-07 01:18:32,267: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-07 01:18:32,267: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-07 01:18:32,268: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-07 01:18:32,268: WARNING/ForkPoolWorker-1] [INFO] Restored model.safetensors file
+[2025-12-07 01:18:32,268: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-07 01:18:32,268: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 86.95 GB free (used: 0.00 GB)
+[2025-12-07 01:18:32,268: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-07 01:18:32,270: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:18:32,270: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-07 01:18:32,270: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-07 01:18:32,270: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:18:32,270: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-07 01:18:32,270: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-07 01:18:32,270: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-07 01:18:32,470: WARNING/ForkPoolWorker-1] [INFO] Using forced_decoder_ids for English transcription
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1]        Available memory: 86.95 GB
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1]        Usable memory: 81.95 GB
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1]        Max batch by memory: 163
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1]        Base batch: 64
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1]        Using batch_size=64 (GPUs: 1)
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 86.95 GB free
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav...
+[2025-12-07 01:18:32,471: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-07 01:18:32,473: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-07 01:18:32,473: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-07 01:18:32,473: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-07 01:18:32,473: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-07 01:18:32,476: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-07 01:18:32,477: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-07 01:18:32,494: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+Using `chunk_length_s` is very experimental with seq2seq models. The results will not necessarily be entirely accurate and will have caveats. More information: https://github.com/huggingface/transformers/pull/20104. Ignore this warning with pipeline(..., ignore_warning=True). To use Whisper for long-form transcription, use rather the model's `generate` method directly as the model relies on it's own chunking mechanism (cf. Whisper original paper, section 3.8. Long-form Transcription).
+[2025-12-07 01:18:32,501: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-07 01:18:32,501: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-07 01:18:33,255: WARNING/ForkPoolWorker-1] Finished Transcribing...
+[2025-12-07 01:18:33,255: WARNING/ForkPoolWorker-1] Transcription length: 153 characters
+[2025-12-07 01:18:33,255: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-07 01:18:33,396: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.94 GB free
+[2025-12-07 01:18:43,404: WARNING/ForkPoolWorker-1] Starting summary generation...
+[2025-12-07 01:18:43,405: WARNING/ForkPoolWorker-1] Generating Summary using Ollama
+[2025-12-07 01:18:43,405: WARNING/ForkPoolWorker-1] Conversation length: 153
+[2025-12-07 01:18:43,406: WARNING/ForkPoolWorker-1] Generating MoM
+[2025-12-07 01:18:43,406: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:18:43,406: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:18:57,906: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:18:57,906: WARNING/ForkPoolWorker-1] Finished Generating MoM
+[2025-12-07 01:18:57,906: WARNING/ForkPoolWorker-1] Response length: 1403
+[2025-12-07 01:18:57,907: WARNING/ForkPoolWorker-1] Summary generated successfully. Length: 1403
+[2025-12-07 01:18:57,907: WARNING/ForkPoolWorker-1] Summary preview: ## Conversation Summary
+- The conversation is about **compliance procedures** that require the collection of certain information.
+  - This information includes the individual's **tax identification nu...
+[2025-12-07 01:19:02,907: WARNING/ForkPoolWorker-1] Generating next steps recommendations...
+[2025-12-07 01:19:02,907: WARNING/ForkPoolWorker-1] Generating Recommendations using Ollama
+[2025-12-07 01:19:02,907: WARNING/ForkPoolWorker-1] Summary length: 1403
+[2025-12-07 01:19:02,907: WARNING/ForkPoolWorker-1] Generating Recommendations
+[2025-12-07 01:19:02,907: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:19:02,907: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:19:15,628: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:19:15,628: WARNING/ForkPoolWorker-1] Finished Generating Recommendations
+[2025-12-07 01:19:15,629: WARNING/ForkPoolWorker-1] Response length: 1128
+[2025-12-07 01:19:15,629: WARNING/ForkPoolWorker-1] Next steps generated successfully. Length: 1128
+[2025-12-07 01:19:15,629: WARNING/ForkPoolWorker-1] Generating priority recommendations...
+[2025-12-07 01:19:15,629: WARNING/ForkPoolWorker-1] Generating Priority Recommendations using Ollama
+[2025-12-07 01:19:15,629: WARNING/ForkPoolWorker-1] Summary length: 1403
+[2025-12-07 01:19:15,629: WARNING/ForkPoolWorker-1] Generating Priority Recommendations
+[2025-12-07 01:19:15,629: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-07 01:19:15,630: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-07 01:19:26,245: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-07 01:19:26,246: WARNING/ForkPoolWorker-1] Finished Generating Priority Recommendations
+[2025-12-07 01:19:26,246: WARNING/ForkPoolWorker-1] Response length: 789
+[2025-12-07 01:19:26,247: WARNING/ForkPoolWorker-1] Priority items generated successfully. Length: 789
+[2025-12-07 01:19:26,247: WARNING/ForkPoolWorker-1] All recommendations generated successfully!
+[2025-12-07 01:19:41,247: WARNING/ForkPoolWorker-1] Preparing final return...
+[2025-12-07 01:19:41,248: WARNING/ForkPoolWorker-1] Final result prepared. Summary length: 1403, Recommendations length: 1128, Priority length: 789
+[2025-12-07 01:19:41,248: WARNING/ForkPoolWorker-1] Task completed successfully!
+[2025-12-07 01:19:41,248: INFO/ForkPoolWorker-1] Task tasks.process_audio[6774937d-e62f-41c2-8c46-1ce675b7ce4c] succeeded in 80.30284646403743s: {'summary': '## Conversation Summary
+- The conversation is about **compliance procedures** that require the collection of certain information.
+  - This information includes the individual\'s **tax identification number**.
+  - The purpose of collecting this information is to **verify tax status**.
+- The collection of this information is **mandatory by law**.
+  - It implies that there are **legal requirements** that must be fulfilled.
+  - The entity initiating the conversation is likely a business or organization that needs to comply with these laws.
+
+## Key Points
+- **Tax Identification Number**: This is a critical piece of information required for compliance.
+  - It suggests that the conversation is taking place in a context where **tax obligations** need to be assessed or confirmed.
+- **Verification of Tax Status**: This process is essential for ensuring that all parties involved are compliant with relevant tax laws.
+  - It may involve checking the individual\'s or entity\'s status with the appropriate **tax...', ...}
