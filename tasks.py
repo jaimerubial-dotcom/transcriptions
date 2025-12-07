@@ -31,6 +31,8 @@ from speech import get_speech_transcription
 from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
 import time
+from pathlib import Path
+from datetime import datetime
 
 # Intentar obtener la instancia de Celery actual
 # Si no existe (cuando se usa desde process_mock_audios.py), crear una nueva
@@ -212,8 +214,114 @@ def process_audio(self, audio_path, filename):
         'audio_filename': filename
     }
     print(f"Final result prepared. Summary length: {len(minutes_of_meeting)}, Recommendations length: {len(next_steps)}, Priority length: {len(priority_items)}")
+    
+    # Guardar resultados en disco
+    try:
+        save_results_to_disk(
+            audio_path=audio_path,
+            filename=filename,
+            transcription=text,
+            summary=minutes_of_meeting,
+            recommendations=next_steps,
+            priority_items=priority_items
+        )
+        print("Results saved to disk successfully!")
+    except Exception as e:
+        print(f"Error saving results to disk: {e}")
+        print(f"Full error details: {str(e)}")
+        # Continuar aunque falle el guardado
+    
     print("Task completed successfully!")
     return result
+
+
+def save_results_to_disk(audio_path, filename, transcription, summary, recommendations, priority_items):
+    """
+    Guarda todos los resultados del procesamiento en un archivo Markdown.
+    
+    Args:
+        audio_path: Ruta del archivo de audio procesado
+        filename: Nombre del archivo de audio
+        transcription: Texto transcrito del audio
+        summary: Resumen generado por Ollama
+        recommendations: Recomendaciones generadas por Ollama
+        priority_items: Items prioritarios generados por Ollama
+    """
+    from config import get_config
+    
+    config = get_config()
+    results_dir = config.results_directory
+    
+    # Crear directorio si no existe
+    results_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Generar nombre de archivo basado en el nombre del audio
+    # Remover extensión y agregar timestamp
+    audio_name = Path(filename).stem
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_filename = f"{audio_name}_{timestamp}.md"
+    output_path = results_dir / output_filename
+    
+    # Formatear fecha y hora para mostrar
+    processed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    # Generar contenido Markdown
+    markdown_content = f"""# Meeting Transcription and Analysis
+
+## Metadata
+
+- **Audio File**: `{filename}`
+- **Audio Path**: `{audio_path}`
+- **Processed At**: {processed_at}
+- **Timestamp**: {timestamp}
+
+---
+
+## Transcription
+
+*Source: Whisper (speech.py)*  
+*Length: {len(transcription)} characters*
+
+{transcription}
+
+---
+
+## Summary
+
+*Source: Ollama (summary.py)*  
+*Length: {len(summary)} characters*
+
+{summary}
+
+---
+
+## Recommendations
+
+*Source: Ollama (recommendations.py)*  
+*Length: {len(recommendations)} characters*
+
+{recommendations}
+
+---
+
+## Priority Items
+
+*Source: Ollama (recommendations.py)*  
+*Length: {len(priority_items)} characters*
+
+{priority_items}
+
+---
+
+*Generated automatically by the meetings processing system*
+"""
+    
+    # Guardar en formato Markdown
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write(markdown_content)
+    
+    print(f"Results saved to: {output_path}")
+    return output_path
 
 
     #return {'summary': minutes_of_meeting, 'audio_path': audio_path, 'audio_filename': filename}

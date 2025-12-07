@@ -191,6 +191,12 @@ class Config:
         path = self._config.get('paths', {}).get('audios', 'mock_data/audios')
         return self._base_directory / path
     
+    @property
+    def results_directory(self) -> Path:
+        """Directorio para guardar resultados de procesamiento"""
+        path = self._config.get('paths', {}).get('results', 'data/results')
+        return self._root_directory / path
+    
     # ========================================================================
     # Propiedades de modelos
     # ========================================================================
