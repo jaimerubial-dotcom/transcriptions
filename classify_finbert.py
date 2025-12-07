@@ -1,0 +1,258 @@
+"""
+Clasificación de transcripciones usando FinBERT con fine-tuning para categorías bancarias.
+
+FinBERT es un modelo BERT pre-entrenado en textos financieros que puede ser
+fine-tuneado para clasificación de texto específica del sector bancario.
+
+Este módulo soporta:
+1. Uso directo de FinBERT pre-entrenado (sentimiento financiero)
+2. Fine-tuning de FinBERT para nuestras categorías bancarias específicas
+3. Clasificación con modelo fine-tuneado
+"""
+
+import torch
+import torch.nn.functional as F
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline
+from pathlib import Path
+import sys
+import os
+from config import get_config
+
+# Configuración global (se carga desde config.py)
+_config = None
+
+# Modelo y pipeline globales para evitar recargar en cada llamada
+_finbert_model = None
+_finbert_tokenizer = None
+_finbert_pipeline = None
+
+
+def _get_config():
+    """Obtiene la configuración centralizada"""
+    global _config
+    if _config is None:
+        _config = get_config()
+    return _config
+
+
+def _load_finbert_model():
+    """
+    Carga el modelo FinBERT con lazy loading.
+    
+    Si existe un modelo fine-tuneado en la ruta configurada, lo carga.
+    Si no, carga el modelo base de FinBERT.
+    
+    Returns:
+        tuple: (model, tokenizer, pipeline, is_finetuned)
+    """
+    global _finbert_model, _finbert_tokenizer, _finbert_pipeline
+    
+    config = _get_config()
+    finbert_model_path = config.finbert_model_path
+    finbert_base_model = config.finbert_base_model
+    
+    # Verificar si existe modelo fine-tuneado
+    model_path_str = None
+    is_finetuned = False
+    
+    if finbert_model_path and finbert_model_path.exists():
+        # Usar modelo fine-tuneado local
+        model_path_str = str(finbert_model_path.resolve())
+        is_finetuned = True
+        print(f"[FINBERT] Loading fine-tuned model from: {model_path_str}")
+    else:
+        # Usar modelo base de HuggingFace
+        model_path_str = finbert_base_model
+        is_finetuned = False
+        print(f"[FINBERT] Loading base model from HuggingFace: {model_path_str}")
+    
+    sys.stdout.flush()
+    
+    # Si ya está cargado y es el mismo modelo, retornar
+    if _finbert_pipeline is not None:
+        return _finbert_model, _finbert_tokenizer, _finbert_pipeline, is_finetuned
+    
+    try:
+        # Cargar tokenizer
+        if is_finetuned:
+            _finbert_tokenizer = AutoTokenizer.from_pretrained(
+                model_path_str,
+                local_files_only=True
+            )
+        else:
+            _finbert_tokenizer = AutoTokenizer.from_pretrained(
+                model_path_str,
+                local_files_only=False
+            )
+        
+        # Cargar modelo
+        if is_finetuned:
+            _finbert_model = AutoModelForSequenceClassification.from_pretrained(
+                model_path_str,
+                local_files_only=True
+            )
+        else:
+            _finbert_model = AutoModelForSequenceClassification.from_pretrained(
+                model_path_str,
+                local_files_only=False
+            )
+        
+        # Mover modelo a GPU si está disponible
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        if torch.cuda.is_available():
+            print(f"[FINBERT] Moving model to GPU: {torch.cuda.current_device()}")
+            sys.stdout.flush()
+            _finbert_model = _finbert_model.to(device)
+            _finbert_model.eval()
+        
+        # Crear pipeline de clasificación
+        _finbert_pipeline = pipeline(
+            "text-classification",
+            model=_finbert_model,
+            tokenizer=_finbert_tokenizer,
+            device=0 if torch.cuda.is_available() else -1,
+            return_all_scores=True  # Retornar scores de todas las clases
+        )
+        
+        print(f"[FINBERT] Model loaded successfully on {device} (fine-tuned: {is_finetuned})")
+        sys.stdout.flush()
+        
+        return _finbert_model, _finbert_tokenizer, _finbert_pipeline, is_finetuned
+        
+    except Exception as e:
+        print(f"[FINBERT] ERROR loading model: {e}")
+        import traceback
+        traceback.print_exc()
+        raise
+
+
+def classify_transcription(transcription_text):
+    """
+    Clasifica una transcripción usando FinBERT (fine-tuneado o base).
+    
+    Args:
+        transcription_text (str): Texto de la transcripción a clasificar
+        
+    Returns:
+        dict: Diccionario con la clasificación y scores:
+            {
+                'label': 'categoria_mas_probable',
+                'score': 0.95,
+                'all_scores': {
+                    'account inquiry': 0.15,
+                    'transaction dispute': 0.10,
+                    ...
+                },
+                'confidence': 'high|medium|low',
+                'model_type': 'finbert_finetuned' | 'finbert_base'
+            }
+    """
+    if not transcription_text or len(transcription_text.strip()) == 0:
+        print("[FINBERT] WARNING: Empty transcription, cannot classify")
+        return {
+            'label': 'unknown',
+            'score': 0.0,
+            'all_scores': {},
+            'confidence': 'low',
+            'model_type': 'finbert_base'
+        }
+    
+    print(f"[FINBERT] Classifying transcription (length: {len(transcription_text)} chars)")
+    print(f"[FINBERT] Transcription preview: {transcription_text[:200]}...")
+    sys.stdout.flush()
+    
+    try:
+        # Cargar modelo
+        model, tokenizer, pipeline_obj, is_finetuned = _load_finbert_model()
+        
+        config = _get_config()
+        labels = config.classification_labels
+        confidence_thresholds = config.classification_confidence_thresholds
+        
+        # Realizar clasificación
+        # El pipeline retorna una lista de diccionarios con scores para cada clase
+        results = pipeline_obj(transcription_text)
+        
+        # Convertir resultados a formato estándar
+        # results es una lista de [{'label': 'label1', 'score': 0.5}, ...]
+        all_scores = {item['label']: item['score'] for item in results}
+        
+        # Obtener la etiqueta con mayor score
+        best_result = max(results, key=lambda x: x['score'])
+        label = best_result['label']
+        score = best_result['score']
+        
+        # Determinar nivel de confianza
+        high_threshold = confidence_thresholds.get('high', 0.65)
+        medium_threshold = confidence_thresholds.get('medium', 0.45)
+        
+        if score >= high_threshold:
+            confidence = 'high'
+        elif score >= medium_threshold:
+            confidence = 'medium'
+        else:
+            confidence = 'low'
+        
+        print(f"[FINBERT] Classification result:")
+        print(f"[FINBERT]   Label: {label}")
+        print(f"[FINBERT]   Score: {score:.4f}")
+        print(f"[FINBERT]   Confidence: {confidence}")
+        print(f"[FINBERT]   Model type: {'fine-tuned' if is_finetuned else 'base'}")
+        print(f"[FINBERT]   All scores: {all_scores}")
+        sys.stdout.flush()
+        
+        return {
+            'label': label,
+            'score': score,
+            'all_scores': all_scores,
+            'confidence': confidence,
+            'model_type': 'finbert_finetuned' if is_finetuned else 'finbert_base',
+            'description': config.classification_label_descriptions.get(label, '')
+        }
+        
+    except Exception as e:
+        print(f"[FINBERT] ERROR during classification: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.stdout.flush()
+        return {
+            'label': 'unknown',
+            'score': 0.0,
+            'all_scores': {},
+            'confidence': 'low',
+            'model_type': 'finbert_base',
+            'error': str(e)
+        }
+
+
+def get_classification_summary(classification_result):
+    """
+    Genera un resumen legible de la clasificación FinBERT.
+    
+    Args:
+        classification_result (dict): Resultado de classify_transcription
+        
+    Returns:
+        str: Resumen formateado de la clasificación
+    """
+    label = classification_result.get('label', 'unknown')
+    score = classification_result.get('score', 0.0)
+    confidence = classification_result.get('confidence', 'low')
+    model_type = classification_result.get('model_type', 'finbert_base')
+    description = classification_result.get('description', '')
+    
+    summary = f"**Category**: {label}\n"
+    summary += f"**Confidence**: {confidence} ({score:.2%})\n"
+    summary += f"**Model**: FinBERT ({'Fine-tuned' if 'finetuned' in model_type else 'Base'})\n"
+    if description:
+        summary += f"**Description**: {description}\n"
+    
+    # Agregar top 3 scores si hay múltiples categorías
+    all_scores = classification_result.get('all_scores', {})
+    if len(all_scores) > 1:
+        sorted_scores = sorted(all_scores.items(), key=lambda x: x[1], reverse=True)
+        summary += f"\n**Top 3 Categories**:\n"
+        for i, (cat, scr) in enumerate(sorted_scores[:3], 1):
+            summary += f"{i}. {cat}: {scr:.2%}\n"
+    
+    return summary

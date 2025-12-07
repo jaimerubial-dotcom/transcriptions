@@ -5,13 +5,21 @@ Este módulo clasifica las transcripciones de audio en categorías predefinidas
 usando un modelo de clasificación zero-shot, lo que permite categorizar
 sin necesidad de entrenamiento previo.
 
+Este módulo actúa como wrapper que puede usar:
+- bart-large-mnli (zero-shot) - por defecto
+- FinBERT (fine-tuneado o base) - si se configura
+
 Categorías disponibles:
-- activity report
-- operational risk
-- support
-- money transfer
-- new client onboarding
-- private conversation
+- account inquiry and balance check
+- transaction dispute and investigation
+- fraud alert and security incident
+- wire transfer and payment processing
+- new account opening and KYC documentation
+- loan application and credit services
+- investment advisory and portfolio management
+- card services and ATM issues
+- regulatory compliance and documentation
+- private personal conversation
 """
 
 import torch
@@ -132,6 +140,10 @@ def classify_transcription(transcription_text):
     """
     Clasifica una transcripción en una de las categorías predefinidas.
     
+    Este wrapper selecciona automáticamente el modelo según la configuración:
+    - 'zero-shot' o 'bart-mnli': usa bart-large-mnli (zero-shot)
+    - 'finbert': usa FinBERT (fine-tuneado si está disponible, sino base)
+    
     Args:
         transcription_text (str): Texto de la transcripción a clasificar
         
@@ -141,11 +153,12 @@ def classify_transcription(transcription_text):
                 'label': 'categoria_mas_probable',
                 'score': 0.95,
                 'all_scores': {
-                    'activity report': 0.15,
-                    'operational risk': 0.10,
+                    'account inquiry': 0.15,
+                    'transaction dispute': 0.10,
                     ...
                 },
-                'confidence': 'high|medium|low'
+                'confidence': 'high|medium|low',
+                'model_type': 'zero-shot' | 'finbert_finetuned' | 'finbert_base'
             }
     """
     if not transcription_text or len(transcription_text.strip()) == 0:
@@ -154,84 +167,104 @@ def classify_transcription(transcription_text):
             'label': 'unknown',
             'score': 0.0,
             'all_scores': {},
-            'confidence': 'low'
-        }
-    
-    print(f"[CLASSIFY] Classifying transcription (length: {len(transcription_text)} chars)")
-    print(f"[CLASSIFY] Transcription preview: {transcription_text[:200]}...")
-    sys.stdout.flush()
-    
-    try:
-        # Cargar modelo si no está cargado
-        model, tokenizer, pipeline_obj = _load_classifier_model()
-        
-        # Obtener configuración desde config.py
-        config = _get_config()
-        candidate_labels = config.classification_labels.copy()
-        label_descriptions = config.classification_label_descriptions
-        confidence_thresholds = config.classification_confidence_thresholds
-        
-        # Para bart-large-mnli, podemos usar las descripciones como hipótesis
-        # pero el modelo funciona mejor con etiquetas simples
-        # Usaremos las etiquetas directamente y confiaremos en el contexto del texto
-        
-        print(f"[CLASSIFY] Classifying with {len(candidate_labels)} categories")
-        sys.stdout.flush()
-        
-        # Realizar clasificación zero-shot
-        # El modelo devuelve scores para cada etiqueta
-        result = pipeline_obj(
-            transcription_text,
-            candidate_labels=candidate_labels,
-            multi_label=False  # Solo una etiqueta por transcripción
-        )
-        
-        # Extraer la etiqueta con mayor score
-        label = result['labels'][0]
-        score = result['scores'][0]
-        
-        # Crear diccionario con todos los scores
-        all_scores = dict(zip(result['labels'], result['scores']))
-        
-        # Determinar nivel de confianza usando umbrales de configuración
-        high_threshold = confidence_thresholds.get('high', 0.7)
-        medium_threshold = confidence_thresholds.get('medium', 0.5)
-        
-        if score >= high_threshold:
-            confidence = 'high'
-        elif score >= medium_threshold:
-            confidence = 'medium'
-        else:
-            confidence = 'low'
-        
-        print(f"[CLASSIFY] Classification result:")
-        print(f"[CLASSIFY]   Label: {label}")
-        print(f"[CLASSIFY]   Score: {score:.4f}")
-        print(f"[CLASSIFY]   Confidence: {confidence}")
-        print(f"[CLASSIFY]   All scores: {all_scores}")
-        sys.stdout.flush()
-        
-        return {
-            'label': label,
-            'score': score,
-            'all_scores': all_scores,
-            'confidence': confidence,
-            'description': label_descriptions.get(label, '')
-        }
-        
-    except Exception as e:
-        print(f"[CLASSIFY] ERROR during classification: {e}")
-        import traceback
-        traceback.print_exc()
-        sys.stdout.flush()
-        # Retornar clasificación por defecto en caso de error
-        return {
-            'label': 'unknown',
-            'score': 0.0,
-            'all_scores': {},
             'confidence': 'low',
-            'error': str(e)
+            'model_type': 'unknown'
         }
+    
+    # Obtener configuración para determinar qué modelo usar
+    config = _get_config()
+    classification_method = config.classification_method.lower()
+    
+    # Seleccionar modelo según configuración
+    if classification_method in ['finbert', 'finbert_finetuned', 'finbert_base']:
+        # Usar FinBERT
+        try:
+            from classify_finbert import classify_transcription as finbert_classify
+            result = finbert_classify(transcription_text)
+            return result
+        except ImportError:
+            print("[CLASSIFY] WARNING: FinBERT module not found, falling back to zero-shot")
+            classification_method = 'zero-shot'
+        except Exception as e:
+            print(f"[CLASSIFY] ERROR with FinBERT, falling back to zero-shot: {e}")
+            classification_method = 'zero-shot'
+    
+    # Usar zero-shot (bart-large-mnli) por defecto o como fallback
+    if classification_method in ['zero-shot', 'bart-mnli', 'default', '']:
+        print(f"[CLASSIFY] Using zero-shot classification (bart-large-mnli)")
+        print(f"[CLASSIFY] Classifying transcription (length: {len(transcription_text)} chars)")
+        print(f"[CLASSIFY] Transcription preview: {transcription_text[:200]}...")
+        sys.stdout.flush()
+        
+        try:
+            # Cargar modelo si no está cargado
+            model, tokenizer, pipeline_obj = _load_classifier_model()
+            
+            candidate_labels = config.classification_labels.copy()
+            label_descriptions = config.classification_label_descriptions
+            confidence_thresholds = config.classification_confidence_thresholds
+            
+            print(f"[CLASSIFY] Classifying with {len(candidate_labels)} categories")
+            sys.stdout.flush()
+            
+            # Realizar clasificación zero-shot
+            result = pipeline_obj(
+                transcription_text,
+                candidate_labels=candidate_labels,
+                multi_label=False
+            )
+            
+            # Extraer la etiqueta con mayor score
+            label = result['labels'][0]
+            score = result['scores'][0]
+            
+            # Crear diccionario con todos los scores
+            all_scores = dict(zip(result['labels'], result['scores']))
+            
+            # Determinar nivel de confianza
+            high_threshold = confidence_thresholds.get('high', 0.65)
+            medium_threshold = confidence_thresholds.get('medium', 0.45)
+            
+            if score >= high_threshold:
+                confidence = 'high'
+            elif score >= medium_threshold:
+                confidence = 'medium'
+            else:
+                confidence = 'low'
+            
+            print(f"[CLASSIFY] Classification result:")
+            print(f"[CLASSIFY]   Label: {label}")
+            print(f"[CLASSIFY]   Score: {score:.4f}")
+            print(f"[CLASSIFY]   Confidence: {confidence}")
+            print(f"[CLASSIFY]   All scores: {all_scores}")
+            sys.stdout.flush()
+            
+            return {
+                'label': label,
+                'score': score,
+                'all_scores': all_scores,
+                'confidence': confidence,
+                'description': label_descriptions.get(label, ''),
+                'model_type': 'zero-shot'
+            }
+            
+        except Exception as e:
+            print(f"[CLASSIFY] ERROR during zero-shot classification: {e}")
+            import traceback
+            traceback.print_exc()
+            sys.stdout.flush()
+            return {
+                'label': 'unknown',
+                'score': 0.0,
+                'all_scores': {},
+                'confidence': 'low',
+                'model_type': 'zero-shot',
+                'error': str(e)
+            }
+    
+    # Si no se reconoce el método, usar zero-shot
+    print(f"[CLASSIFY] WARNING: Unknown classification method '{classification_method}', using zero-shot")
+    return classify_transcription(transcription_text)
 
 
 def get_classification_summary(classification_result):

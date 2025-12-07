@@ -30,7 +30,13 @@
       "default": "openai/whisper-large-v3"
     },
     "classification": {
+      "method": "zero-shot",
       "model_path": "/data/scr/transcriptions/models/bart-large-mnli",
+      "finbert": {
+        "base_model": "ProsusAI/finbert",
+        "model_path": "/data/scr/transcriptions/models/finbert-finetuned",
+        "use_finetuned": true
+      },
       "labels": [
         "account inquiry and balance check",
         "transaction dispute and investigation",

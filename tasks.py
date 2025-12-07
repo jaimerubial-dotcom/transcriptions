@@ -147,8 +147,9 @@ def process_audio(self, audio_path, filename):
         classification_label = classification_result.get('label', 'unknown')
         classification_score = classification_result.get('score', 0.0)
         classification_confidence = classification_result.get('confidence', 'low')
+        classification_model_type = classification_result.get('model_type', 'zero-shot')
         
-        print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f})")
+        print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f}, model: {classification_model_type})")
     except Exception as e:
         print(f"[TASKS] ERROR in classification: {e}")
         import traceback
@@ -159,11 +160,13 @@ def process_audio(self, audio_path, filename):
             'score': 0.0,
             'all_scores': {},
             'confidence': 'low',
+            'model_type': 'unknown',
             'error': str(e)
         }
         classification_label = 'unknown'
         classification_score = 0.0
         classification_confidence = 'low'
+        classification_model_type = 'unknown'
         print(f"[TASKS] Using default classification due to error")
     
     self.update_state(state='PROGRESS', meta={
@@ -351,7 +354,17 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         classification_score = classification_result.get('score', 0.0)
         classification_confidence = classification_result.get('confidence', 'low')
         classification_description = classification_result.get('description', '')
-        classification_summary = get_classification_summary(classification_result)
+        # Obtener summary de clasificación (compatible con ambos modelos)
+        try:
+            from classify_finbert import get_classification_summary as finbert_get_summary
+            # Intentar usar el summary específico del modelo
+            if classification_model_type.startswith('finbert'):
+                classification_summary = finbert_get_summary(classification_result)
+            else:
+                classification_summary = get_classification_summary(classification_result)
+        except ImportError:
+            # Si no está disponible FinBERT, usar el summary estándar
+            classification_summary = get_classification_summary(classification_result)
         
         # Generar contenido Markdown
         # IMPORTANTE: Usar el texto completo sin truncar
@@ -368,7 +381,7 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 
 ## Classification
 
-*Source: BART-large-MNLI Zero-Shot Classifier (classify_transcription.py)*
+*Source: {classification_model_type} (classify_transcription.py)*
 
 {classification_summary}
 
