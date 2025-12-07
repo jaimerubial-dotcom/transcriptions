@@ -620,6 +620,11 @@ def get_speech_transcription(audio_path):
             model_path_str,  # Usar ruta absoluta normalizada
             local_files_only=True  # Forzar que use solo archivos locales
         )
+        # Configurar feature_extractor para usar return_attention_mask en lugar de return_token_timestamps (deprecated)
+        if hasattr(processor, 'feature_extractor'):
+            # Establecer return_attention_mask=True para evitar el warning de return_token_timestamps
+            processor.feature_extractor.return_attention_mask = True
+            print(f"[INFO] Configured feature_extractor to use return_attention_mask=True (replaces deprecated return_token_timestamps)")
     except Exception as e:
         print(f"Error loading processor: {e}")
         print(f"Model path used: {model_path_str}")
@@ -821,6 +826,13 @@ def get_speech_transcription(audio_path):
         else:
             # Método moderno recomendado: usar language y task directamente
             generate_kwargs = {"language": "en", "task": "transcribe"}
+        
+        # Asegurar que el feature_extractor use return_attention_mask en lugar de return_token_timestamps
+        if hasattr(processor, 'feature_extractor'):
+            processor.feature_extractor.return_attention_mask = True
+            # Deshabilitar return_token_timestamps si existe (deprecated)
+            if hasattr(processor.feature_extractor, 'return_token_timestamps'):
+                processor.feature_extractor.return_token_timestamps = False
         
         speech_pipeline = pipeline(
             "automatic-speech-recognition",
