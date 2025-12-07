@@ -563,6 +563,25 @@ class Config:
         return default_options
     
     # ========================================================================
+    # Propiedades de Pyannote (Diarización)
+    # ========================================================================
+    
+    @property
+    def pyannote_model_name(self) -> str:
+        """Nombre del modelo de pyannote para diarización"""
+        return self._config.get('pyannote', {}).get('model_name', 'pyannote/speaker-diarization-3.1')
+    
+    @property
+    def pyannote_huggingface_token(self) -> str:
+        """Token de HuggingFace para acceder a modelos de pyannote"""
+        return self._config.get('pyannote', {}).get('huggingface_token', '')
+    
+    @property
+    def use_diarization(self) -> bool:
+        """Si usar diarización de hablantes"""
+        return self._config.get('pyannote', {}).get('enabled', True)
+    
+    # ========================================================================
     # Métodos helper para compatibilidad con código existente
     # ========================================================================
     

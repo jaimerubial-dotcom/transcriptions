@@ -3,19 +3,27 @@ import requests
 import json
 from config import get_config
 
-def get_minutes_of_meeting(conversation):
-    """Generate meeting summary using Ollama with centralized configuration"""
+def get_minutes_of_meeting(conversation, speaker_note=""):
+    """
+    Generate meeting summary using Ollama with centralized configuration
+    
+    Args:
+        conversation (str): Texto de la conversación a resumir
+        speaker_note (str, optional): Nota sobre los hablantes (de diarización)
+    """
     config = get_config()
     
     print(f"Generating Summary using Ollama")
     print(f"Conversation length: {len(conversation)}")
+    if speaker_note:
+        print(f"Speaker information available: {speaker_note[:100]}...")
     
     prompt = """<|user|>The conversation is given below:
 ======
 {conversation}
 ======
 
-You are provided with the above conversation without any speaker labels. Develop a comprehensive summary points using the the following Instructions given below.
+You are provided with the above conversation. {speaker_note}Develop a comprehensive summary points using the the following Instructions given below.
 
 ### Instructions Begin ###
 1. You will analyse the part of conversation and provide me comprehensive summary in bullet points.
@@ -37,7 +45,7 @@ Generate a comprehensive bullet point based summary using the above conversation
     
     data = {
         "model": model,
-        "prompt": prompt.format(conversation=conversation),
+        "prompt": prompt.format(conversation=conversation, speaker_note=speaker_note),
         "stream": False,
         "options": options
     }

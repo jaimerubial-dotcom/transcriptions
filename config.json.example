@@ -157,5 +157,11 @@
       "num_predict": 4096,
       "stop": ["<|end|>"]
     }
+  },
+  "pyannote": {
+    "_comment": "Configuración de pyannote.audio para diarización de hablantes",
+    "model_name": "pyannote/speaker-diarization-3.1",
+    "huggingface_token": "",
+    "_note": "Necesitas un token de HuggingFace para acceder a los modelos de pyannote. Obtén uno en https://huggingface.co/settings/tokens y acepta los términos en https://huggingface.co/pyannote/speaker-diarization-3.1"
   }
 }

@@ -157,5 +157,10 @@
       "num_predict": 4096,
       "stop": ["<|end|>"]
     }
+  },
+  "pyannote": {
+    "model_name": "pyannote/speaker-diarization-3.1",
+    "huggingface_token": "",
+    "enabled": true
   }
 }

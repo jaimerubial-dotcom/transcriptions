@@ -854,29 +854,52 @@ def get_speech_transcription(audio_path):
             warnings.filterwarnings("ignore", message=".*return_token_timestamps.*deprecated.*")
             warnings.filterwarnings("ignore", message=".*WhisperFeatureExtractor.*return_token_timestamps.*")
             
+            # Configurar chunk_length_s para manejar audios largos (>30 segundos)
+            # Whisper procesa hasta 30 segundos por chunk (3000 mel features)
+            # Para audios más largos, necesitamos chunking automático
+            # chunk_length_s=30 divide el audio en chunks de 30s y los procesa secuencialmente
+            # Esto mantiene la calidad sin perder información
+            chunk_length_s = 30  # 30 segundos por chunk (límite de Whisper)
+            
             speech_pipeline = pipeline(
                 "automatic-speech-recognition",
                 model=model,  # Modelo ya cargado (ahora en float32)
                 tokenizer=processor.tokenizer,
                 feature_extractor=processor.feature_extractor,
                 max_new_tokens=444,  # Reducido de 448 a 444 para dejar espacio para tokens especiales (4 tokens)
-                # chunk_length_s eliminado: Whisper maneja el chunking automáticamente según su paper
+                chunk_length_s=chunk_length_s,  # Chunking automático para audios largos
                 batch_size=batch_size,
                 device=running_device,
                 dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
                 generate_kwargs=generate_kwargs,
                 ignore_warning=True  # Suprimir warnings experimentales para logs más limpios
             )
+            print(f"[DEBUG] Pipeline configured with chunk_length_s={chunk_length_s} for long audio support", flush=True)
         print(f"[DEBUG] Pipeline created successfully with torch_dtype={torch_dtype}", flush=True)
         sys.stdout.flush()
         
+        # Verificar duración del audio para logging
+        try:
+            import librosa
+            audio_duration = librosa.get_duration(path=audio_path)
+            print(f"[DEBUG] Audio duration: {audio_duration:.2f} seconds ({audio_duration/60:.2f} minutes)", flush=True)
+            if audio_duration > 30:
+                print(f"[DEBUG] Long audio detected (>30s), using chunking with chunk_length_s=30", flush=True)
+        except Exception as e:
+            print(f"[DEBUG] Could not determine audio duration: {e}", flush=True)
+        
         # Transcribir usando el pipeline
+        # Para audios >30s, el pipeline automáticamente usa chunking con chunk_length_s=30
+        # Esto procesa el audio en chunks de 30 segundos y combina los resultados
         print(f"[DEBUG] Starting transcription with pipeline...", flush=True)
         sys.stdout.flush()
         # Suprimir el warning de return_token_timestamps durante la transcripción
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message=".*return_token_timestamps.*deprecated.*")
             warnings.filterwarnings("ignore", message=".*WhisperFeatureExtractor.*return_token_timestamps.*")
+            warnings.filterwarnings("ignore", message=".*chunk_length_s.*experimental.*")
+            # return_timestamps=False es compatible con chunking automático
+            # El pipeline maneja el chunking internamente y combina los resultados
             result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
         

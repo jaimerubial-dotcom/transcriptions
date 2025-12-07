@@ -28,6 +28,7 @@ os.environ['BROKER_URL'] = broker_url  # Algunas versiones de Celery usan BROKER
 
 from celery import Celery, current_app as celery
 from speech import get_speech_transcription
+from diarization import perform_diarization, align_transcription_with_diarization, get_diarization_summary
 from classify_transcription import classify_transcription, get_classification_summary
 from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
@@ -142,16 +143,70 @@ def process_audio(self, audio_path, filename):
     text = get_speech_transcription(audio_path)
     #text = "Wow, what an audience. But if I'm being honest, I don't care what you think of my talk. I don't. I care what the internet thinks of my talk. Because they're the ones who get it seen and get it shared. And I think that's where most people get it wrong. They're talking to you here. Instead of talking to you random person, scrolling Facebook. Thanks for the click. You see, back in 2009, we all had these weird little things called attention spans. Yeah, they're gone. They're gone. We killed them. They're dead. I'm trying to think of the last time I watched an 18 minute TED Talk. It's been years, literally years. So if you're giving a TED Talk, keep it quick. I'm doing mine in under a minute. I'm at 44 seconds right now. That means we got time for one final joke. Why are balloons so expensive? Inflation. Thank you."
     
-    self.update_state(state='PROGRESS', meta={'info': 'Text extracted, Classifying transcription...', 'audio_path': audio_path, 'audio_filename': filename})
-    time.sleep(5)
+    self.update_state(state='PROGRESS', meta={'info': 'Text extracted, Performing speaker diarization...', 'audio_path': audio_path, 'audio_filename': filename})
+    time.sleep(2)
     
-    # Clasificar la transcripción ANTES de generar el summary
+    # Realizar diarización de hablantes
+    diarization_result = None
+    aligned_transcription = None
+    diarization_summary = ""
+    
+    config = get_config()
+    if config.use_diarization:
+        try:
+            print("[TASKS] Starting speaker diarization...")
+            diarization_result = perform_diarization(audio_path)
+            
+            # Alinear transcripción con segmentos de diarización
+            print("[TASKS] Aligning transcription with diarization segments...")
+            aligned_transcription = align_transcription_with_diarization(
+                text, 
+                diarization_result,
+                audio_duration=diarization_result.get('total_duration')
+            )
+            
+            # Generar resumen de diarización
+            diarization_summary = get_diarization_summary(diarization_result, aligned_transcription)
+            
+            print(f"[TASKS] Diarization completed: {diarization_result.get('total_speakers', 0)} speakers, {len(diarization_result.get('segments', []))} segments")
+            
+        except Exception as e:
+            print(f"[TASKS] ERROR in diarization: {e}")
+            import traceback
+            traceback.print_exc()
+            # Continuar sin diarización si falla
+            diarization_result = None
+            aligned_transcription = None
+    else:
+        print("[TASKS] Diarization disabled in configuration")
+    
+    self.update_state(state='PROGRESS', meta={'info': 'Diarization completed, Classifying transcription...', 'audio_path': audio_path, 'audio_filename': filename})
+    time.sleep(2)
+    
+    # Clasificar la transcripción (usar texto completo o segmentado según configuración)
     print("Starting transcription classification...")
     print(f"[TASKS] Transcription text length: {len(text)} characters")
     print(f"[TASKS] Transcription preview: {text[:200]}...")
     
+    # Clasificar la transcripción
+    # Si tenemos diarización, podemos usar información de hablantes para mejorar la clasificación
+    classification_text = text
+    if aligned_transcription:
+        # Opción: clasificar usando texto con etiquetas de hablantes para mejor contexto
+        # Esto ayuda al clasificador a entender mejor quién está hablando
+        segments_with_speakers = []
+        for segment in aligned_transcription.get('segments', []):
+            speaker = segment.get('speaker', 'UNKNOWN')
+            seg_text = segment.get('text', '')
+            if seg_text:
+                segments_with_speakers.append(f"{speaker}: {seg_text}")
+        
+        if segments_with_speakers:
+            classification_text = "\n".join(segments_with_speakers)
+            print(f"[TASKS] Using diarized transcription for classification ({len(segments_with_speakers)} segments)")
+    
     try:
-        classification_result = classify_transcription(text)
+        classification_result = classify_transcription(classification_text)
         classification_label = classification_result.get('label', 'unknown')
         classification_score = classification_result.get('score', 0.0)
         classification_confidence = classification_result.get('confidence', 'low')
@@ -186,7 +241,26 @@ def process_audio(self, audio_path, filename):
     time.sleep(5)
     
     print("Starting summary generation...")
-    minutes_of_meeting = get_minutes_of_meeting(text)
+    # Si tenemos diarización, incluir información de hablantes en el summary
+    summary_text = text
+    speaker_note = ""
+    if aligned_transcription:
+        # Usar texto segmentado por hablantes para mejor contexto
+        # Crear texto con etiquetas de hablantes
+        segments_with_speakers = []
+        speakers_list = aligned_transcription.get('by_speaker', {}).keys()
+        for segment in aligned_transcription.get('segments', []):
+            speaker = segment.get('speaker', 'UNKNOWN')
+            seg_text = segment.get('text', '')
+            if seg_text:
+                segments_with_speakers.append(f"[{speaker}]: {seg_text}")
+        
+        if segments_with_speakers:
+            summary_text = "\n\n".join(segments_with_speakers)
+            speaker_note = f"The conversation includes {len(speakers_list)} speakers identified as {', '.join(sorted(speakers_list))}. "
+            print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
+    
+    minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
     print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
     print(f"Summary preview: {minutes_of_meeting[:200]}...")
     
@@ -291,7 +365,10 @@ def process_audio(self, audio_path, filename):
             classification_result=classification_result,
             summary=minutes_of_meeting,
             recommendations=next_steps,
-            priority_items=priority_items
+            priority_items=priority_items,
+            diarization_result=diarization_result,
+            aligned_transcription=aligned_transcription,
+            diarization_summary=diarization_summary
         )
         print(f"[SAVE] Results saved to disk successfully at: {saved_path}")
     except Exception as e:
@@ -305,7 +382,7 @@ def process_audio(self, audio_path, filename):
     return result
 
 
-def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items):
+def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items, diarization_result=None, aligned_transcription=None, diarization_summary=""):
     """
     Guarda todos los resultados del procesamiento en un archivo Markdown.
     
@@ -317,6 +394,9 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         summary: Resumen generado por Ollama
         recommendations: Recomendaciones generadas por Ollama
         priority_items: Items prioritarios generados por Ollama
+        diarization_result: Resultado de la diarización (opcional)
+        aligned_transcription: Transcripción alineada con diarización (opcional)
+        diarization_summary: Resumen de diarización (opcional)
     """
     try:
         from config import get_config
@@ -378,6 +458,18 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         
         # Generar contenido Markdown
         # IMPORTANTE: Usar el texto completo sin truncar
+        # Incluir sección de diarización si está disponible
+        diarization_section = ""
+        if diarization_result and diarization_summary:
+            diarization_section = f"""
+---
+
+## Speaker Diarization
+
+{diarization_summary}
+
+"""
+        
         markdown_content = f"""# Meeting Transcription and Analysis
 
 ## Metadata
@@ -386,10 +478,7 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 - **Audio Path**: `{audio_path}`
 - **Processed At**: {processed_at}
 - **Timestamp**: {timestamp}
-
----
-
-## Classification
+{diarization_section}## Classification
 
 *Source: {classification_model_type} (classify_transcription.py)*
 
@@ -412,7 +501,20 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 *Length: {transcription_length} characters*
 
 {transcription}
-
+"""
+        
+        # Si hay transcripción alineada con diarización, añadir sección adicional
+        if aligned_transcription:
+            diarized_section = "\n\n## Transcription by Speaker\n\n"
+            for speaker in sorted(aligned_transcription.get('by_speaker', {}).keys()):
+                speaker_text = aligned_transcription['by_speaker'][speaker]
+                word_count = len(speaker_text.split())
+                diarized_section += f"### {speaker} ({word_count} words)\n\n"
+                diarized_section += f"{speaker_text}\n\n"
+            
+            markdown_content += diarized_section
+        
+        markdown_content += """
 ---
 
 ## Summary
