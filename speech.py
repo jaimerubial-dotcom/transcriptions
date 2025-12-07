@@ -524,12 +524,18 @@ def get_speech_transcription(audio_path):
     Uses file locking to prevent concurrent model loads.
     Verifies that audio_path is a valid WAV file before processing.
     """
-    print(f"[DEBUG] ===== STARTING get_speech_transcription =====")
-    print(f"[DEBUG] Audio path: {audio_path}")
-    print(f"[DEBUG] CUDA available: {torch.cuda.is_available()}")
+    # Forzar flush de stdout/stderr para asegurar que los logs se vean en Celery
+    import sys
+    sys.stdout.flush()
+    sys.stderr.flush()
+    
+    print(f"[DEBUG] ===== STARTING get_speech_transcription =====", flush=True)
+    print(f"[DEBUG] Audio path: {audio_path}", flush=True)
+    print(f"[DEBUG] CUDA available: {torch.cuda.is_available()}", flush=True)
     if torch.cuda.is_available():
-        print(f"[DEBUG] CUDA device count: {torch.cuda.device_count()}")
-        print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}")
+        print(f"[DEBUG] CUDA device count: {torch.cuda.device_count()}", flush=True)
+        print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
+    sys.stdout.flush()
     
     # Verificar que el archivo existe
     audio_file = Path(audio_path)
@@ -558,19 +564,24 @@ def get_speech_transcription(audio_path):
     # IMPORTANTE: Usar resolve() para normalizar la ruta y hacerla absoluta
     model_path_str = str(model_path.resolve())
     
-    print(f"[DEBUG] ===== CONFIGURATION =====")
-    print(f"Loading model from local path: {model_path_str}")
-    print(f"Processing audio file: {audio_path}")
+    import sys
+    sys.stdout.flush()
+    sys.stderr.flush()
+    
+    print(f"[DEBUG] ===== CONFIGURATION =====", flush=True)
+    print(f"Loading model from local path: {model_path_str}", flush=True)
+    print(f"Processing audio file: {audio_path}", flush=True)
     running_device = "cuda" if torch.cuda.is_available() else "cpu"
     torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-    print(f"[DEBUG] Running device: {running_device}")
-    print(f"[DEBUG] Torch dtype: {torch_dtype}")
-    print(f"[DEBUG] Torch dtype name: {torch_dtype}")
+    print(f"[DEBUG] Running device: {running_device}", flush=True)
+    print(f"[DEBUG] Torch dtype: {torch_dtype}", flush=True)
+    print(f"[DEBUG] Torch dtype name: {str(torch_dtype)}", flush=True)
     if torch_dtype == torch.float16:
-        print(f"[DEBUG] Using float16 (half precision)")
+        print(f"[DEBUG] Using float16 (half precision)", flush=True)
     elif torch_dtype == torch.float32:
-        print(f"[DEBUG] Using float32 (full precision)")
-    print(f"[DEBUG] =========================")
+        print(f"[DEBUG] Using float32 (full precision)", flush=True)
+    print(f"[DEBUG] =========================", flush=True)
+    sys.stdout.flush()
     
     # Verificar memoria antes de cargar el modelo
     if running_device == "cuda" and torch.cuda.is_available():
@@ -792,24 +803,49 @@ def get_speech_transcription(audio_path):
         print(f"[DEBUG] ==========================================")
         
         # Crear pipeline según documentación oficial de Hugging Face
-        # Especificar torch_dtype explícitamente en el pipeline para asegurar consistencia
-        print(f"[DEBUG] Creating pipeline with torch_dtype={torch_dtype}, device={running_device}")
+        # PROBLEMA CONOCIDO: El pipeline no convierte correctamente los inputs al dtype del modelo
+        # cuando llama internamente a model.generate() para detectar idioma
+        # SOLUCIÓN: Usar float32 en lugar de float16 para evitar el problema
+        print(f"[DEBUG] Creating pipeline with torch_dtype={torch_dtype}, device={running_device}", flush=True)
+        sys.stdout.flush()
+        
+        # Verificar dtype del modelo una vez más antes del pipeline
+        final_model_dtype = next(model.parameters()).dtype
+        print(f"[DEBUG] Final model dtype before pipeline: {final_model_dtype}", flush=True)
+        print(f"[DEBUG] Final model dtype name: {str(final_model_dtype)}", flush=True)
+        sys.stdout.flush()
+        
+        # WORKAROUND: El pipeline tiene un bug conocido donde no convierte inputs a float16
+        # cuando llama a model.generate() internamente. La solución más segura es usar float32
+        # Con H100 de 94GB, float32 no debería ser un problema de memoria
+        if final_model_dtype == torch.float16 or final_model_dtype == torch.half:
+            print(f"[DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion", flush=True)
+            print(f"[DEBUG] Converting model to float32 to avoid RuntimeError", flush=True)
+            print(f"[DEBUG] This is a workaround for pipeline bug with float16 inputs", flush=True)
+            model = model.float()
+            torch_dtype = torch.float32
+            final_model_dtype_after = next(model.parameters()).dtype
+            print(f"[DEBUG] Model converted to float32: {final_model_dtype_after}", flush=True)
+            sys.stdout.flush()
+        
         speech_pipeline = pipeline(
             "automatic-speech-recognition",
-            model=model,  # Modelo ya cargado
+            model=model,  # Modelo ya cargado (ahora en float32)
             tokenizer=processor.tokenizer,
             feature_extractor=processor.feature_extractor,
             max_new_tokens=448,
             chunk_length_s=30,  # Chunk de 30 segundos
             batch_size=batch_size,
             device=running_device,
-            torch_dtype=torch_dtype,  # CRITICO: Especificar dtype en el pipeline
+            torch_dtype=torch_dtype,  # Ahora será float32
             generate_kwargs={"forced_decoder_ids": forced_decoder_ids} if forced_decoder_ids else {"language": "en"}
         )
-        print(f"[DEBUG] Pipeline created successfully")
+        print(f"[DEBUG] Pipeline created successfully with torch_dtype={torch_dtype}", flush=True)
+        sys.stdout.flush()
         
         # Transcribir usando el pipeline
-        print(f"[DEBUG] Starting transcription...")
+        print(f"[DEBUG] Starting transcription with pipeline...", flush=True)
+        sys.stdout.flush()
         result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
         
