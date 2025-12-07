@@ -155,6 +155,9 @@ def process_audio(self, audio_path, filename):
     if config.use_diarization:
         try:
             print("[TASKS] Starting speaker diarization...")
+            print(f"[TASKS] Pyannote model: {config.pyannote_model_name}")
+            print(f"[TASKS] HuggingFace token configured: {'Yes' if config.pyannote_huggingface_token else 'No (may fail)'}")
+            
             diarization_result = perform_diarization(audio_path)
             
             # Alinear transcripción con segmentos de diarización
@@ -174,63 +177,54 @@ def process_audio(self, audio_path, filename):
             print(f"[TASKS] ERROR in diarization: {e}")
             import traceback
             traceback.print_exc()
+            print(f"[TASKS] Continuing without diarization. Check:")
+            print(f"[TASKS]   1. Is pyannote.audio installed? (pip install pyannote.audio)")
+            print(f"[TASKS]   2. Is HuggingFace token configured in config.json?")
+            print(f"[TASKS]   3. Have you accepted terms at https://huggingface.co/pyannote/speaker-diarization-3.1?")
             # Continuar sin diarización si falla
             diarization_result = None
             aligned_transcription = None
     else:
-        print("[TASKS] Diarization disabled in configuration")
+        print("[TASKS] Diarization disabled in configuration (set pyannote.enabled=true to enable)")
     
-    self.update_state(state='PROGRESS', meta={'info': 'Diarization completed, Classifying transcription...', 'audio_path': audio_path, 'audio_filename': filename})
+    self.update_state(state='PROGRESS', meta={'info': 'Diarization completed, Analyzing sentiment...', 'audio_path': audio_path, 'audio_filename': filename})
     time.sleep(2)
     
-    # Clasificar la transcripción (usar texto completo o segmentado según configuración)
-    print("Starting transcription classification...")
+    # PASO 1: Aplicar FinBERT para análisis de sentimiento sobre la transcripción
+    print("[TASKS] Step 1: Analyzing sentiment from transcription...")
     print(f"[TASKS] Transcription text length: {len(text)} characters")
     print(f"[TASKS] Transcription preview: {text[:200]}...")
     
-    # Clasificar la transcripción
-    # Si tenemos diarización, podemos usar información de hablantes para mejorar la clasificación
-    classification_text = text
-    if aligned_transcription:
-        # Opción: clasificar usando texto con etiquetas de hablantes para mejor contexto
-        # Esto ayuda al clasificador a entender mejor quién está hablando
-        segments_with_speakers = []
-        for segment in aligned_transcription.get('segments', []):
-            speaker = segment.get('speaker', 'UNKNOWN')
-            seg_text = segment.get('text', '')
-            if seg_text:
-                segments_with_speakers.append(f"{speaker}: {seg_text}")
-        
-        if segments_with_speakers:
-            classification_text = "\n".join(segments_with_speakers)
-            print(f"[TASKS] Using diarized transcription for classification ({len(segments_with_speakers)} segments)")
-    
+    sentiment_result = None
     try:
-        classification_result = classify_transcription(classification_text)
-        classification_label = classification_result.get('label', 'unknown')
-        classification_score = classification_result.get('score', 0.0)
-        classification_confidence = classification_result.get('confidence', 'low')
-        classification_model_type = classification_result.get('model_type', 'zero-shot')
+        # Importar FinBERT para análisis de sentimiento
+        import importlib.util
+        _module_dir = os.path.dirname(os.path.abspath(__file__))
+        finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
         
-        print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f}, model: {classification_model_type})")
+        if os.path.exists(finbert_file):
+            spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
+            if spec and spec.loader:
+                classify_finbert_module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(classify_finbert_module)
+                finbert_classify = classify_finbert_module.classify_transcription
+                
+                finbert_result = finbert_classify(text)
+                if finbert_result and finbert_result.get('sentiment'):
+                    sentiment_result = finbert_result.get('sentiment')
+                    print(f"[TASKS] Sentiment analysis completed: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
+                else:
+                    print("[TASKS] WARNING: FinBERT did not return sentiment information")
+        else:
+            print("[TASKS] WARNING: classify_finbert.py not found, skipping sentiment analysis")
     except Exception as e:
-        print(f"[TASKS] ERROR in classification: {e}")
+        print(f"[TASKS] ERROR in sentiment analysis: {e}")
         import traceback
         traceback.print_exc()
-        # Continuar con clasificación por defecto si falla
-        classification_result = {
-            'label': 'unknown',
-            'score': 0.0,
-            'all_scores': {},
-            'confidence': 'low',
-            'model_type': 'unknown',
-            'error': str(e)
-        }
-        classification_label = 'unknown'
-        classification_score = 0.0
-        classification_confidence = 'low'
-        classification_model_type = 'unknown'
-        print(f"[TASKS] Using default classification due to error")
+        # Continuar sin sentimiento si falla
+        sentiment_result = None
+    
+    # Clasificación de categorías se hará DESPUÉS del summary (ver más abajo)
     
     self.update_state(state='PROGRESS', meta={
         'info': f'Transcription classified as: {classification_label}', 
@@ -264,9 +258,62 @@ def process_audio(self, audio_path, filename):
     print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
     print(f"Summary preview: {minutes_of_meeting[:200]}...")
     
-    # Update state after summary
+    # PASO 2: Aplicar zero-shot classification sobre el SUMMARY (no sobre la transcripción)
+    print("[TASKS] Step 2: Classifying summary with zero-shot...")
+    print(f"[TASKS] Summary text length: {len(minutes_of_meeting)} characters")
+    
+    classification_result = None
+    classification_label = 'unknown'
+    classification_score = 0.0
+    classification_confidence = 'low'
+    classification_model_type = 'zero-shot'
+    
+    try:
+        # Usar zero-shot sobre el summary para mejor clasificación de categorías
+        from classify_transcription import classify_transcription as classify_zero_shot
+        
+        # Clasificar el summary (no la transcripción completa)
+        classification_result = classify_zero_shot(minutes_of_meeting)
+        
+        # Si el resultado incluye información de FinBERT, reemplazarla con nuestro sentimiento
+        if sentiment_result:
+            classification_result['sentiment'] = sentiment_result
+            classification_result['model_type'] = 'hybrid_sentiment_from_transcription_zero-shot_from_summary'
+        else:
+            classification_result['model_type'] = 'zero-shot_from_summary'
+        
+        classification_label = classification_result.get('label', 'unknown')
+        classification_score = classification_result.get('score', 0.0)
+        classification_confidence = classification_result.get('confidence', 'low')
+        classification_model_type = classification_result.get('model_type', 'zero-shot')
+        
+        print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f}, model: {classification_model_type})")
+        if sentiment_result:
+            print(f"[TASKS] Sentiment from transcription: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
+    except Exception as e:
+        print(f"[TASKS] ERROR in classification: {e}")
+        import traceback
+        traceback.print_exc()
+        # Continuar con clasificación por defecto si falla
+        classification_result = {
+            'label': 'unknown',
+            'score': 0.0,
+            'all_scores': {},
+            'confidence': 'low',
+            'model_type': 'unknown',
+            'error': str(e)
+        }
+        if sentiment_result:
+            classification_result['sentiment'] = sentiment_result
+        classification_label = 'unknown'
+        classification_score = 0.0
+        classification_confidence = 'low'
+        classification_model_type = 'unknown'
+        print(f"[TASKS] Using default classification due to error")
+    
+    # Update state after summary and classification
     self.update_state(state='PROGRESS', meta={
-        'info': 'Summary completed, generating recommendations...', 
+        'info': 'Summary and classification completed, generating recommendations...', 
         'summary': minutes_of_meeting,
         'audio_path': audio_path, 
         'audio_filename': filename
