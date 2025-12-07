@@ -26,7 +26,13 @@ import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline
 from pathlib import Path
 import sys
+import os
 from config import get_config
+
+# Asegurar que el directorio del módulo está en sys.path
+_module_dir = os.path.dirname(os.path.abspath(__file__))
+if _module_dir not in sys.path:
+    sys.path.insert(0, _module_dir)
 
 # Configuración global (se carga desde config.py)
 _config = None
@@ -175,11 +181,21 @@ def classify_transcription(transcription_text):
     config = _get_config()
     classification_method = config.classification_method.lower()
     
+    print(f"[CLASSIFY] Classification method configured: {classification_method}")
+    sys.stdout.flush()
+    
     # Seleccionar modelo según configuración
     if classification_method in ['finbert', 'finbert_finetuned', 'finbert_base']:
         # Intentar usar FinBERT
+        print(f"[CLASSIFY] Attempting to import classify_finbert module...")
+        print(f"[CLASSIFY] Module directory: {_module_dir}")
+        print(f"[CLASSIFY] Checking if classify_finbert.py exists: {os.path.exists(os.path.join(_module_dir, 'classify_finbert.py'))}")
+        sys.stdout.flush()
         try:
             from classify_finbert import classify_transcription as finbert_classify
+            print(f"[CLASSIFY] Successfully imported classify_finbert")
+            sys.stdout.flush()
+            
             result = finbert_classify(transcription_text)
             
             # Si FinBERT retorna None (no hay modelo fine-tuneado), hacer fallback
@@ -188,11 +204,16 @@ def classify_transcription(transcription_text):
                 classification_method = 'zero-shot'
             else:
                 return result
-        except ImportError:
-            print("[CLASSIFY] WARNING: FinBERT module not found, falling back to zero-shot")
+        except ImportError as e:
+            print(f"[CLASSIFY] WARNING: FinBERT module import failed: {e}")
+            print(f"[CLASSIFY] ImportError details: {type(e).__name__}: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            print("[CLASSIFY] Falling back to zero-shot")
             classification_method = 'zero-shot'
         except Exception as e:
             print(f"[CLASSIFY] ERROR with FinBERT, falling back to zero-shot: {e}")
+            print(f"[CLASSIFY] Exception type: {type(e).__name__}")
             import traceback
             traceback.print_exc()
             classification_method = 'zero-shot'
