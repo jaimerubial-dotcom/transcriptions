@@ -872,30 +872,10 @@ def get_speech_transcription(audio_path):
             # Esto mantiene la calidad sin perder información
             chunk_length_s = 30  # 30 segundos por chunk (límite de Whisper)
             
-            # IMPORTANTE: Para evitar std::bad_alloc, usar batch_size conservador
-            # El batch_size ya fue ajustado arriba si el modelo está en float32
-            # Asegurar que nunca sea demasiado grande para evitar problemas de memoria
-            safe_batch_size = min(batch_size, 8)  # Máximo 8 para evitar problemas de memoria
-            if torch_dtype == torch.float32:
-                safe_batch_size = min(batch_size, 4)  # Máximo 4 para float32 (más conservador)
-                print(f"[DEBUG] Using conservative batch_size={safe_batch_size} for float32 model", flush=True)
-            else:
-                print(f"[DEBUG] Using batch_size={safe_batch_size} for float16 model", flush=True)
-            
-            speech_pipeline = pipeline(
-                "automatic-speech-recognition",
-                model=model,  # Modelo ya cargado (puede estar en float32)
-                tokenizer=processor.tokenizer,
-                feature_extractor=processor.feature_extractor,
-                max_new_tokens=444,  # Reducido de 448 a 444 para dejar espacio para tokens especiales (4 tokens)
-                chunk_length_s=chunk_length_s,  # Chunking automático para audios largos
-                batch_size=safe_batch_size,  # Usar batch_size seguro y conservador
-                device=running_device,
-                dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
-                generate_kwargs=generate_kwargs,
-                ignore_warning=True  # Suprimir warnings experimentales para logs más limpios
-            )
-            print(f"[DEBUG] Pipeline configured with chunk_length_s={chunk_length_s} for long audio support", flush=True)
+            # NO CREAR PIPELINE - Usaremos el modelo directamente para evitar problemas de memoria
+            # El pipeline tiene problemas conocidos con std::bad_alloc incluso con chunk_length_s
+            print(f"[DEBUG] Skipping pipeline creation - will use model.generate() directly for manual chunking", flush=True)
+            speech_pipeline = None  # No usaremos el pipeline
         print(f"[DEBUG] Pipeline created successfully with torch_dtype={torch_dtype}", flush=True)
         sys.stdout.flush()
         
@@ -909,27 +889,88 @@ def get_speech_transcription(audio_path):
         except Exception as e:
             print(f"[DEBUG] Could not determine audio duration: {e}", flush=True)
         
-        # IMPORTANTE: El pipeline puede tener problemas de memoria incluso con chunk_length_s
-        # La solución más segura es usar la ruta del archivo directamente y confiar en el chunking
-        # del pipeline, pero con batch_size muy conservador para evitar std::bad_alloc
+        # SOLUCIÓN RADICAL: Procesar audio manualmente en chunks pequeños usando el modelo directamente
+        # El pipeline tiene problemas de memoria incluso con chunk_length_s, así que lo evitamos
+        # Procesamos el audio en chunks de 30 segundos manualmente para control total de memoria
         
-        print(f"[DEBUG] Starting transcription with pipeline (using file path with conservative settings)...", flush=True)
+        print(f"[DEBUG] Starting manual chunked transcription (avoiding pipeline memory issues)...", flush=True)
         sys.stdout.flush()
         
-        # Suprimir el warning de return_token_timestamps durante la transcripción
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", message=".*return_token_timestamps.*deprecated.*")
-            warnings.filterwarnings("ignore", message=".*WhisperFeatureExtractor.*return_token_timestamps.*")
-            warnings.filterwarnings("ignore", message=".*chunk_length_s.*experimental.*")
-            warnings.filterwarnings("ignore", message=".*torchcodec.*")
-            warnings.filterwarnings("ignore", message=".*libtorchcodec.*")
-            warnings.filterwarnings("ignore", message=".*FFmpeg.*")
-            # return_timestamps=False es compatible con chunking automático
-            # El pipeline maneja el chunking internamente y combina los resultados
-            # Usar la ruta del archivo permite que el pipeline use chunking eficiente
-            # con chunk_length_s=30 configurado arriba
-            result = speech_pipeline(audio_path, return_timestamps=False)
-        text = result['text']
+        # Cargar audio completo con torchaudio
+        print(f"[DEBUG] Loading audio with torchaudio...", flush=True)
+        waveform, sample_rate = torchaudio.load(str(audio_path))
+        
+        # Convertir a mono si es estéreo
+        if waveform.shape[0] > 1:
+            waveform = torch.mean(waveform, dim=0, keepdim=True)
+        
+        # Resamplear a 16kHz si es necesario
+        if sample_rate != 16000:
+            resampler = torchaudio.transforms.Resample(sample_rate, 16000)
+            waveform = resampler(waveform)
+        
+        # Convertir a numpy
+        audio_array = waveform.squeeze().numpy()
+        audio_duration = len(audio_array) / 16000
+        print(f"[DEBUG] Audio loaded: {audio_duration:.2f}s, {len(audio_array)} samples", flush=True)
+        
+        # Procesar en chunks de 30 segundos (480000 muestras a 16kHz)
+        chunk_samples = 30 * 16000  # 30 segundos
+        chunk_duration = 30.0
+        all_texts = []
+        
+        num_chunks = int(np.ceil(len(audio_array) / chunk_samples))
+        print(f"[DEBUG] Processing {num_chunks} chunks of {chunk_duration}s each...", flush=True)
+        
+        for i in range(num_chunks):
+            start_idx = i * chunk_samples
+            end_idx = min(start_idx + chunk_samples, len(audio_array))
+            chunk_audio = audio_array[start_idx:end_idx]
+            
+            if len(chunk_audio) < 1000:  # Skip chunks muy pequeños
+                continue
+            
+            chunk_time = len(chunk_audio) / 16000
+            print(f"[DEBUG] Processing chunk {i+1}/{num_chunks} ({chunk_time:.2f}s)...", flush=True)
+            
+            try:
+                # Procesar chunk con el modelo directamente
+                inputs = processor(chunk_audio, sampling_rate=16000, return_tensors="pt")
+                
+                # Mover inputs a GPU
+                if running_device == "cuda" and torch.cuda.is_available():
+                    inputs = {k: v.to(running_device) for k, v in inputs.items() if isinstance(v, torch.Tensor)}
+                
+                # Generar transcripción
+                with torch.no_grad():
+                    generated_ids = model.generate(
+                        inputs["input_features"],
+                        max_new_tokens=444,
+                        language="en",
+                        task="transcribe"
+                    )
+                
+                # Decodificar
+                chunk_text = processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
+                all_texts.append(chunk_text)
+                
+                # Limpiar memoria después de cada chunk
+                del inputs, generated_ids, chunk_text
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                
+                print(f"[DEBUG] Chunk {i+1} transcribed: {len(all_texts[-1])} chars", flush=True)
+                
+            except Exception as e:
+                print(f"[DEBUG] ERROR processing chunk {i+1}: {e}", flush=True)
+                import traceback
+                traceback.print_exc()
+                # Continuar con el siguiente chunk
+                continue
+        
+        # Combinar todos los textos
+        text = " ".join(all_texts)
+        print(f"[DEBUG] All chunks processed. Total transcription: {len(text)} chars", flush=True)
         
         print(f"Finished Transcribing...")
         print(f"Transcription length: {len(text)} characters")
@@ -942,8 +983,8 @@ def get_speech_transcription(audio_path):
         # Limpiar recursos de forma exhaustiva
         print("[INFO] Cleaning up resources...")
         
-        # Eliminar pipeline primero
-        if 'speech_pipeline' in locals():
+        # Eliminar pipeline primero (si existe)
+        if 'speech_pipeline' in locals() and speech_pipeline is not None:
             del speech_pipeline
         
         # Eliminar modelo
