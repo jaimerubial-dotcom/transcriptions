@@ -328,12 +328,12 @@ def _load_model_with_lock(torch_dtype, running_device):
             print(f"[DEBUG] torch_dtype is torch.half: {torch_dtype is torch.half}", flush=True)
             sys.stdout.flush()
             # IMPORTANTE: Asegurar que Hugging Face reconozca esto como una ruta local
-            # Usar torch_dtype en lugar de dtype para compatibilidad
+            # Usar torch_dtype (parámetro correcto para from_pretrained)
             print(f"[DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...", flush=True)
             sys.stdout.flush()
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
                 model_path_str,  # Ruta absoluta como string
-                dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
+                torch_dtype=torch_dtype,  # Usar torch_dtype (parámetro correcto)
                 low_cpu_mem_usage=True,
                 use_safetensors=True,  # Usar safetensors por defecto
                 local_files_only=True  # CRITICO: Forzar que use solo archivos locales
@@ -367,7 +367,7 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...")
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
                         model_path_str,  # Ruta absoluta como string
-                        dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
+                        torch_dtype=torch_dtype,  # Usar torch_dtype (parámetro correcto)
                         low_cpu_mem_usage=True,
                         use_safetensors=False,  # Fallback a pytorch_model.bin
                         local_files_only=True  # CRITICO: Forzar que use solo archivos locales
