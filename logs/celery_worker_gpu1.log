@@ -8,10 +8,10 @@ Multiple distributions found for package modelopt. Picked distribution: nvidia-m
  
  -------------- worker-gpu1@gvaaiprd1 v5.6.0 (recovery)
 --- ***** ----- 
--- ******* ---- Linux-5.14.0-611.7.1.el9_7.x86_64-x86_64-with-glibc2.34 2025-12-08 16:28:18
+-- ******* ---- Linux-5.14.0-611.7.1.el9_7.x86_64-x86_64-with-glibc2.34 2025-12-08 16:45:05
 - *** --- * --- 
 - ** ---------- [config]
-- ** ---------- .> app:         default:0x7f66503c1760 (.default.Loader)
+- ** ---------- .> app:         default:0x7f0e88e290d0 (.default.Loader)
 - ** ---------- .> transport:   amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
 - ** ---------- .> results:     disabled://
 - *** --- * --- .> concurrency: 1 (prefork)
@@ -24,23 +24,51 @@ Multiple distributions found for package modelopt. Picked distribution: nvidia-m
 [tasks]
   . tasks.process_audio
 
-[2025-12-08 16:28:18,950: INFO/MainProcess] Connected to amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
-[2025-12-08 16:28:18,956: INFO/MainProcess] mingle: searching for neighbors
-[2025-12-08 16:28:19,980: INFO/MainProcess] mingle: sync with 1 nodes
-[2025-12-08 16:28:19,981: INFO/MainProcess] mingle: sync complete
-[2025-12-08 16:28:20,003: INFO/MainProcess] worker-gpu1@gvaaiprd1 ready.
-[2025-12-08 16:28:20,004: INFO/MainProcess] Task tasks.process_audio[c7883356-398b-4913-bbf5-c5144f5420c0] received
-[2025-12-08 16:28:20,005: INFO/MainProcess] Task tasks.process_audio[b388c6a2-4c4f-48b7-a9e3-06d44e1fc9ca] received
-[2025-12-08 16:28:20,006: INFO/MainProcess] Task tasks.process_audio[1c6ef8b2-2910-4aab-ab37-94e66d655beb] received
-[2025-12-08 16:28:20,006: INFO/MainProcess] Task tasks.process_audio[98eaef0f-fc6e-4eda-b132-3c295411e608] received
-[2025-12-08 16:28:20,108: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:28:20,109: INFO/MainProcess] Task tasks.process_audio[528f3555-a7bf-4f0c-ab6d-458ce0645f22] received
-[2025-12-08 16:28:22,866: INFO/MainProcess] sync with worker-gpu3@gvaaiprd1
-[2025-12-08 16:28:30,109: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:28:30,109: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_en_02_Regulatory_Documentation_Tax.wav
-[2025-12-08 16:28:30,110: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:28:30,110: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:28:30,120: ERROR/ForkPoolWorker-1] Task tasks.process_audio[c7883356-398b-4913-bbf5-c5144f5420c0] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
+[2025-12-08 16:45:05,388: INFO/MainProcess] Connected to amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
+[2025-12-08 16:45:05,399: INFO/MainProcess] mingle: searching for neighbors
+[2025-12-08 16:45:06,428: INFO/MainProcess] mingle: sync with 1 nodes
+[2025-12-08 16:45:06,429: INFO/MainProcess] mingle: sync complete
+[2025-12-08 16:45:06,457: INFO/MainProcess] worker-gpu1@gvaaiprd1 ready.
+[2025-12-08 16:45:10,095: INFO/MainProcess] sync with worker-gpu2@gvaaiprd1
+[2025-12-08 16:45:11,361: INFO/MainProcess] sync with worker-gpu3@gvaaiprd1
+[2025-12-08 16:45:27,025: INFO/MainProcess] Task tasks.process_audio[a36b1709-d248-4560-bb1a-ee8636e39456] received
+[2025-12-08 16:45:27,027: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-08 16:45:27,263: INFO/MainProcess] Task tasks.process_audio[997a7310-e6ba-49f9-be68-e284ed902fd6] received
+[2025-12-08 16:45:27,509: INFO/MainProcess] Task tasks.process_audio[66511425-0376-4022-b176-ade954edd076] received
+[2025-12-08 16:45:27,783: INFO/MainProcess] Task tasks.process_audio[b764f263-dd07-40b5-9e21-3c0c0cf80fb9] received
+[2025-12-08 16:45:28,046: INFO/MainProcess] Task tasks.process_audio[8e4dd4af-5530-4c45-bd6c-bbf2df3140e9] received
+[2025-12-08 16:45:37,028: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 16:45:37,028: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_02_Banker_Activity_Mortgage_Consultation.wav
+[2025-12-08 16:45:37,029: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
+[2025-12-08 16:45:37,029: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 16:45:37,029: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:37,029: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_02_Banker_Activity_Mortgage_Consultation.wav
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 16:45:37,030: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 16:45:37,031: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 16:45:37,032: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 16:45:37,032: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 16:45:37,032: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 16:45:37,077: WARNING/ForkPoolWorker-1] Error loading model: WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'
+[2025-12-08 16:45:37,077: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 16:45:37,085: ERROR/ForkPoolWorker-1] Task tasks.process_audio[a36b1709-d248-4560-bb1a-ee8636e39456] raised unexpected: TypeError("WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'")
 Traceback (most recent call last):
   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
     R = retval = fun(*args, **kwargs)
@@ -51,21 +79,56 @@ Traceback (most recent call last):
   File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
     text = get_speech_transcription(audio_path)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:28:30,132: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:28:31,135: INFO/MainProcess] Task tasks.process_audio[d239739b-b728-479f-835f-3736946932fa] received
-[2025-12-08 16:28:40,133: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:28:40,133: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_01_Documentacion_Regulatoria_KYC.wav
-[2025-12-08 16:28:40,133: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:28:40,133: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:28:40,141: ERROR/ForkPoolWorker-1] Task tasks.process_audio[b388c6a2-4c4f-48b7-a9e3-06d44e1fc9ca] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
+  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
+    model = _load_model_with_lock(torch_dtype, running_device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 334, in _load_model_with_lock
+    model = AutoModelForSpeechSeq2Seq.from_pretrained(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 600, in from_pretrained
+    return model_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 311, in _wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4766, in from_pretrained
+    model = cls(config, *model_args, **model_kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'
+[2025-12-08 16:45:37,101: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-08 16:45:37,102: INFO/MainProcess] Task tasks.process_audio[4192a215-3439-4867-bfb5-0de082cca5b5] received
+[2025-12-08 16:45:47,102: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 16:45:47,102: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_02_App_Support_Transaction_Not_Showing.wav
+[2025-12-08 16:45:47,102: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_02_App_Support_Transaction_Not_Showing.wav
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 16:45:47,103: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 16:45:47,104: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 16:45:47,104: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 16:45:47,104: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:47,104: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 16:45:47,104: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 16:45:47,104: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 16:45:47,104: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 16:45:47,105: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 16:45:47,105: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:47,105: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 16:45:47,105: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 16:45:47,105: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 16:45:47,105: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 16:45:47,105: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 16:45:47,114: WARNING/ForkPoolWorker-1] Error loading model: WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'
+[2025-12-08 16:45:47,115: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 16:45:47,125: ERROR/ForkPoolWorker-1] Task tasks.process_audio[997a7310-e6ba-49f9-be68-e284ed902fd6] raised unexpected: TypeError("WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'")
 Traceback (most recent call last):
   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
     R = retval = fun(*args, **kwargs)
@@ -76,21 +139,55 @@ Traceback (most recent call last):
   File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
     text = get_speech_transcription(audio_path)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:28:40,152: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:28:40,153: INFO/MainProcess] Task tasks.process_audio[69f79e97-5390-43b7-b98c-34c42c567f26] received
-[2025-12-08 16:28:50,152: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:28:50,152: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
-[2025-12-08 16:28:50,152: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:28:50,153: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:28:50,160: ERROR/ForkPoolWorker-1] Task tasks.process_audio[1c6ef8b2-2910-4aab-ab37-94e66d655beb] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
+  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
+    model = _load_model_with_lock(torch_dtype, running_device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 334, in _load_model_with_lock
+    model = AutoModelForSpeechSeq2Seq.from_pretrained(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 600, in from_pretrained
+    return model_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 311, in _wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4766, in from_pretrained
+    model = cls(config, *model_args, **model_kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'
+[2025-12-08 16:45:47,140: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-08 16:45:57,140: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 16:45:57,141: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_02_New_Client_Onboarding_Business.wav
+[2025-12-08 16:45:57,141: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
+[2025-12-08 16:45:57,141: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 16:45:57,141: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_02_New_Client_Onboarding_Business.wav
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 16:45:57,142: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 16:45:57,143: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 16:45:57,152: WARNING/ForkPoolWorker-1] Error loading model: WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'
+[2025-12-08 16:45:57,152: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 16:45:57,161: ERROR/ForkPoolWorker-1] Task tasks.process_audio[66511425-0376-4022-b176-ade954edd076] raised unexpected: TypeError("WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'")
 Traceback (most recent call last):
   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
     R = retval = fun(*args, **kwargs)
@@ -101,157 +198,20 @@ Traceback (most recent call last):
   File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
     text = get_speech_transcription(audio_path)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:28:50,170: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:28:50,172: INFO/MainProcess] Task tasks.process_audio[09396615-4989-416b-b04a-4998643b57a4] received
-[2025-12-08 16:29:00,171: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:29:00,171: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/transfers_en_01_Client_Transfer_International.wav
-[2025-12-08 16:29:00,171: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:29:00,171: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:29:00,181: ERROR/ForkPoolWorker-1] Task tasks.process_audio[98eaef0f-fc6e-4eda-b132-3c295411e608] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:29:00,192: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:29:00,193: INFO/MainProcess] Task tasks.process_audio[10a8208d-1d5e-429c-9e66-2fc642ffe856] received
-[2025-12-08 16:29:10,192: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:29:10,193: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/transfers_en_02_Client_Transfer_Domestic.wav
-[2025-12-08 16:29:10,193: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:29:10,193: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:29:10,199: ERROR/ForkPoolWorker-1] Task tasks.process_audio[528f3555-a7bf-4f0c-ab6d-458ce0645f22] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:29:10,210: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:29:20,210: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:29:20,211: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_es_02_Reporte_Actividad_Planificacion.wav
-[2025-12-08 16:29:20,211: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:29:20,211: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:29:20,218: ERROR/ForkPoolWorker-1] Task tasks.process_audio[d239739b-b728-479f-835f-3736946932fa] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:29:20,229: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:29:30,230: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:29:30,230: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_01_Onboarding_Nuevo_Cliente_Ahorros.wav
-[2025-12-08 16:29:30,230: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:29:30,230: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:29:30,238: ERROR/ForkPoolWorker-1] Task tasks.process_audio[69f79e97-5390-43b7-b98c-34c42c567f26] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:29:30,250: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:29:40,250: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:29:40,251: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_01_Documentacion_Regulatoria_KYC.wav
-[2025-12-08 16:29:40,251: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:29:40,251: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:29:40,261: ERROR/ForkPoolWorker-1] Task tasks.process_audio[09396615-4989-416b-b04a-4998643b57a4] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:29:40,271: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:29:50,272: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:29:50,272: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_01_Transferencia_Cliente_Nacional.wav
-[2025-12-08 16:29:50,272: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
-[2025-12-08 16:29:50,272: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
-[2025-12-08 16:29:50,279: ERROR/ForkPoolWorker-1] Task tasks.process_audio[10a8208d-1d5e-429c-9e66-2fc642ffe856] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 522, in get_speech_transcription
-    print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 1069, in current_device
-    _lazy_init()
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
+  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
+    model = _load_model_with_lock(torch_dtype, running_device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 334, in _load_model_with_lock
+    model = AutoModelForSpeechSeq2Seq.from_pretrained(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 600, in from_pretrained
+    return model_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 311, in _wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4766, in from_pretrained
+    model = cls(config, *model_args, **model_kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: WhisperForConditionalGeneration.__init__() got an unexpected keyword argument 'dtype'
+[2025-12-08 16:45:57,178: WARNING/ForkPoolWorker-1] get_speech_transcription
