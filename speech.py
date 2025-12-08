@@ -1,4 +1,5 @@
 import torch
+import torchaudio  # Para cargar audio y evitar torchcodec
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline, WhisperFeatureExtractor
 import os
 import time
@@ -888,6 +889,39 @@ def get_speech_transcription(audio_path):
         except Exception as e:
             print(f"[DEBUG] Could not determine audio duration: {e}", flush=True)
         
+        # Precargar audio con torchaudio para evitar torchcodec
+        # El pipeline de Whisper puede aceptar arrays numpy o tensors directamente
+        print(f"[DEBUG] Pre-loading audio with torchaudio to avoid torchcodec...", flush=True)
+        sys.stdout.flush()
+        
+        try:
+            # Cargar audio con torchaudio (ya importado al inicio del archivo)
+            waveform_tensor, sample_rate = torchaudio.load(str(audio_path))
+            
+            # Convertir a mono si es estéreo
+            if waveform_tensor.shape[0] > 1:
+                waveform_tensor = torch.mean(waveform_tensor, dim=0, keepdim=True)
+                print(f"[DEBUG] Converted stereo to mono", flush=True)
+            
+            # Resamplear a 16kHz si es necesario (Whisper espera 16kHz)
+            if sample_rate != 16000:
+                resampler = torchaudio.transforms.Resample(sample_rate, 16000)
+                waveform_tensor = resampler(waveform_tensor)
+                print(f"[DEBUG] Resampled from {sample_rate}Hz to 16000Hz", flush=True)
+            
+            # Convertir a numpy array (el pipeline acepta numpy arrays)
+            audio_array = waveform_tensor.squeeze().numpy()
+            print(f"[DEBUG] Audio pre-loaded: shape={audio_array.shape}, sr=16000", flush=True)
+            sys.stdout.flush()
+            
+            # Usar el array numpy en lugar de la ruta del archivo
+            audio_input = audio_array
+        except Exception as e:
+            print(f"[DEBUG] WARNING: Could not pre-load audio with torchaudio: {e}", flush=True)
+            print(f"[DEBUG] Falling back to file path (may trigger torchcodec warning)", flush=True)
+            # Fallback a ruta de archivo si torchaudio falla
+            audio_input = audio_path
+        
         # Transcribir usando el pipeline
         # Para audios >30s, el pipeline automáticamente usa chunking con chunk_length_s=30
         # Esto procesa el audio en chunks de 30 segundos y combina los resultados
@@ -898,9 +932,12 @@ def get_speech_transcription(audio_path):
             warnings.filterwarnings("ignore", message=".*return_token_timestamps.*deprecated.*")
             warnings.filterwarnings("ignore", message=".*WhisperFeatureExtractor.*return_token_timestamps.*")
             warnings.filterwarnings("ignore", message=".*chunk_length_s.*experimental.*")
+            warnings.filterwarnings("ignore", message=".*torchcodec.*")
+            warnings.filterwarnings("ignore", message=".*libtorchcodec.*")
             # return_timestamps=False es compatible con chunking automático
             # El pipeline maneja el chunking internamente y combina los resultados
-            result = speech_pipeline(audio_path, return_timestamps=False)
+            # Pasar el array numpy directamente evita que el pipeline intente usar torchcodec
+            result = speech_pipeline(audio_input, return_timestamps=False)
         text = result['text']
         
         print(f"Finished Transcribing...")
