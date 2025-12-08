@@ -14,3 +14,5 @@ singlestoredb
 flask-cors
 gtts
 pika
+soundfile
+pyannote.audio

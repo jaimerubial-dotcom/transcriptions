@@ -15,6 +15,8 @@ import sys
 import os
 from config import get_config
 import json
+import soundfile as sf
+import numpy as np
 
 # Configuración global (se carga desde config.py)
 _config = None
@@ -114,11 +116,74 @@ def _load_diarization_pipeline():
         raise
 
 
+def _load_audio_as_tensor(audio_path, target_sr=16000):
+    """
+    Carga audio usando soundfile y lo convierte a tensor.
+    
+    Evita usar torchcodec que puede causar problemas de compatibilidad.
+    El audio se convierte a mono y se resamplea a target_sr (16kHz por defecto).
+    
+    Args:
+        audio_path (str o Path): Ruta al archivo de audio
+        target_sr (int): Sample rate objetivo (16kHz para pyannote)
+        
+    Returns:
+        tuple: (waveform_tensor, sample_rate)
+            waveform_tensor: torch.Tensor de forma (1, samples) - mono
+            sample_rate: int - sample rate del audio cargado
+    """
+    audio_path = Path(audio_path) if not isinstance(audio_path, Path) else audio_path
+    
+    print(f"[DIARIZATION] Loading audio with soundfile: {audio_path}")
+    sys.stdout.flush()
+    
+    try:
+        # Cargar audio con soundfile (evita torchcodec)
+        waveform, sample_rate = sf.read(str(audio_path))
+        
+        print(f"[DIARIZATION] Audio loaded: shape={waveform.shape}, sr={sample_rate}Hz")
+        sys.stdout.flush()
+        
+        # Convertir a numpy array si no lo es
+        if not isinstance(waveform, np.ndarray):
+            waveform = np.array(waveform)
+        
+        # Convertir a mono si es estéreo
+        if len(waveform.shape) > 1:
+            print(f"[DIARIZATION] Converting stereo to mono (shape: {waveform.shape})")
+            waveform = np.mean(waveform, axis=1)
+        
+        # Resamplear a 16kHz si es necesario
+        if sample_rate != target_sr:
+            print(f"[DIARIZATION] Resampling from {sample_rate}Hz to {target_sr}Hz")
+            import librosa
+            waveform = librosa.resample(waveform, orig_sr=sample_rate, target_sr=target_sr)
+            sample_rate = target_sr
+        
+        # Convertir a tensor de PyTorch
+        # Formato requerido: (1, samples) - mono channel
+        waveform_tensor = torch.from_numpy(waveform).float()
+        if len(waveform_tensor.shape) == 1:
+            waveform_tensor = waveform_tensor.unsqueeze(0)  # Añadir dimensión de canal: (1, samples)
+        
+        print(f"[DIARIZATION] Audio tensor prepared: shape={waveform_tensor.shape}, dtype={waveform_tensor.dtype}, sr={sample_rate}Hz")
+        sys.stdout.flush()
+        
+        return waveform_tensor, sample_rate
+        
+    except Exception as e:
+        print(f"[DIARIZATION] ERROR loading audio: {e}")
+        import traceback
+        traceback.print_exc()
+        raise
+
+
 def perform_diarization(audio_path):
     """
     Realiza diarización de un archivo de audio para identificar turnos de hablantes.
     
     Usa pyannote/speaker-diarization-community-1 según documentación oficial.
+    Precarga el audio con soundfile (evita torchcodec) y lo pasa como diccionario.
     El audio debe ser mono y muestreado a 16kHz.
     
     Args:
@@ -158,14 +223,22 @@ def perform_diarization(audio_path):
         # Cargar pipeline
         pipeline = _load_diarization_pipeline()
         
-        # Realizar diarización según documentación oficial
-        # El pipeline procesa audio mono a 16kHz
-        print(f"[DIARIZATION] Running diarization pipeline...")
+        # Precargar audio con soundfile (evita torchcodec)
+        print(f"[DIARIZATION] Pre-loading audio with soundfile (avoiding torchcodec)...")
+        sys.stdout.flush()
+        waveform_tensor, sample_rate = _load_audio_as_tensor(audio_path, target_sr=16000)
+        
+        # Realizar diarización pasando el diccionario según documentación oficial
+        # Según documentación: output = pipeline({"waveform": waveform, "sample_rate": sample_rate})
+        print(f"[DIARIZATION] Running diarization pipeline with pre-loaded audio...")
         sys.stdout.flush()
         
-        # Aplicar pipeline al archivo de audio
-        # Según documentación: output = pipeline("audio.wav")
-        diarization = pipeline(str(audio_path))
+        # Pasar diccionario en lugar de ruta de archivo (evita torchcodec)
+        audio_dict = {
+            "waveform": waveform_tensor,
+            "sample_rate": sample_rate
+        }
+        diarization = pipeline(audio_dict)
         
         # Procesar resultados según documentación oficial
         # El output tiene speaker_diarization que se itera con itertracks
