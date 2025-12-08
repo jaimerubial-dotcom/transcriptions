@@ -574,7 +574,48 @@ class Config:
     @property
     def use_diarization(self) -> bool:
         """Si usar diarización de hablantes"""
+        # Verificar primero en workflow.steps.diarization, luego en diarization.enabled (backward compatibility)
+        workflow_enabled = self._config.get('workflow', {}).get('steps', {}).get('diarization', {}).get('enabled', None)
+        if workflow_enabled is not None:
+            return workflow_enabled
         return self._config.get('diarization', {}).get('enabled', True)
+    
+    # ========================================================================
+    # Propiedades del Workflow
+    # ========================================================================
+    
+    @property
+    def workflow_step_enabled(self) -> Dict[str, bool]:
+        """
+        Retorna un diccionario con el estado de cada paso del workflow.
+        
+        Returns:
+            Dict con claves: diarization, sentiment_analysis, summary, 
+            category_classification, recommendations, priority_items
+        """
+        steps = self._config.get('workflow', {}).get('steps', {})
+        return {
+            'diarization': steps.get('diarization', {}).get('enabled', True),
+            'sentiment_analysis': steps.get('sentiment_analysis', {}).get('enabled', True),
+            'summary': steps.get('summary', {}).get('enabled', True),
+            'category_classification': steps.get('category_classification', {}).get('enabled', True),
+            'recommendations': steps.get('recommendations', {}).get('enabled', True),
+            'priority_items': steps.get('priority_items', {}).get('enabled', True)
+        }
+    
+    def is_workflow_step_enabled(self, step_name: str) -> bool:
+        """
+        Verifica si un paso específico del workflow está habilitado.
+        
+        Args:
+            step_name: Nombre del paso ('diarization', 'sentiment_analysis', 
+                      'summary', 'category_classification', 'recommendations', 'priority_items')
+        
+        Returns:
+            True si el paso está habilitado, False en caso contrario
+        """
+        steps = self._config.get('workflow', {}).get('steps', {})
+        return steps.get(step_name, {}).get('enabled', True)
     
     # Propiedades legacy de Pyannote (mantenidas para compatibilidad)
     # ========================================================================

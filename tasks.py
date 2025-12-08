@@ -146,7 +146,8 @@ def process_audio(self, audio_path, filename):
     diarization_summary = ""
     
     config = get_config()
-    if config.use_diarization:
+    # Verificar si la diarización está habilitada en el workflow
+    if config.is_workflow_step_enabled('diarization'):
         try:
             print("[TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...")
             print(f"[TASKS] Diarization method: {config.diarization_method}")
@@ -210,37 +211,41 @@ def process_audio(self, audio_path, filename):
     time.sleep(2)
     
     # PASO 1: Aplicar FinBERT para análisis de sentimiento sobre la transcripción
-    print("[TASKS] Step 1: Analyzing sentiment from transcription...")
-    print(f"[TASKS] Transcription text length: {len(text)} characters")
-    print(f"[TASKS] Transcription preview: {text[:200]}...")
-    
     sentiment_result = None
-    try:
-        # Importar FinBERT para análisis de sentimiento
-        import importlib.util
-        _module_dir = os.path.dirname(os.path.abspath(__file__))
-        finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
+    if config.is_workflow_step_enabled('sentiment_analysis'):
+        print("[TASKS] Step 1: Analyzing sentiment from transcription...")
+        print(f"[TASKS] Transcription text length: {len(text)} characters")
+        print(f"[TASKS] Transcription preview: {text[:200]}...")
         
-        if os.path.exists(finbert_file):
-            spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
-            if spec and spec.loader:
-                classify_finbert_module = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(classify_finbert_module)
-                finbert_classify = classify_finbert_module.classify_transcription
-                
-                finbert_result = finbert_classify(text)
-                if finbert_result and finbert_result.get('sentiment'):
-                    sentiment_result = finbert_result.get('sentiment')
-                    print(f"[TASKS] Sentiment analysis completed: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
-                else:
-                    print("[TASKS] WARNING: FinBERT did not return sentiment information")
-        else:
-            print("[TASKS] WARNING: classify_finbert.py not found, skipping sentiment analysis")
-    except Exception as e:
-        print(f"[TASKS] ERROR in sentiment analysis: {e}")
-        import traceback
-        traceback.print_exc()
-        # Continuar sin sentimiento si falla
+        try:
+            # Importar FinBERT para análisis de sentimiento
+            import importlib.util
+            _module_dir = os.path.dirname(os.path.abspath(__file__))
+            finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
+            
+            if os.path.exists(finbert_file):
+                spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
+                if spec and spec.loader:
+                    classify_finbert_module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(classify_finbert_module)
+                    finbert_classify = classify_finbert_module.classify_transcription
+                    
+                    finbert_result = finbert_classify(text)
+                    if finbert_result and finbert_result.get('sentiment'):
+                        sentiment_result = finbert_result.get('sentiment')
+                        print(f"[TASKS] Sentiment analysis completed: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
+                    else:
+                        print("[TASKS] WARNING: FinBERT did not return sentiment information")
+            else:
+                print("[TASKS] WARNING: classify_finbert.py not found, skipping sentiment analysis")
+        except Exception as e:
+            print(f"[TASKS] ERROR in sentiment analysis: {e}")
+            import traceback
+            traceback.print_exc()
+            # Continuar sin sentimiento si falla
+            sentiment_result = None
+    else:
+        print("[TASKS] Sentiment analysis disabled in workflow configuration")
         sentiment_result = None
     
     # Clasificación de categorías se hará DESPUÉS del summary (ver más abajo)
@@ -259,52 +264,59 @@ def process_audio(self, audio_path, filename):
     })
     time.sleep(2)
     
-    print("Starting summary generation...")
-    # Si tenemos diarización, incluir información de hablantes en el summary
-    summary_text = text
-    speaker_note = ""
-    if aligned_transcription and isinstance(aligned_transcription, list):
-        # aligned_transcription es una lista de segmentos, no un diccionario
-        # Usar texto segmentado por hablantes para mejor contexto
-        # Crear texto con etiquetas de hablantes
-        segments_with_speakers = []
-        speakers_set = set()
+    # Generar summary si está habilitado
+    minutes_of_meeting = ""
+    if config.is_workflow_step_enabled('summary'):
+        print("Starting summary generation...")
+        # Si tenemos diarización, incluir información de hablantes en el summary
+        summary_text = text
+        speaker_note = ""
+        if aligned_transcription and isinstance(aligned_transcription, list):
+            # aligned_transcription es una lista de segmentos, no un diccionario
+            # Usar texto segmentado por hablantes para mejor contexto
+            # Crear texto con etiquetas de hablantes
+            segments_with_speakers = []
+            speakers_set = set()
+            
+            for segment in aligned_transcription:
+                if isinstance(segment, dict):
+                    speaker = segment.get('speaker', 'UNKNOWN')
+                    seg_text = segment.get('text', '')
+                    if speaker:
+                        speakers_set.add(speaker)
+                    if seg_text:
+                        segments_with_speakers.append(f"[{speaker}]: {seg_text}")
+            
+            if segments_with_speakers:
+                summary_text = "\n\n".join(segments_with_speakers)
+                speakers_list = sorted(list(speakers_set))
+                speaker_note = f"The conversation includes {len(speakers_list)} speakers identified as {', '.join(speakers_list)}. "
+                print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
         
-        for segment in aligned_transcription:
-            if isinstance(segment, dict):
-                speaker = segment.get('speaker', 'UNKNOWN')
-                seg_text = segment.get('text', '')
-                if speaker:
-                    speakers_set.add(speaker)
-                if seg_text:
-                    segments_with_speakers.append(f"[{speaker}]: {seg_text}")
-        
-        if segments_with_speakers:
-            summary_text = "\n\n".join(segments_with_speakers)
-            speakers_list = sorted(list(speakers_set))
-            speaker_note = f"The conversation includes {len(speakers_list)} speakers identified as {', '.join(speakers_list)}. "
-            print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
-    
-    minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
-    print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
-    print(f"Summary preview: {minutes_of_meeting[:200]}...")
+        minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
+        print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
+        print(f"Summary preview: {minutes_of_meeting[:200]}...")
+    else:
+        print("[TASKS] Summary generation disabled in workflow configuration")
+        minutes_of_meeting = text  # Usar transcripción como fallback
     
     # PASO 2: Aplicar zero-shot classification sobre el SUMMARY (no sobre la transcripción)
-    print("[TASKS] Step 2: Classifying summary with zero-shot...")
-    print(f"[TASKS] Summary text length: {len(minutes_of_meeting)} characters")
-    
     classification_result = None
     classification_label = 'unknown'
     classification_score = 0.0
     classification_confidence = 'low'
     classification_model_type = 'zero-shot'
     
-    try:
-        # Usar zero-shot sobre el summary para mejor clasificación de categorías
-        from classify_transcription import classify_transcription as classify_zero_shot
+    if config.is_workflow_step_enabled('category_classification'):
+        print("[TASKS] Step 2: Classifying summary with zero-shot...")
+        print(f"[TASKS] Summary text length: {len(minutes_of_meeting)} characters")
         
-        # Clasificar el summary (no la transcripción completa)
-        classification_result = classify_zero_shot(minutes_of_meeting)
+        try:
+            # Usar zero-shot sobre el summary para mejor clasificación de categorías
+            from classify_transcription import classify_transcription as classify_zero_shot
+            
+            # Clasificar el summary (no la transcripción completa)
+            classification_result = classify_zero_shot(minutes_of_meeting)
         
         # Si el resultado incluye información de FinBERT, reemplazarla con nuestro sentimiento
         if sentiment_result:
@@ -341,6 +353,18 @@ def process_audio(self, audio_path, filename):
         classification_confidence = 'low'
         classification_model_type = 'unknown'
         print(f"[TASKS] Using default classification due to error")
+    else:
+        print("[TASKS] Category classification disabled in workflow configuration")
+        classification_result = {
+            'label': 'unknown',
+            'score': 0.0,
+            'all_scores': {},
+            'confidence': 'low',
+            'model_type': 'disabled',
+            'description': 'Classification disabled in workflow'
+        }
+        if sentiment_result:
+            classification_result['sentiment'] = sentiment_result
     
     # Update state after summary and classification
     self.update_state(state='PROGRESS', meta={
@@ -351,14 +375,37 @@ def process_audio(self, audio_path, filename):
     })
     time.sleep(5)
     
-    try:
-        print("Generating next steps recommendations...")
-        next_steps = get_next_steps_recommendations(minutes_of_meeting)
-        print(f"Next steps generated successfully. Length: {len(next_steps)}")
-        
-        print("Generating priority recommendations...")
-        priority_items = get_priority_recommendations(minutes_of_meeting)
-        print(f"Priority items generated successfully. Length: {len(priority_items)}")
+    # Generar recommendations y priority_items si están habilitados
+    next_steps = ""
+    priority_items = ""
+    
+    if config.is_workflow_step_enabled('recommendations'):
+        try:
+            print("Generating next steps recommendations...")
+            next_steps = get_next_steps_recommendations(minutes_of_meeting)
+            print(f"Next steps generated successfully. Length: {len(next_steps)}")
+        except Exception as e:
+            print(f"[TASKS] ERROR generating recommendations: {e}")
+            import traceback
+            traceback.print_exc()
+            next_steps = "[Error generating recommendations]"
+    else:
+        print("[TASKS] Recommendations disabled in workflow configuration")
+        next_steps = "[Recommendations disabled]"
+    
+    if config.is_workflow_step_enabled('priority_items'):
+        try:
+            print("Generating priority recommendations...")
+            priority_items = get_priority_recommendations(minutes_of_meeting)
+            print(f"Priority items generated successfully. Length: {len(priority_items)}")
+        except Exception as e:
+            print(f"[TASKS] ERROR generating priority items: {e}")
+            import traceback
+            traceback.print_exc()
+            priority_items = "[Error generating priority items]"
+    else:
+        print("[TASKS] Priority items disabled in workflow configuration")
+        priority_items = "[Priority items disabled]"
         
         print("All recommendations generated successfully!")
     except Exception as e:

@@ -163,5 +163,35 @@
     "method": "resemblyzer",
     "enabled": true,
     "_note": "Usa resemblyzer para diarización completamente offline. No requiere internet, HuggingFace, ni descarga de modelos. Los modelos están incluidos en el paquete resemblyzer. La diarización se ejecuta ANTES de la transcripción."
+  },
+  "workflow": {
+    "_comment": "Configuración del workflow de procesamiento de audio. Puedes habilitar/deshabilitar cada paso individualmente para experimentar con diferentes combinaciones.",
+    "steps": {
+      "diarization": {
+        "enabled": true,
+        "_description": "Identifica quién habla y cuándo en la grabación usando resemblyzer"
+      },
+      "sentiment_analysis": {
+        "enabled": true,
+        "_description": "Análisis de sentimiento usando FinBERT sobre la transcripción completa"
+      },
+      "summary": {
+        "enabled": true,
+        "_description": "Genera un resumen de la conversación usando Ollama"
+      },
+      "category_classification": {
+        "enabled": true,
+        "_description": "Clasificación de categorías bancarias usando zero-shot (BART-MNLI) sobre el resumen"
+      },
+      "recommendations": {
+        "enabled": true,
+        "_description": "Genera recomendaciones de próximos pasos usando Ollama"
+      },
+      "priority_items": {
+        "enabled": true,
+        "_description": "Identifica items prioritarios usando Ollama"
+      }
+    },
+    "_note": "Puedes deshabilitar cualquier paso poniendo 'enabled: false'. Esto te permite experimentar con diferentes combinaciones para encontrar la mejor configuración."
   }
 }
