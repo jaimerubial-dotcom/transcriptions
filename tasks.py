@@ -135,7 +135,6 @@ except (AttributeError, RuntimeError):
 
 @celery_app.task(bind=True)
 def process_audio(self, audio_path, filename):
-   
     print("[TASKS] Starting audio processing...")
     self.update_state(state='STARTED', meta={'info': 'Processing Audio File.', 'audio_path': audio_path, 'audio_filename': filename})
     time.sleep(2)
@@ -428,15 +427,8 @@ def process_audio(self, audio_path, filename):
     else:
         print("[TASKS] Priority items disabled in workflow configuration")
         priority_items = "[Priority items disabled]"
-        
-        print("All recommendations generated successfully!")
-    except Exception as e:
-        print(f"Error in recommendations generation: {e}")
-        print(f"Full error details: {str(e)}")
-        # Set default values if recommendations fail
-        next_steps = "Error generating recommendations"
-        priority_items = "Error generating priority recommendations"
-        print("Continuing with default recommendation values...")
+    
+    print("All recommendations generated successfully!")
     
     # Update state after recommendations
     self.update_state(state='PROGRESS', meta={
@@ -459,7 +451,7 @@ def process_audio(self, audio_path, filename):
     #self.update_state(state='SUCCESS', meta={'info': 'Summary Ready.', 'summary': minutes_of_meeting, 'audio_path': audio_path, 'audio_filename': filename})
     #time.sleep(10)
 
-        # Generate recommendations based on the summary
+    # Generate recommendations based on the summary
     #next_steps = get_next_steps_recommendations(minutes_of_meeting)
     #priority_items = get_priority_recommendations(minutes_of_meeting)
 
@@ -770,6 +762,5 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         import traceback
         traceback.print_exc()
         raise
-
 
     #return {'summary': minutes_of_meeting, 'audio_path': audio_path, 'audio_filename': filename}
