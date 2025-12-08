@@ -159,8 +159,10 @@
     }
   },
   "pyannote": {
-    "model_name": "pyannote/speaker-diarization-3.1",
-    "huggingface_token": "",
-    "enabled": true
+    "model_name": "pyannote/speaker-diarization-community-1",
+    "model_path": "",
+    "huggingface_token": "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",
+    "enabled": true,
+    "_note": "Si model_path está configurado, se usa el modelo local (offline). Si está vacío, se descarga desde HuggingFace usando el token."
   }
 }

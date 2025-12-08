@@ -35,6 +35,11 @@ def _load_diarization_pipeline():
     """
     Carga el pipeline de diarización de pyannote con lazy loading.
     
+    PRIORIDAD: Si model_path está configurado, usa modelo local (OFFLINE).
+    Si no, descarga desde HuggingFace usando el token.
+    
+    Usa pyannote/speaker-diarization-community-1 según documentación oficial.
+    
     Returns:
         Pipeline: Pipeline de diarización de pyannote
     """
@@ -43,27 +48,54 @@ def _load_diarization_pipeline():
     if _diarization_pipeline is not None:
         return _diarization_pipeline
     
-    print("[DIARIZATION] Loading pyannote diarization pipeline...")
+    print("[DIARIZATION] Loading pyannote speaker-diarization-community-1 pipeline...")
     sys.stdout.flush()
     
     config = _get_config()
+    model_path = config.pyannote_model_path
     huggingface_token = config.pyannote_huggingface_token
     model_name = config.pyannote_model_name
     
     try:
-        if huggingface_token:
-            # Usar token de HuggingFace si está disponible
-            _diarization_pipeline = Pipeline.from_pretrained(
-                model_name,
-                use_auth_token=huggingface_token
-            )
-            print(f"[DIARIZATION] Loaded pipeline with authentication token")
+        # PRIORIDAD 1: Usar modelo local si está configurado (OFFLINE)
+        if model_path and model_path.strip():
+            model_path_obj = Path(model_path)
+            if model_path_obj.exists() and model_path_obj.is_dir():
+                print(f"[DIARIZATION] Using LOCAL model (OFFLINE mode): {model_path}")
+                print(f"[DIARIZATION] No internet connection required")
+                sys.stdout.flush()
+                _diarization_pipeline = Pipeline.from_pretrained(str(model_path_obj.resolve()))
+                print(f"[DIARIZATION] Loaded pipeline from local path (OFFLINE)")
+            else:
+                print(f"[DIARIZATION] WARNING: Local model path does not exist: {model_path}")
+                print(f"[DIARIZATION] Falling back to HuggingFace download...")
+                sys.stdout.flush()
+                # Continuar con descarga desde HuggingFace
+                if huggingface_token:
+                    _diarization_pipeline = Pipeline.from_pretrained(
+                        model_name,
+                        token=huggingface_token
+                    )
+                    print(f"[DIARIZATION] Loaded pipeline from HuggingFace with authentication token")
+                else:
+                    _diarization_pipeline = Pipeline.from_pretrained(model_name)
+                    print(f"[DIARIZATION] Loaded pipeline from HuggingFace without authentication token")
         else:
-            # Intentar cargar sin token (puede fallar si el modelo requiere autenticación)
-            _diarization_pipeline = Pipeline.from_pretrained(model_name)
-            print(f"[DIARIZATION] Loaded pipeline without authentication token")
+            # PRIORIDAD 2: Descargar desde HuggingFace (requiere internet)
+            print(f"[DIARIZATION] No local model path configured, downloading from HuggingFace...")
+            print(f"[DIARIZATION] WARNING: This requires internet connection")
+            sys.stdout.flush()
+            if huggingface_token:
+                _diarization_pipeline = Pipeline.from_pretrained(
+                    model_name,
+                    token=huggingface_token
+                )
+                print(f"[DIARIZATION] Loaded pipeline from HuggingFace with authentication token")
+            else:
+                _diarization_pipeline = Pipeline.from_pretrained(model_name)
+                print(f"[DIARIZATION] Loaded pipeline from HuggingFace without authentication token")
         
-        # Mover pipeline a GPU si está disponible
+        # Mover pipeline a GPU si está disponible (según documentación)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         if torch.cuda.is_available():
             print(f"[DIARIZATION] Moving pipeline to GPU: {torch.cuda.current_device()}")
@@ -85,6 +117,9 @@ def _load_diarization_pipeline():
 def perform_diarization(audio_path):
     """
     Realiza diarización de un archivo de audio para identificar turnos de hablantes.
+    
+    Usa pyannote/speaker-diarization-community-1 según documentación oficial.
+    El audio debe ser mono y muestreado a 16kHz.
     
     Args:
         audio_path (str o Path): Ruta al archivo de audio
@@ -123,18 +158,25 @@ def perform_diarization(audio_path):
         # Cargar pipeline
         pipeline = _load_diarization_pipeline()
         
-        # Realizar diarización
+        # Realizar diarización según documentación oficial
+        # El pipeline procesa audio mono a 16kHz
         print(f"[DIARIZATION] Running diarization pipeline...")
         sys.stdout.flush()
         
+        # Aplicar pipeline al archivo de audio
+        # Según documentación: output = pipeline("audio.wav")
         diarization = pipeline(str(audio_path))
         
-        # Procesar resultados
+        # Procesar resultados según documentación oficial
+        # El output tiene speaker_diarization que se itera con itertracks
         segments = []
         speakers = set()
         speaking_time = {}
         total_duration = 0.0
         
+        # Iterar sobre los turnos de hablantes
+        # Según documentación: for turn, speaker in output.speaker_diarization
+        # Pero la API real usa itertracks con yield_label
         for turn, _, speaker in diarization.itertracks(yield_label=True):
             start = turn.start
             end = turn.end
@@ -346,3 +388,4 @@ def get_diarization_summary(diarization_result, aligned_transcription=None):
             summary += f"{preview}\n"
     
     return summary
+

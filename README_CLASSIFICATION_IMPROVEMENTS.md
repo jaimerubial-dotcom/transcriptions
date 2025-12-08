@@ -149,3 +149,4 @@ La implementación actual usa:
 - Scores promedio por categoría
 - Tasa de confianza "high" vs "low"
 - Casos de clasificación incorrecta
+

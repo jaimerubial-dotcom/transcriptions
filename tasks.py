@@ -136,17 +136,11 @@ except (AttributeError, RuntimeError):
 @celery_app.task(bind=True)
 def process_audio(self, audio_path, filename):
    
-    print("get_speech_transcription")
+    print("[TASKS] Starting audio processing...")
     self.update_state(state='STARTED', meta={'info': 'Processing Audio File.', 'audio_path': audio_path, 'audio_filename': filename})
-    time.sleep(10)
-    
-    text = get_speech_transcription(audio_path)
-    #text = "Wow, what an audience. But if I'm being honest, I don't care what you think of my talk. I don't. I care what the internet thinks of my talk. Because they're the ones who get it seen and get it shared. And I think that's where most people get it wrong. They're talking to you here. Instead of talking to you random person, scrolling Facebook. Thanks for the click. You see, back in 2009, we all had these weird little things called attention spans. Yeah, they're gone. They're gone. We killed them. They're dead. I'm trying to think of the last time I watched an 18 minute TED Talk. It's been years, literally years. So if you're giving a TED Talk, keep it quick. I'm doing mine in under a minute. I'm at 44 seconds right now. That means we got time for one final joke. Why are balloons so expensive? Inflation. Thank you."
-    
-    self.update_state(state='PROGRESS', meta={'info': 'Text extracted, Performing speaker diarization...', 'audio_path': audio_path, 'audio_filename': filename})
     time.sleep(2)
     
-    # Realizar diarización de hablantes
+    # PASO 1: Realizar diarización ANTES de la transcripción
     diarization_result = None
     aligned_transcription = None
     diarization_summary = ""
@@ -154,22 +148,13 @@ def process_audio(self, audio_path, filename):
     config = get_config()
     if config.use_diarization:
         try:
-            print("[TASKS] Starting speaker diarization...")
+            print("[TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...")
             print(f"[TASKS] Pyannote model: {config.pyannote_model_name}")
             print(f"[TASKS] HuggingFace token configured: {'Yes' if config.pyannote_huggingface_token else 'No (may fail)'}")
             
+            self.update_state(state='PROGRESS', meta={'info': 'Performing speaker diarization...', 'audio_path': audio_path, 'audio_filename': filename})
+            
             diarization_result = perform_diarization(audio_path)
-            
-            # Alinear transcripción con segmentos de diarización
-            print("[TASKS] Aligning transcription with diarization segments...")
-            aligned_transcription = align_transcription_with_diarization(
-                text, 
-                diarization_result,
-                audio_duration=diarization_result.get('total_duration')
-            )
-            
-            # Generar resumen de diarización
-            diarization_summary = get_diarization_summary(diarization_result, aligned_transcription)
             
             print(f"[TASKS] Diarization completed: {diarization_result.get('total_speakers', 0)} speakers, {len(diarization_result.get('segments', []))} segments")
             
@@ -180,12 +165,39 @@ def process_audio(self, audio_path, filename):
             print(f"[TASKS] Continuing without diarization. Check:")
             print(f"[TASKS]   1. Is pyannote.audio installed? (pip install pyannote.audio)")
             print(f"[TASKS]   2. Is HuggingFace token configured in config.json?")
-            print(f"[TASKS]   3. Have you accepted terms at https://huggingface.co/pyannote/speaker-diarization-3.1?")
+            print(f"[TASKS]   3. Have you accepted terms at https://huggingface.co/pyannote-community/speaker-diarization-community-1?")
             # Continuar sin diarización si falla
             diarization_result = None
             aligned_transcription = None
     else:
         print("[TASKS] Diarization disabled in configuration (set pyannote.enabled=true to enable)")
+    
+    # PASO 2: Realizar transcripción con Whisper
+    print("[TASKS] Step 2: Transcribing audio with Whisper...")
+    self.update_state(state='PROGRESS', meta={'info': 'Transcribing audio...', 'audio_path': audio_path, 'audio_filename': filename})
+    time.sleep(2)
+    
+    text = get_speech_transcription(audio_path)
+    
+    # Si tenemos diarización, alinear la transcripción con los segmentos
+    if diarization_result:
+        try:
+            print("[TASKS] Aligning transcription with diarization segments...")
+            aligned_transcription = align_transcription_with_diarization(
+                text, 
+                diarization_result,
+                audio_duration=diarization_result.get('total_duration')
+            )
+            
+            # Generar resumen de diarización
+            diarization_summary = get_diarization_summary(diarization_result, aligned_transcription)
+            
+            print(f"[TASKS] Transcription aligned with {len(aligned_transcription.get('segments', []))} diarization segments")
+        except Exception as e:
+            print(f"[TASKS] ERROR aligning transcription with diarization: {e}")
+            import traceback
+            traceback.print_exc()
+            aligned_transcription = None
     
     self.update_state(state='PROGRESS', meta={'info': 'Diarization completed, Analyzing sentiment...', 'audio_path': audio_path, 'audio_filename': filename})
     time.sleep(2)

@@ -569,12 +569,17 @@ class Config:
     @property
     def pyannote_model_name(self) -> str:
         """Nombre del modelo de pyannote para diarización"""
-        return self._config.get('pyannote', {}).get('model_name', 'pyannote/speaker-diarization-3.1')
+        return self._config.get('pyannote', {}).get('model_name', 'pyannote/speaker-diarization-community-1')
     
     @property
     def pyannote_huggingface_token(self) -> str:
         """Token de HuggingFace para acceder a modelos de pyannote"""
         return self._config.get('pyannote', {}).get('huggingface_token', '')
+    
+    @property
+    def pyannote_model_path(self) -> str:
+        """Ruta local al modelo de pyannote (para uso offline)"""
+        return self._config.get('pyannote', {}).get('model_path', '')
     
     @property
     def use_diarization(self) -> bool:
