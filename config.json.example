@@ -191,8 +191,19 @@
       "priority_items": {
         "enabled": true,
         "_description": "Identifica items prioritarios usando Ollama"
+      },
+      "entity_extraction": {
+        "enabled": true,
+        "_description": "Extrae entidades nombradas, montos, números de cuenta y productos financieros usando SpaCy"
       }
     },
     "_note": "Puedes deshabilitar cualquier paso poniendo 'enabled: false'. Esto te permite experimentar con diferentes combinaciones para encontrar la mejor configuración."
+  },
+  "entity_extraction": {
+    "_comment": "Configuración para extracción de entidades y conceptos usando SpaCy",
+    "model": "es_core_news_lg",
+    "include_custom_extraction": true,
+    "_note_models": "Modelos disponibles: 'es_core_news_sm' (pequeño, rápido), 'es_core_news_md' (medio), 'es_core_news_lg' (grande, más preciso). Instalar con: python -m spacy download <model_name>",
+    "_note_custom": "include_custom_extraction: true extrae montos de dinero, números de cuenta/tarjeta y productos financieros específicos del dominio bancario"
   }
 }

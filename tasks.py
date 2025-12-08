@@ -206,7 +206,49 @@ def process_audio(self, audio_path, filename):
             traceback.print_exc()
             aligned_transcription = None
     
-    self.update_state(state='PROGRESS', meta={'info': 'Diarization completed, Analyzing sentiment...', 'audio_path': audio_path, 'audio_filename': filename})
+    self.update_state(state='PROGRESS', meta={'info': 'Diarization completed, Extracting entities...', 'audio_path': audio_path, 'audio_filename': filename})
+    time.sleep(2)
+    
+    # PASO 0: Extracción de entidades y conceptos (si está habilitado)
+    entities_result = None
+    if config.is_workflow_step_enabled('entity_extraction'):
+        try:
+            print("[TASKS] Step 0: Extracting entities and concepts...")
+            print(f"[TASKS] Transcription text length: {len(text)} characters")
+            
+            from extract_entities import extract_entities, format_entities_summary
+            
+            # Obtener configuración de extracción de entidades
+            model_name = config.entity_extraction_model
+            include_custom = config.entity_extraction_include_custom
+            
+            print(f"[TASKS] Using SpaCy model: {model_name}")
+            print(f"[TASKS] Custom extraction enabled: {include_custom}")
+            
+            entities_result = extract_entities(
+                text=text,
+                model_name=model_name,
+                include_custom=include_custom
+            )
+            
+            if entities_result:
+                summary_stats = entities_result.get('summary', {})
+                print(f"[TASKS] Entity extraction completed: {summary_stats.get('total_entities', 0)} standard entities, "
+                      f"{summary_stats.get('total_custom_entities', 0)} custom financial entities")
+            else:
+                print("[TASKS] WARNING: Entity extraction returned None")
+                
+        except Exception as e:
+            print(f"[TASKS] ERROR in entity extraction: {e}")
+            import traceback
+            traceback.print_exc()
+            # Continuar sin entidades si falla
+            entities_result = None
+    else:
+        print("[TASKS] Entity extraction disabled in workflow configuration")
+        entities_result = None
+    
+    self.update_state(state='PROGRESS', meta={'info': 'Entity extraction completed, Analyzing sentiment...', 'audio_path': audio_path, 'audio_filename': filename})
     time.sleep(2)
     
     # PASO 1: Aplicar FinBERT para análisis de sentimiento sobre la transcripción
@@ -507,7 +549,8 @@ def process_audio(self, audio_path, filename):
             priority_items=priority_items,
             diarization_result=diarization_result,
             aligned_transcription=aligned_transcription,
-            diarization_summary=diarization_summary
+            diarization_summary=diarization_summary,
+            entities_result=entities_result
         )
         print(f"[SAVE] Results saved to disk successfully at: {saved_path}")
     except Exception as e:
@@ -521,7 +564,7 @@ def process_audio(self, audio_path, filename):
     return result
 
 
-def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items, diarization_result=None, aligned_transcription=None, diarization_summary=""):
+def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items, diarization_result=None, aligned_transcription=None, diarization_summary="", entities_result=None):
     """
     Guarda todos los resultados del procesamiento en un archivo Markdown.
     
@@ -536,6 +579,7 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         diarization_result: Resultado de la diarización (opcional)
         aligned_transcription: Transcripción alineada con diarización (opcional)
         diarization_summary: Resumen de diarización (opcional)
+        entities_result: Resultado de extracción de entidades (opcional)
     """
     try:
         from config import get_config
@@ -679,6 +723,13 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
                     diarized_section += f"{speaker_text}\n\n"
                 
                 markdown_content += diarized_section
+        
+        # Si hay entidades extraídas, añadir sección adicional
+        if entities_result:
+            from extract_entities import format_entities_summary
+            entities_section = "\n\n---\n\n"
+            entities_section += format_entities_summary(entities_result)
+            markdown_content += entities_section
         
         # Asegurar que summary, recommendations y priority_items sean strings
         if summary is None:

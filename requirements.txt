@@ -18,3 +18,4 @@ soundfile
 resemblyzer
 scipy
 scikit-learn
+spacy

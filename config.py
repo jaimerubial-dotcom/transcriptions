@@ -581,6 +581,20 @@ class Config:
         return self._config.get('diarization', {}).get('enabled', True)
     
     # ========================================================================
+    # Propiedades de Extracción de Entidades
+    # ========================================================================
+    
+    @property
+    def entity_extraction_model(self) -> str:
+        """Modelo de SpaCy a usar para extracción de entidades"""
+        return self._config.get('entity_extraction', {}).get('model', 'es_core_news_lg')
+    
+    @property
+    def entity_extraction_include_custom(self) -> bool:
+        """Si incluir extracción personalizada de montos, cuentas y productos financieros"""
+        return self._config.get('entity_extraction', {}).get('include_custom_extraction', True)
+    
+    # ========================================================================
     # Propiedades del Workflow
     # ========================================================================
     
@@ -591,7 +605,7 @@ class Config:
         
         Returns:
             Dict con claves: diarization, sentiment_analysis, summary, 
-            category_classification, recommendations, priority_items
+            category_classification, recommendations, priority_items, entity_extraction
         """
         steps = self._config.get('workflow', {}).get('steps', {})
         return {
@@ -600,7 +614,8 @@ class Config:
             'summary': steps.get('summary', {}).get('enabled', True),
             'category_classification': steps.get('category_classification', {}).get('enabled', True),
             'recommendations': steps.get('recommendations', {}).get('enabled', True),
-            'priority_items': steps.get('priority_items', {}).get('enabled', True)
+            'priority_items': steps.get('priority_items', {}).get('enabled', True),
+            'entity_extraction': steps.get('entity_extraction', {}).get('enabled', True)
         }
     
     def is_workflow_step_enabled(self, step_name: str) -> bool:
@@ -609,7 +624,8 @@ class Config:
         
         Args:
             step_name: Nombre del paso ('diarization', 'sentiment_analysis', 
-                      'summary', 'category_classification', 'recommendations', 'priority_items')
+                      'summary', 'category_classification', 'recommendations', 
+                      'priority_items', 'entity_extraction')
         
         Returns:
             True si el paso está habilitado, False en caso contrario
