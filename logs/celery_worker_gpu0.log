@@ -2,16 +2,13 @@
   import pynvml  # type: ignore[import]
 /data/scr/transcriptions/.venv/lib64/python3.12/site-packages/webrtcvad.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
   import pkg_resources
-OneLogger: Setting error_handling_strategy to DISABLE_QUIETLY_AND_REPORT_METRIC_ERROR for rank (rank=0) with OneLogger disabled. To override: explicitly set error_handling_strategy parameter.
-No exporters were provided. This means that no telemetry data will be collected.
-Multiple distributions found for package modelopt. Picked distribution: nvidia-modelopt
  
  -------------- worker-gpu0@gvaaiprd1 v5.6.0 (recovery)
 --- ***** ----- 
--- ******* ---- Linux-5.14.0-611.7.1.el9_7.x86_64-x86_64-with-glibc2.34 2025-12-08 16:52:04
+-- ******* ---- Linux-5.14.0-611.7.1.el9_7.x86_64-x86_64-with-glibc2.34 2025-12-08 17:00:25
 - *** --- * --- 
 - ** ---------- [config]
-- ** ---------- .> app:         default:0x7f0e9823fb00 (.default.Loader)
+- ** ---------- .> app:         default:0x7f9c23653980 (.default.Loader)
 - ** ---------- .> transport:   amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
 - ** ---------- .> results:     disabled://
 - *** --- * --- .> concurrency: 1 (prefork)
@@ -24,472 +21,444 @@ Multiple distributions found for package modelopt. Picked distribution: nvidia-m
 [tasks]
   . tasks.process_audio
 
-[2025-12-08 16:52:04,738: INFO/MainProcess] Connected to amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
-[2025-12-08 16:52:04,747: INFO/MainProcess] mingle: searching for neighbors
-[2025-12-08 16:52:05,765: INFO/MainProcess] mingle: all alone
-[2025-12-08 16:52:05,786: INFO/MainProcess] worker-gpu0@gvaaiprd1 ready.
-[2025-12-08 16:52:06,943: INFO/MainProcess] sync with worker-gpu1@gvaaiprd1
-[2025-12-08 16:52:08,227: INFO/MainProcess] sync with worker-gpu2@gvaaiprd1
-[2025-12-08 16:52:09,436: INFO/MainProcess] sync with worker-gpu3@gvaaiprd1
-[2025-12-08 16:52:19,441: INFO/MainProcess] Task tasks.process_audio[05ee2e8c-1e4b-4bcd-958d-7324c3775a90] received
-[2025-12-08 16:52:19,443: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:52:19,681: INFO/MainProcess] Task tasks.process_audio[b3e5cab3-7892-4b66-8cf2-d8d9a333c56c] received
-[2025-12-08 16:52:19,925: INFO/MainProcess] Task tasks.process_audio[a1dc10e8-b9c7-4310-9241-db73f92d4d1f] received
-[2025-12-08 16:52:20,171: INFO/MainProcess] Task tasks.process_audio[70974726-66a5-4548-9934-0a6bb1e5af95] received
-[2025-12-08 16:52:20,442: INFO/MainProcess] Task tasks.process_audio[086fcf29-2ea1-4c25-88ae-5f11511b90b3] received
-[2025-12-08 16:52:29,444: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:52:29,444: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
-[2025-12-08 16:52:29,445: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
-[2025-12-08 16:52:29,445: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:52:29,446: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:52:29,447: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-08 16:52:29,447: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:29,447: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-08 16:52:29,447: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-08 16:52:29,447: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-08 16:52:29,447: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-08 16:52:29,447: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-08 16:52:29,448: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:29,448: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-08 16:52:29,448: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:52:29,448: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:52:29,448: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-08 16:52:29,448: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-08 16:52:29,654: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
-[2025-12-08 16:52:29,654: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-08 16:52:29,654: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-08 16:52:29,654: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
-[2025-12-08 16:52:29,654: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
-[2025-12-08 16:52:29,654: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-08 16:52:29,654: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-08 16:52:29,655: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-08 16:52:29,661: ERROR/ForkPoolWorker-1] Task tasks.process_audio[05ee2e8c-1e4b-4bcd-958d-7324c3775a90] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
-    model = _load_model_with_lock(torch_dtype, running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 507, in _load_model_with_lock
-    model = model.to(running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4110, in to
-    return super().to(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1371, in to
-    return self._apply(convert)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 957, in _apply
-    param_applied = fn(param)
-                    ^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1357, in convert
-    return t.to(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:52:29,676: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:52:29,677: INFO/MainProcess] Task tasks.process_audio[2de14e3b-d2e9-4779-80c3-3a82f8d2bfdb] received
-[2025-12-08 16:52:39,676: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:52:39,676: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-08 16:52:39,677: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-08 16:52:39,678: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-08 16:52:39,679: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-08 16:52:39,846: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-08 16:52:39,850: ERROR/ForkPoolWorker-1] Task tasks.process_audio[b3e5cab3-7892-4b66-8cf2-d8d9a333c56c] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
-    model = _load_model_with_lock(torch_dtype, running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 507, in _load_model_with_lock
-    model = model.to(running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4110, in to
-    return super().to(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1371, in to
-    return self._apply(convert)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 957, in _apply
-    param_applied = fn(param)
-                    ^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1357, in convert
-    return t.to(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:52:39,863: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:52:49,863: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-08 16:52:49,864: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-08 16:52:49,865: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-08 16:52:49,866: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-08 16:52:50,148: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-08 16:52:50,152: ERROR/ForkPoolWorker-1] Task tasks.process_audio[a1dc10e8-b9c7-4310-9241-db73f92d4d1f] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
-    model = _load_model_with_lock(torch_dtype, running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 507, in _load_model_with_lock
-    model = model.to(running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4110, in to
-    return super().to(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1371, in to
-    return self._apply(convert)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 957, in _apply
-    param_applied = fn(param)
-                    ^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1357, in convert
-    return t.to(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:52:50,164: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:53:00,165: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:53:00,165: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
-[2025-12-08 16:53:00,165: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:53:00,166: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:53:00,167: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-08 16:53:00,168: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-08 16:53:00,440: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-08 16:53:00,444: ERROR/ForkPoolWorker-1] Task tasks.process_audio[70974726-66a5-4548-9934-0a6bb1e5af95] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
-    model = _load_model_with_lock(torch_dtype, running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 507, in _load_model_with_lock
-    model = model.to(running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4110, in to
-    return super().to(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1371, in to
-    return self._apply(convert)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 957, in _apply
-    param_applied = fn(param)
-                    ^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1357, in convert
-    return t.to(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:53:00,456: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:53:10,457: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:53:10,457: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
-[2025-12-08 16:53:10,457: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
-[2025-12-08 16:53:10,457: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:53:10,458: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-08 16:53:10,459: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-08 16:53:10,743: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-08 16:53:10,748: ERROR/ForkPoolWorker-1] Task tasks.process_audio[086fcf29-2ea1-4c25-88ae-5f11511b90b3] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
-    model = _load_model_with_lock(torch_dtype, running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 507, in _load_model_with_lock
-    model = model.to(running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4110, in to
-    return super().to(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1371, in to
-    return self._apply(convert)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 957, in _apply
-    param_applied = fn(param)
-                    ^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1357, in convert
-    return t.to(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
-[2025-12-08 16:53:10,760: WARNING/ForkPoolWorker-1] get_speech_transcription
-[2025-12-08 16:53:20,760: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
-[2025-12-08 16:53:20,760: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_02_Transferencia_Cliente_Pago.wav
-[2025-12-08 16:53:20,760: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_02_Transferencia_Cliente_Pago.wav
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] [DEBUG] =========================
-[2025-12-08 16:53:20,761: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
-[2025-12-08 16:53:20,762: WARNING/ForkPoolWorker-1] Acquired model loading lock
-[2025-12-08 16:53:20,763: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
-[2025-12-08 16:53:20,763: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
-[2025-12-08 16:53:20,763: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
-[2025-12-08 16:53:20,763: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
-[2025-12-08 16:53:20,763: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
-[2025-12-08 16:53:20,763: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
-[2025-12-08 16:53:20,763: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
-[2025-12-08 16:53:21,112: WARNING/ForkPoolWorker-1] Released model loading lock
-[2025-12-08 16:53:21,117: ERROR/ForkPoolWorker-1] Task tasks.process_audio[2de14e3b-d2e9-4779-80c3-3a82f8d2bfdb] raised unexpected: RuntimeError("Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method")
-Traceback (most recent call last):
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
-    R = retval = fun(*args, **kwargs)
-                 ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
-    return self.run(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/tasks.py", line 143, in process_audio
-    text = get_speech_transcription(audio_path)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 627, in get_speech_transcription
-    model = _load_model_with_lock(torch_dtype, running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/speech.py", line 507, in _load_model_with_lock
-    model = model.to(running_device)
-            ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/modeling_utils.py", line 4110, in to
-    return super().to(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1371, in to
-    return self._apply(convert)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 930, in _apply
-    module._apply(fn)
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 957, in _apply
-    param_applied = fn(param)
-                    ^^^^^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/nn/modules/module.py", line 1357, in convert
-    return t.to(
-           ^^^^^
-  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/cuda/__init__.py", line 398, in _lazy_init
-    raise RuntimeError(
-RuntimeError: Cannot re-initialize CUDA in forked subprocess. To use CUDA with multiprocessing, you must use the 'spawn' start method
+[2025-12-08 17:00:25,401: INFO/MainProcess] Connected to amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
+[2025-12-08 17:00:25,410: INFO/MainProcess] mingle: searching for neighbors
+[2025-12-08 17:00:26,437: INFO/MainProcess] mingle: all alone
+[2025-12-08 17:00:26,462: INFO/MainProcess] worker-gpu0@gvaaiprd1 ready.
+[2025-12-08 17:00:27,107: INFO/MainProcess] sync with worker-gpu1@gvaaiprd1
+[2025-12-08 17:00:29,777: INFO/MainProcess] sync with worker-gpu2@gvaaiprd1
+[2025-12-08 17:00:30,987: INFO/MainProcess] sync with worker-gpu3@gvaaiprd1
+[2025-12-08 17:00:39,043: INFO/MainProcess] Task tasks.process_audio[2588c852-0e26-4d60-a017-eb1dba111601] received
+[2025-12-08 17:00:39,045: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-08 17:00:39,300: INFO/MainProcess] Task tasks.process_audio[610d0c0d-d5d5-4e40-9d7f-9e189ad1260c] received
+[2025-12-08 17:00:39,566: INFO/MainProcess] Task tasks.process_audio[c07f655e-650e-4954-9bb4-4fb6001b861d] received
+[2025-12-08 17:00:39,838: INFO/MainProcess] Task tasks.process_audio[3dc56b3d-80a0-4145-9027-43a6d3ad2208] received
+[2025-12-08 17:00:40,104: INFO/MainProcess] Task tasks.process_audio[5ad2c88d-ddb5-4b95-acaf-e93592542162] received
+[2025-12-08 17:00:49,046: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 17:00:49,047: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 17:00:50,511: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 17:00:50,512: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 17:00:50,513: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 93.09 GB free
+[2025-12-08 17:00:50,513: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 17:00:50,513: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1]        Used: 0.00 GB (0.0%)
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1]        Free: 93.09 GB
+[2025-12-08 17:00:50,514: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 17:00:50,515: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 17:00:51,248: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float16 after loading...
+[2025-12-08 17:00:51,402: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 17:00:51,402: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 17:00:51,402: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 17:00:51,402: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 17:00:51,402: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 17:00:51,402: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 17:00:51,402: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 17:00:52,619: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 17:00:52,619: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 17:00:52,619: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 17:00:52,625: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 17:00:52,625: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 17:00:52,625: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 17:00:52,625: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 17:00:52,626: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 89.97 GB free (used: 3.11 GB)
+[2025-12-08 17:00:52,626: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 17:00:52,627: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 17:00:52,627: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 17:00:52,627: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 17:00:52,627: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 17:00:52,627: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 17:00:52,627: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 17:00:52,627: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 17:00:52,873: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1]        Available memory: 89.97 GB
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1]        Usable memory: 84.97 GB
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1]        Max batch by memory: 242
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 17:00:52,874: WARNING/ForkPoolWorker-1]        Using batch_size=242 (GPUs: 1)
+[2025-12-08 17:00:52,875: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 89.97 GB free
+[2025-12-08 17:00:52,875: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav...
+[2025-12-08 17:00:52,875: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 17:00:52,877: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 17:00:52,877: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 17:00:52,877: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 17:00:52,877: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 17:00:53,010: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
+[2025-12-08 17:00:53,013: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 17:00:53,014: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 17:00:53,014: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 17:00:53,014: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 17:00:53,014: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 17:00:53,014: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 17:00:53,014: WARNING/ForkPoolWorker-1] [DEBUG] WARNING: float32 uses 2x memory, reducing batch_size significantly
+[2025-12-08 17:00:53,060: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+[2025-12-08 17:00:53,060: WARNING/ForkPoolWorker-1] [DEBUG] Batch size reduced to 60 due to float32 memory usage
+[2025-12-08 17:00:53,061: WARNING/ForkPoolWorker-1] [DEBUG] Skipping pipeline creation - will use model.generate() directly for manual chunking
+[2025-12-08 17:00:53,061: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 17:00:53,821: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 11.99 seconds (0.20 minutes)
+[2025-12-08 17:00:53,821: WARNING/ForkPoolWorker-1] [DEBUG] Starting manual chunked transcription (avoiding pipeline memory issues)...
+[2025-12-08 17:00:53,821: WARNING/ForkPoolWorker-1] [DEBUG] Loading audio with torchaudio...
+[2025-12-08 17:00:53,827: WARNING/ForkPoolWorker-1] [DEBUG] Audio loaded: 11.99s, 191830 samples
+[2025-12-08 17:00:53,827: WARNING/ForkPoolWorker-1] [DEBUG] Processing 1 chunks of 30.0s each...
+[2025-12-08 17:00:53,827: WARNING/ForkPoolWorker-1] [DEBUG] Processing chunk 1/1 (11.99s)...
+The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+[2025-12-08 17:00:54,610: WARNING/ForkPoolWorker-1] [DEBUG] Chunk 1 transcribed: 164 chars
+[2025-12-08 17:00:54,610: WARNING/ForkPoolWorker-1] [DEBUG] All chunks processed. Total transcription: 164 chars
+[2025-12-08 17:00:54,610: WARNING/ForkPoolWorker-1] Finished Transcribing...
+[2025-12-08 17:00:54,610: WARNING/ForkPoolWorker-1] Transcription length: 164 characters
+[2025-12-08 17:00:54,610: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 17:00:54,805: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.93 GB free
+[2025-12-08 17:00:56,813: WARNING/ForkPoolWorker-1] [TASKS] Starting speaker diarization...
+[2025-12-08 17:00:56,814: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 17:00:56,814: WARNING/ForkPoolWorker-1] [DIARIZATION] Method: resemblyzer
+[2025-12-08 17:00:56,814: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 17:00:56,814: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 17:00:56,814: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 17:00:56,814: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 17:00:56,828: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(191830,), sr=16000
+[2025-12-08 17:00:56,828: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 17:00:57,117: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 17:00:57,137: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 0.01 seconds.
+[2025-12-08 17:00:57,138: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 17:00:57,138: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 10 segments...
+[2025-12-08 17:00:57,280: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 10 embeddings
+[2025-12-08 17:00:57,280: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 5 speakers
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 5
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 10.83s
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 1.50s (13.9%)
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 7.50s (69.3%)
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 3.00s (27.7%)
+[2025-12-08 17:00:57,283: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 1.50s (13.9%)
+[2025-12-08 17:00:57,284: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_04: 1.50s (13.9%)
+[2025-12-08 17:00:57,284: WARNING/ForkPoolWorker-1] [TASKS] Aligning transcription with diarization segments...
+[2025-12-08 17:00:57,284: WARNING/ForkPoolWorker-1] [TASKS] ERROR in diarization: align_transcription_with_diarization() got an unexpected keyword argument 'audio_duration'
+[2025-12-08 17:00:57,284: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 17:00:57,284: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/tasks.py", line 162, in process_audio
+    aligned_transcription = align_transcription_with_diarization(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 17:00:57,284: WARNING/ForkPoolWorker-1] TypeError: align_transcription_with_diarization() got an unexpected keyword argument 'audio_duration'
+[2025-12-08 17:00:59,284: WARNING/ForkPoolWorker-1] Starting transcription classification...
+[2025-12-08 17:00:59,285: WARNING/ForkPoolWorker-1] [TASKS] Transcription text length: 164 characters
+[2025-12-08 17:00:59,285: WARNING/ForkPoolWorker-1] [TASKS] Transcription preview:  Good morning. I am calling to discuss your investment portfolio. Based on our recent analysis, I would like to recommend some adjustments to optimize your returns....
+[2025-12-08 17:00:59,285: WARNING/ForkPoolWorker-1] [CLASSIFY] Classification method configured: hybrid
+[2025-12-08 17:00:59,285: WARNING/ForkPoolWorker-1] [CLASSIFY] Attempting to import classify_finbert module...
+[2025-12-08 17:00:59,285: WARNING/ForkPoolWorker-1] [CLASSIFY] Module directory: /data/scr/transcriptions
+[2025-12-08 17:00:59,285: WARNING/ForkPoolWorker-1] [CLASSIFY] Checking if classify_finbert.py exists: True
+[2025-12-08 17:00:59,286: WARNING/ForkPoolWorker-1] [CLASSIFY] Successfully loaded classify_finbert from file
+[2025-12-08 17:00:59,286: WARNING/ForkPoolWorker-1] [FINBERT] Classifying transcription (length: 164 chars)
+[2025-12-08 17:00:59,286: WARNING/ForkPoolWorker-1] [FINBERT] Transcription preview:  Good morning. I am calling to discuss your investment portfolio. Based on our recent analysis, I would like to recommend some adjustments to optimize your returns....
+[2025-12-08 17:00:59,286: WARNING/ForkPoolWorker-1] [FINBERT] Loading FinBERT base model from local path: /data/scr/transcriptions/models/finbert
+[2025-12-08 17:00:59,286: WARNING/ForkPoolWorker-1] [FINBERT] WARNING: This is the base model (sentiment only), not fine-tuned for banking categories
+[2025-12-08 17:00:59,714: WARNING/ForkPoolWorker-1] [FINBERT] Moving model to GPU: 0
+Device set to use cuda:0
+[2025-12-08 17:00:59,760: WARNING/ForkPoolWorker-1] /data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/text_classification.py:106: UserWarning: `return_all_scores` is now deprecated,  if want a similar functionality use `top_k=None` instead of `return_all_scores=True` or `top_k=1` instead of `return_all_scores=False`.
+  warnings.warn(
+
+[2025-12-08 17:00:59,761: WARNING/ForkPoolWorker-1] [FINBERT] Model loaded successfully on cuda (fine-tuned: False)
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [FINBERT] Base model sentiment analysis:
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [FINBERT]   Sentiment: neutral (score: 0.7948)
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [FINBERT]   All sentiment scores: {'positive': 0.18843698501586914, 'negative': 0.016743671149015427, 'neutral': 0.7948193550109863}
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] FinBERT base provided sentiment: {'label': 'neutral', 'score': 0.7948193550109863, 'all_scores': {'positive': 0.18843698501586914, 'negative': 0.016743671149015427, 'neutral': 0.7948193550109863}}
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Hybrid mode: Using zero-shot for categories, FinBERT for sentiment
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] FinBERT sentiment: neutral (79.48%)
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Using zero-shot classification (bart-large-mnli)
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Classifying transcription (length: 164 chars)
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Transcription preview:  Good morning. I am calling to discuss your investment portfolio. Based on our recent analysis, I would like to recommend some adjustments to optimize your returns....
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Loading zero-shot classification model...
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Model path (Path object): /data/scr/transcriptions/models/bart-large-mnli
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Model path (string): /data/scr/transcriptions/models/bart-large-mnli
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Model path exists: True
+[2025-12-08 17:00:59,777: WARNING/ForkPoolWorker-1] [CLASSIFY] Loading model from: /data/scr/transcriptions/models/bart-large-mnli
+[2025-12-08 17:00:59,954: WARNING/ForkPoolWorker-1] [CLASSIFY] Moving model to GPU: 0
+Device set to use cuda:0
+[2025-12-08 17:01:00,195: WARNING/ForkPoolWorker-1] [CLASSIFY] Model loaded successfully on cuda
+[2025-12-08 17:01:00,195: WARNING/ForkPoolWorker-1] [CLASSIFY] Classifying with 10 categories
+[2025-12-08 17:01:00,302: WARNING/ForkPoolWorker-1] [CLASSIFY] Classification result:
+[2025-12-08 17:01:00,302: WARNING/ForkPoolWorker-1] [CLASSIFY]   Label: investment advisory and portfolio management
+[2025-12-08 17:01:00,302: WARNING/ForkPoolWorker-1] [CLASSIFY]   Score: 0.6996
+[2025-12-08 17:01:00,302: WARNING/ForkPoolWorker-1] [CLASSIFY]   Confidence: high
+[2025-12-08 17:01:00,302: WARNING/ForkPoolWorker-1] [CLASSIFY]   All scores: {'investment advisory and portfolio management': 0.6996123790740967, 'account inquiry and balance check': 0.11863286793231964, 'private personal conversation': 0.07165645807981491, 'transaction dispute and investigation': 0.03076903708279133, 'fraud alert and security incident': 0.025615694001317024, 'loan application and credit services': 0.013113322667777538, 'regulatory compliance and documentation': 0.011905658058822155, 'card services and ATM issues': 0.011304286308586597, 'new account opening and KYC documentation': 0.008770778775215149, 'wire transfer and payment processing': 0.008619491942226887}
+[2025-12-08 17:01:00,302: WARNING/ForkPoolWorker-1] [CLASSIFY] Added sentiment analysis from FinBERT: neutral
+[2025-12-08 17:01:00,302: WARNING/ForkPoolWorker-1] [TASKS] Classification completed: investment advisory and portfolio management (confidence: high, score: 0.6996, model: hybrid_zero-shot_finbert)
+[2025-12-08 17:01:05,302: WARNING/ForkPoolWorker-1] Starting summary generation...
+[2025-12-08 17:01:05,303: WARNING/ForkPoolWorker-1] Generating Summary using Ollama
+[2025-12-08 17:01:05,303: WARNING/ForkPoolWorker-1] Conversation length: 164
+[2025-12-08 17:01:05,303: WARNING/ForkPoolWorker-1] Generating MoM
+[2025-12-08 17:01:05,303: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-08 17:01:05,303: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-08 17:01:32,514: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-08 17:01:32,514: WARNING/ForkPoolWorker-1] Finished Generating MoM
+[2025-12-08 17:01:32,514: WARNING/ForkPoolWorker-1] Response length: 1648
+[2025-12-08 17:01:32,515: WARNING/ForkPoolWorker-1] Summary generated successfully. Length: 1648
+[2025-12-08 17:01:32,515: WARNING/ForkPoolWorker-1] Summary preview: ## Conversation Summary
+- The conversation starts with a **good morning greeting**, indicating the beginning of a discussion.
+  - This suggests that the caller is attempting to establish a polite and ...
+[2025-12-08 17:01:37,515: WARNING/ForkPoolWorker-1] Generating next steps recommendations...
+[2025-12-08 17:01:37,516: WARNING/ForkPoolWorker-1] Generating Recommendations using Ollama
+[2025-12-08 17:01:37,516: WARNING/ForkPoolWorker-1] Summary length: 1648
+[2025-12-08 17:01:37,516: WARNING/ForkPoolWorker-1] Generating Recommendations
+[2025-12-08 17:01:37,516: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-08 17:01:37,516: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-08 17:01:51,443: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Finished Generating Recommendations
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Response length: 1062
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Next steps generated successfully. Length: 1062
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Generating priority recommendations...
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Generating Priority Recommendations using Ollama
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Summary length: 1648
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Generating Priority Recommendations
+[2025-12-08 17:01:51,444: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-08 17:01:51,445: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
+[2025-12-08 17:02:01,293: WARNING/ForkPoolWorker-1] Response status: 200
+[2025-12-08 17:02:01,294: WARNING/ForkPoolWorker-1] Finished Generating Priority Recommendations
+[2025-12-08 17:02:01,294: WARNING/ForkPoolWorker-1] Response length: 835
+[2025-12-08 17:02:01,294: WARNING/ForkPoolWorker-1] Priority items generated successfully. Length: 835
+[2025-12-08 17:02:01,294: WARNING/ForkPoolWorker-1] All recommendations generated successfully!
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] Preparing final return...
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] Final result prepared. Summary length: 1648, Recommendations length: 1062, Priority length: 835
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] [SAVE] Attempting to save results to disk...
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] [SAVE] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] [SAVE] Filename: activity_report_en_01_Banker_Activity_Investment_Consultation.mp4
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] [SAVE] Transcription length: 164 characters
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] [SAVE] Transcription preview (first 200 chars):  Good morning. I am calling to discuss your investment portfolio. Based on our recent analysis, I would like to recommend some adjustments to optimize your returns....
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] [SAVE] Transcription preview (last 200 chars): ... Good morning. I am calling to discuss your investment portfolio. Based on our recent analysis, I would like to recommend some adjustments to optimize your returns.
+[2025-12-08 17:02:16,295: WARNING/ForkPoolWorker-1] [SAVE] Summary length: 1648 characters
+[2025-12-08 17:02:16,296: WARNING/ForkPoolWorker-1] [SAVE] Recommendations length: 1062 characters
+[2025-12-08 17:02:16,296: WARNING/ForkPoolWorker-1] [SAVE] Priority items length: 835 characters
+[2025-12-08 17:02:16,296: WARNING/ForkPoolWorker-1] [SAVE] Starting to save results for: activity_report_en_01_Banker_Activity_Investment_Consultation.mp4
+[2025-12-08 17:02:16,296: WARNING/ForkPoolWorker-1] [SAVE] Results directory: /data/scr/transcriptions/data/results
+[2025-12-08 17:02:16,296: WARNING/ForkPoolWorker-1] [SAVE] Results directory exists: True
+[2025-12-08 17:02:16,296: WARNING/ForkPoolWorker-1] [SAVE] Results directory created/verified: True
+[2025-12-08 17:02:16,297: WARNING/ForkPoolWorker-1] [SAVE] Output file: /data/scr/transcriptions/data/results/activity_report_en_01_Banker_Activity_Investment_Consultation_20251208_170216.md
+[2025-12-08 17:02:16,297: WARNING/ForkPoolWorker-1] [SAVE] Transcription to save: 164 characters
+[2025-12-08 17:02:16,297: WARNING/ForkPoolWorker-1] [SAVE] Transcription preview (first 300 chars):  Good morning. I am calling to discuss your investment portfolio. Based on our recent analysis, I would like to recommend some adjustments to optimize your returns.
+[2025-12-08 17:02:16,297: WARNING/ForkPoolWorker-1] [SAVE] Transcription preview (last 300 chars):  Good morning. I am calling to discuss your investment portfolio. Based on our recent analysis, I would like to recommend some adjustments to optimize your returns.
+[2025-12-08 17:02:16,297: WARNING/ForkPoolWorker-1] [SAVE] Writing to file: /data/scr/transcriptions/data/results/activity_report_en_01_Banker_Activity_Investment_Consultation_20251208_170216.md
+[2025-12-08 17:02:16,298: WARNING/ForkPoolWorker-1] [SAVE] Markdown content length: 2579 characters
+[2025-12-08 17:02:16,298: WARNING/ForkPoolWorker-1] [SAVE] Results saved successfully to: /data/scr/transcriptions/data/results/activity_report_en_01_Banker_Activity_Investment_Consultation_20251208_170216.md
+[2025-12-08 17:02:16,298: WARNING/ForkPoolWorker-1] [SAVE] File size: 2579 bytes
+[2025-12-08 17:02:16,298: WARNING/ForkPoolWorker-1] [SAVE] VERIFIED: Full transcription is present in saved file
+[2025-12-08 17:02:16,298: WARNING/ForkPoolWorker-1] [SAVE] Results saved to disk successfully at: /data/scr/transcriptions/data/results/activity_report_en_01_Banker_Activity_Investment_Consultation_20251208_170216.md
+[2025-12-08 17:02:16,298: WARNING/ForkPoolWorker-1] Task completed successfully!
+[2025-12-08 17:02:16,299: INFO/ForkPoolWorker-1] Task tasks.process_audio[2588c852-0e26-4d60-a017-eb1dba111601] succeeded in 97.25447033601813s: {'classification': {'label': 'investment advisory and portfolio management', 'score': 0.6996123790740967, 'all_scores': {'investment advisory and portfolio management': 0.6996123790740967, 'account inquiry and balance check': 0.11863286793231964, 'private personal conversation': 0.07165645807981491, 'transaction dispute and investigation': 0.03076903708279133, 'fraud alert and security incident': 0.025615694001317024, 'loan application and credit services': 0.013113322667777538, 'regulatory compliance and documentation': 0.011905658058822155, 'card services and ATM issues': 0.011304286308586597, 'new account opening and KYC documentation': 0.008770778775215149, 'wire transfer and payment processing': 0.008619491942226887}, 'confidence': 'high', 'description': 'Investment advice, portfolio review, investment options, mutual funds, stocks, bonds, retirement planning, wealth management, or financial planning consultation', 'model_type': 'hybrid_zero-shot_finbert', 'sentiment': {'label': 'neutral', 'score': 0.794..., ...}}}
+[2025-12-08 17:02:16,302: WARNING/ForkPoolWorker-1] get_speech_transcription
+[2025-12-08 17:02:26,302: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 17:02:26,303: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 17:02:26,303: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True, device count: 1
+[2025-12-08 17:02:26,303: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 17:02:26,303: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 17:02:26,303: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 17:02:26,303: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 17:02:26,304: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 17:02:26,304: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 17:02:26,304: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 17:02:26,304: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 17:02:26,305: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 86.93 GB free
+[2025-12-08 17:02:26,305: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 17:02:26,305: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 17:02:26,305: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 17:02:26,305: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 17:02:26,305: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 17:02:26,305: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1]        Used: 6.16 GB (6.6%)
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1]        Free: 86.93 GB
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 17:02:26,306: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 17:02:27,620: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 17:02:27,620: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 17:02:27,621: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 17:02:27,621: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 17:02:27,621: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 17:02:27,621: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 17:02:27,621: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 17:02:27,621: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 17:02:28,012: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float16 after loading...
+[2025-12-08 17:02:28,112: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 17:02:28,113: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 17:02:28,113: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 17:02:28,113: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 17:02:28,113: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 17:02:28,113: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 17:02:28,113: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 17:02:28,447: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 17:02:28,447: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 17:02:28,447: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 17:02:28,453: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 17:02:28,453: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 17:02:28,453: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 17:02:28,453: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 17:02:28,453: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 86.80 GB free (used: 0.12 GB)
+[2025-12-08 17:02:28,453: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 17:02:28,455: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 17:02:28,455: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 17:02:28,455: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 17:02:28,455: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 17:02:28,455: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 17:02:28,455: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 17:02:28,455: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 17:02:28,776: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 17:02:28,776: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1]        Available memory: 86.80 GB
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1]        Usable memory: 81.80 GB
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1]        Max batch by memory: 233
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1]        Using batch_size=233 (GPUs: 1)
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 86.80 GB free
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav...
+[2025-12-08 17:02:28,777: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 17:02:28,780: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 17:02:28,780: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 17:02:28,780: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 17:02:28,780: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 17:02:28,807: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype (from processor): torch.float32
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Input features dtype after moving to cuda: torch.float32
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE COMPARISON =====
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype: torch.float16
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (before device): torch.float32
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Input dtype (after device): torch.float32
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] ✗ DTYPES DO NOT MATCH - This will cause RuntimeError!
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG]   Model expects: torch.float16
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG]   Input provides: torch.float32
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG]   Difference: torch.float16 vs torch.float32
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG]   SOLUTION: Convert inputs to torch.float16
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 17:02:28,808: WARNING/ForkPoolWorker-1] [DEBUG] WARNING: float32 uses 2x memory, reducing batch_size significantly
+[2025-12-08 17:02:28,842: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+[2025-12-08 17:02:28,842: WARNING/ForkPoolWorker-1] [DEBUG] Batch size reduced to 58 due to float32 memory usage
+[2025-12-08 17:02:28,842: WARNING/ForkPoolWorker-1] [DEBUG] Skipping pipeline creation - will use model.generate() directly for manual chunking
+[2025-12-08 17:02:28,842: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 17:02:28,842: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 10.37 seconds (0.17 minutes)
+[2025-12-08 17:02:28,842: WARNING/ForkPoolWorker-1] [DEBUG] Starting manual chunked transcription (avoiding pipeline memory issues)...
+[2025-12-08 17:02:28,843: WARNING/ForkPoolWorker-1] [DEBUG] Loading audio with torchaudio...
+[2025-12-08 17:02:28,849: WARNING/ForkPoolWorker-1] [DEBUG] Audio loaded: 10.37s, 165888 samples
+[2025-12-08 17:02:28,850: WARNING/ForkPoolWorker-1] [DEBUG] Processing 1 chunks of 30.0s each...
+[2025-12-08 17:02:28,850: WARNING/ForkPoolWorker-1] [DEBUG] Processing chunk 1/1 (10.37s)...
+[2025-12-08 17:02:29,366: WARNING/ForkPoolWorker-1] [DEBUG] Chunk 1 transcribed: 145 chars
+[2025-12-08 17:02:29,366: WARNING/ForkPoolWorker-1] [DEBUG] All chunks processed. Total transcription: 145 chars
+[2025-12-08 17:02:29,366: WARNING/ForkPoolWorker-1] Finished Transcribing...
+[2025-12-08 17:02:29,366: WARNING/ForkPoolWorker-1] Transcription length: 145 characters
+[2025-12-08 17:02:29,366: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 17:02:29,523: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 85.32 GB free
+[2025-12-08 17:02:31,532: WARNING/ForkPoolWorker-1] [TASKS] Starting speaker diarization...
+[2025-12-08 17:02:31,533: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 17:02:31,533: WARNING/ForkPoolWorker-1] [DIARIZATION] Method: resemblyzer
+[2025-12-08 17:02:31,533: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 17:02:31,533: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 17:02:31,533: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 17:02:31,533: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 17:02:31,547: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(165888,), sr=16000
+[2025-12-08 17:02:31,548: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 17:02:31,563: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 17:02:31,578: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 0.01 seconds.
+[2025-12-08 17:02:31,578: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 17:02:31,578: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 8 segments...
+[2025-12-08 17:02:31,636: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 8 embeddings
+[2025-12-08 17:02:31,636: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 17:02:31,637: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 4 speakers
+[2025-12-08 17:02:31,637: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 17:02:31,637: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 4
+[2025-12-08 17:02:31,637: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 9.45s
+[2025-12-08 17:02:31,637: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 4.50s (47.6%)
+[2025-12-08 17:02:31,637: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 1.50s (15.9%)
+[2025-12-08 17:02:31,637: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 4.50s (47.6%)
+[2025-12-08 17:02:31,638: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 1.50s (15.9%)
+[2025-12-08 17:02:31,638: WARNING/ForkPoolWorker-1] [TASKS] Aligning transcription with diarization segments...
+[2025-12-08 17:02:31,638: WARNING/ForkPoolWorker-1] [TASKS] ERROR in diarization: align_transcription_with_diarization() got an unexpected keyword argument 'audio_duration'
+[2025-12-08 17:02:31,638: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 17:02:31,638: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/tasks.py", line 162, in process_audio
+    aligned_transcription = align_transcription_with_diarization(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 17:02:31,638: WARNING/ForkPoolWorker-1] TypeError: align_transcription_with_diarization() got an unexpected keyword argument 'audio_duration'
+[2025-12-08 17:02:33,638: WARNING/ForkPoolWorker-1] Starting transcription classification...
+[2025-12-08 17:02:33,638: WARNING/ForkPoolWorker-1] [TASKS] Transcription text length: 145 characters
+[2025-12-08 17:02:33,639: WARNING/ForkPoolWorker-1] [TASKS] Transcription preview:  I am having trouble logging into the mobile banking app. I have tried resetting my password but still cannot access my account. Can you help me?...
+[2025-12-08 17:02:33,639: WARNING/ForkPoolWorker-1] [CLASSIFY] Classification method configured: hybrid
+[2025-12-08 17:02:33,639: WARNING/ForkPoolWorker-1] [CLASSIFY] Attempting to import classify_finbert module...
+[2025-12-08 17:02:33,639: WARNING/ForkPoolWorker-1] [CLASSIFY] Module directory: /data/scr/transcriptions
+[2025-12-08 17:02:33,639: WARNING/ForkPoolWorker-1] [CLASSIFY] Checking if classify_finbert.py exists: True
+[2025-12-08 17:02:33,640: WARNING/ForkPoolWorker-1] [CLASSIFY] Successfully loaded classify_finbert from file
+[2025-12-08 17:02:33,640: WARNING/ForkPoolWorker-1] [FINBERT] Classifying transcription (length: 145 chars)
+[2025-12-08 17:02:33,640: WARNING/ForkPoolWorker-1] [FINBERT] Transcription preview:  I am having trouble logging into the mobile banking app. I have tried resetting my password but still cannot access my account. Can you help me?...
+[2025-12-08 17:02:33,640: WARNING/ForkPoolWorker-1] [FINBERT] Loading FinBERT base model from local path: /data/scr/transcriptions/models/finbert
+[2025-12-08 17:02:33,640: WARNING/ForkPoolWorker-1] [FINBERT] WARNING: This is the base model (sentiment only), not fine-tuned for banking categories
+[2025-12-08 17:02:33,878: WARNING/ForkPoolWorker-1] [FINBERT] Moving model to GPU: 0
+Device set to use cuda:0
+[2025-12-08 17:02:33,923: WARNING/ForkPoolWorker-1] /data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/text_classification.py:106: UserWarning: `return_all_scores` is now deprecated,  if want a similar functionality use `top_k=None` instead of `return_all_scores=True` or `top_k=1` instead of `return_all_scores=False`.
+  warnings.warn(
+
+[2025-12-08 17:02:33,923: WARNING/ForkPoolWorker-1] [FINBERT] Model loaded successfully on cuda (fine-tuned: False)
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [FINBERT] Base model sentiment analysis:
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [FINBERT]   Sentiment: neutral (score: 0.7705)
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [FINBERT]   All sentiment scores: {'positive': 0.03890509903430939, 'negative': 0.1906004399061203, 'neutral': 0.7704944610595703}
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [CLASSIFY] FinBERT base provided sentiment: {'label': 'neutral', 'score': 0.7704944610595703, 'all_scores': {'positive': 0.03890509903430939, 'negative': 0.1906004399061203, 'neutral': 0.7704944610595703}}
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [CLASSIFY] Hybrid mode: Using zero-shot for categories, FinBERT for sentiment
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [CLASSIFY] FinBERT sentiment: neutral (77.05%)
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [CLASSIFY] Using zero-shot classification (bart-large-mnli)
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [CLASSIFY] Classifying transcription (length: 145 chars)
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [CLASSIFY] Transcription preview:  I am having trouble logging into the mobile banking app. I have tried resetting my password but still cannot access my account. Can you help me?...
+[2025-12-08 17:02:33,931: WARNING/ForkPoolWorker-1] [CLASSIFY] Classifying with 10 categories
+[2025-12-08 17:02:34,032: WARNING/ForkPoolWorker-1] [CLASSIFY] Classification result:
+[2025-12-08 17:02:34,032: WARNING/ForkPoolWorker-1] [CLASSIFY]   Label: fraud alert and security incident
+[2025-12-08 17:02:34,032: WARNING/ForkPoolWorker-1] [CLASSIFY]   Score: 0.2747
+[2025-12-08 17:02:34,032: WARNING/ForkPoolWorker-1] [CLASSIFY]   Confidence: low
+[2025-12-08 17:02:34,032: WARNING/ForkPoolWorker-1] [CLASSIFY]   All scores: {'fraud alert and security incident': 0.2747017741203308, 'transaction dispute and investigation': 0.1761634647846222, 'account inquiry and balance check': 0.15734171867370605, 'private personal conversation': 0.1392381340265274, 'regulatory compliance and documentation': 0.055996548384428024, 'wire transfer and payment processing': 0.053937818855047226, 'loan application and credit services': 0.04271670803427696, 'new account opening and KYC documentation': 0.036181963980197906, 'investment advisory and portfolio management': 0.035489559173583984, 'card services and ATM issues': 0.028232291340827942}
+[2025-12-08 17:02:34,032: WARNING/ForkPoolWorker-1] [CLASSIFY] Added sentiment analysis from FinBERT: neutral
+[2025-12-08 17:02:34,032: WARNING/ForkPoolWorker-1] [TASKS] Classification completed: fraud alert and security incident (confidence: low, score: 0.2747, model: hybrid_zero-shot_finbert)
+[2025-12-08 17:02:39,033: WARNING/ForkPoolWorker-1] Starting summary generation...
+[2025-12-08 17:02:39,033: WARNING/ForkPoolWorker-1] Generating Summary using Ollama
+[2025-12-08 17:02:39,033: WARNING/ForkPoolWorker-1] Conversation length: 145
+[2025-12-08 17:02:39,033: WARNING/ForkPoolWorker-1] Generating MoM
+[2025-12-08 17:02:39,033: WARNING/ForkPoolWorker-1] Making request to Ollama at: http://gvaaiprd1.corp.sch.ch:11434/api/generate
+[2025-12-08 17:02:39,033: WARNING/ForkPoolWorker-1] Model: llama3.3:70B
