@@ -322,7 +322,7 @@ def perform_diarization(audio_path: str, method: Optional[str] = None) -> Option
         return _perform_diarization_resemblyzer(audio_path)
 
 
-def align_transcription_with_diarization(transcription_text: str, diarization_result: Dict) -> List[Dict]:
+def align_transcription_with_diarization(transcription_text: str, diarization_result: Dict, audio_duration: Optional[float] = None) -> List[Dict]:
     """
     Alinea la transcripción con los segmentos de diarización.
     
@@ -332,6 +332,7 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
     Args:
         transcription_text: Texto de la transcripción
         diarization_result: Resultado de perform_diarization
+        audio_duration: Duración del audio en segundos (opcional, se calcula automáticamente si no se proporciona)
     
     Returns:
         Lista de segmentos alineados con texto
