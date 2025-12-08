@@ -271,27 +271,49 @@ def process_audio(self, audio_path, filename):
         # Si tenemos diarización, incluir información de hablantes en el summary
         summary_text = text
         speaker_note = ""
-        if aligned_transcription and isinstance(aligned_transcription, list):
-            # aligned_transcription es una lista de segmentos, no un diccionario
-            # Usar texto segmentado por hablantes para mejor contexto
-            # Crear texto con etiquetas de hablantes
-            segments_with_speakers = []
-            speakers_set = set()
-            
-            for segment in aligned_transcription:
-                if isinstance(segment, dict):
-                    speaker = segment.get('speaker', 'UNKNOWN')
-                    seg_text = segment.get('text', '')
-                    if speaker:
-                        speakers_set.add(speaker)
-                    if seg_text:
-                        segments_with_speakers.append(f"[{speaker}]: {seg_text}")
-            
-            if segments_with_speakers:
-                summary_text = "\n\n".join(segments_with_speakers)
-                speakers_list = sorted(list(speakers_set))
-                speaker_note = f"The conversation includes {len(speakers_list)} speakers identified as {', '.join(speakers_list)}. "
-                print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
+        # Manejar aligned_transcription - puede ser lista o dict (compatibilidad)
+        if aligned_transcription:
+            if isinstance(aligned_transcription, list):
+                # aligned_transcription es una lista de segmentos
+                # Usar texto segmentado por hablantes para mejor contexto
+                # Crear texto con etiquetas de hablantes
+                segments_with_speakers = []
+                speakers_set = set()
+                
+                for segment in aligned_transcription:
+                    if isinstance(segment, dict):
+                        speaker = segment.get('speaker', 'UNKNOWN')
+                        seg_text = segment.get('text', '')
+                        if speaker:
+                            speakers_set.add(speaker)
+                        if seg_text:
+                            segments_with_speakers.append(f"[{speaker}]: {seg_text}")
+                
+                if segments_with_speakers:
+                    summary_text = "\n\n".join(segments_with_speakers)
+                    speakers_list = sorted(list(speakers_set))
+                    speaker_note = f"The conversation includes {len(speakers_list)} speakers identified as {', '.join(speakers_list)}. "
+                    print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
+            elif isinstance(aligned_transcription, dict):
+                # Formato antiguo (dict) - extraer segmentos si existen
+                print("[TASKS] WARNING: aligned_transcription is a dict (old format), extracting segments...")
+                segments = aligned_transcription.get('segments', [])
+                if segments and isinstance(segments, list):
+                    segments_with_speakers = []
+                    speakers_set = set()
+                    for segment in segments:
+                        if isinstance(segment, dict):
+                            speaker = segment.get('speaker', 'UNKNOWN')
+                            seg_text = segment.get('text', '')
+                            if speaker:
+                                speakers_set.add(speaker)
+                            if seg_text:
+                                segments_with_speakers.append(f"[{speaker}]: {seg_text}")
+                    if segments_with_speakers:
+                        summary_text = "\n\n".join(segments_with_speakers)
+                        speakers_list = sorted(list(speakers_set))
+                        speaker_note = f"The conversation includes {len(speakers_list)} speakers identified as {', '.join(speakers_list)}. "
+                        print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
         
         minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
         print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
@@ -629,12 +651,25 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 """
         
         # Si hay transcripción alineada con diarización, añadir sección adicional
-        if aligned_transcription and isinstance(aligned_transcription, list):
+        if aligned_transcription:
             diarized_section = "\n\n## Transcription by Speaker\n\n"
-            # aligned_transcription es una lista de segmentos
-            # Agrupar segmentos por hablante
             by_speaker = {}
-            for segment in aligned_transcription:
+            
+            # Manejar tanto lista como dict (compatibilidad)
+            if isinstance(aligned_transcription, list):
+                # aligned_transcription es una lista de segmentos
+                segments_to_process = aligned_transcription
+            elif isinstance(aligned_transcription, dict):
+                # Formato antiguo (dict) - extraer segmentos
+                print("[SAVE] WARNING: aligned_transcription is a dict (old format), extracting segments...")
+                segments_to_process = aligned_transcription.get('segments', [])
+                if not isinstance(segments_to_process, list):
+                    segments_to_process = []
+            else:
+                segments_to_process = []
+            
+            # Agrupar segmentos por hablante
+            for segment in segments_to_process:
                 if isinstance(segment, dict):
                     speaker = segment.get('speaker', 'UNKNOWN')
                     seg_text = segment.get('text', '')
@@ -644,13 +679,14 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
                         by_speaker[speaker].append(seg_text)
             
             # Generar sección por hablante
-            for speaker in sorted(by_speaker.keys()):
-                speaker_text = " ".join(by_speaker[speaker])
-                word_count = len(speaker_text.split())
-                diarized_section += f"### {speaker} ({word_count} words)\n\n"
-                diarized_section += f"{speaker_text}\n\n"
-            
-            markdown_content += diarized_section
+            if by_speaker:
+                for speaker in sorted(by_speaker.keys()):
+                    speaker_text = " ".join(by_speaker[speaker])
+                    word_count = len(speaker_text.split())
+                    diarized_section += f"### {speaker} ({word_count} words)\n\n"
+                    diarized_section += f"{speaker_text}\n\n"
+                
+                markdown_content += diarized_section
         
         # Asegurar que summary, recommendations y priority_items sean strings
         if summary is None:
