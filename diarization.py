@@ -9,13 +9,20 @@ proporcionando segmentación por turnos que puede usarse para:
 """
 
 import torch
+import torchaudio
+# Suprimir warnings de torchcodec al importar pyannote.audio
+# Estos warnings aparecen al importar, pero no afectan si pasamos el audio como diccionario
+import warnings
+warnings.filterwarnings("ignore", message=".*torchcodec.*")
+warnings.filterwarnings("ignore", message=".*libtorchcodec.*")
+warnings.filterwarnings("ignore", message=".*FFmpeg.*")
+
 from pyannote.audio import Pipeline
 from pathlib import Path
 import sys
 import os
 from config import get_config
 import json
-import soundfile as sf
 import numpy as np
 
 # Configuración global (se carga desde config.py)
@@ -42,6 +49,9 @@ def _load_diarization_pipeline():
     
     Usa pyannote/speaker-diarization-community-1 según documentación oficial.
     
+    IMPORTANTE: Al pasar audio como diccionario {'waveform': tensor, 'sample_rate': sr},
+    pyannote NO usará torchcodec para decodificar el audio.
+    
     Returns:
         Pipeline: Pipeline de diarización de pyannote
     """
@@ -51,6 +61,7 @@ def _load_diarization_pipeline():
         return _diarization_pipeline
     
     print("[DIARIZATION] Loading pyannote speaker-diarization-community-1 pipeline...")
+    print("[DIARIZATION] NOTE: Audio will be pre-loaded with torchaudio and passed as dict to avoid torchcodec")
     sys.stdout.flush()
     
     config = _get_config()
@@ -62,12 +73,23 @@ def _load_diarization_pipeline():
         # PRIORIDAD 1: Usar modelo local si está configurado (OFFLINE)
         if model_path and model_path.strip():
             model_path_obj = Path(model_path)
-            if model_path_obj.exists() and model_path_obj.is_dir():
+            # Verificar que el directorio existe y contiene config.yaml (requerido por pyannote)
+            config_yaml = model_path_obj / "config.yaml"
+            if model_path_obj.exists() and model_path_obj.is_dir() and config_yaml.exists():
                 print(f"[DIARIZATION] Using LOCAL model (OFFLINE mode): {model_path}")
+                print(f"[DIARIZATION] Config file found: {config_yaml}")
                 print(f"[DIARIZATION] No internet connection required")
                 sys.stdout.flush()
                 _diarization_pipeline = Pipeline.from_pretrained(str(model_path_obj.resolve()))
                 print(f"[DIARIZATION] Loaded pipeline from local path (OFFLINE)")
+            else:
+                print(f"[DIARIZATION] WARNING: Local model path issue:")
+                print(f"[DIARIZATION]   Path exists: {model_path_obj.exists()}")
+                print(f"[DIARIZATION]   Is directory: {model_path_obj.is_dir() if model_path_obj.exists() else 'N/A'}")
+                print(f"[DIARIZATION]   Config.yaml exists: {config_yaml.exists() if model_path_obj.exists() else 'N/A'}")
+                print(f"[DIARIZATION]   Expected config.yaml at: {config_yaml}")
+                print(f"[DIARIZATION] Falling back to HuggingFace download...")
+                sys.stdout.flush()
             else:
                 print(f"[DIARIZATION] WARNING: Local model path does not exist: {model_path}")
                 print(f"[DIARIZATION] Falling back to HuggingFace download...")
@@ -118,9 +140,10 @@ def _load_diarization_pipeline():
 
 def _load_audio_as_tensor(audio_path, target_sr=16000):
     """
-    Carga audio usando soundfile y lo convierte a tensor.
+    Carga audio usando torchaudio y lo convierte a tensor.
     
     Evita usar torchcodec que puede causar problemas de compatibilidad.
+    Usa torchaudio.load() que NO requiere torchcodec.
     El audio se convierte a mono y se resamplea a target_sr (16kHz por defecto).
     
     Args:
@@ -134,37 +157,37 @@ def _load_audio_as_tensor(audio_path, target_sr=16000):
     """
     audio_path = Path(audio_path) if not isinstance(audio_path, Path) else audio_path
     
-    print(f"[DIARIZATION] Loading audio with soundfile: {audio_path}")
+    print(f"[DIARIZATION] Loading audio with torchaudio (avoiding torchcodec): {audio_path}")
     sys.stdout.flush()
     
     try:
-        # Cargar audio con soundfile (evita torchcodec)
-        waveform, sample_rate = sf.read(str(audio_path))
+        # Cargar audio con torchaudio (evita torchcodec completamente)
+        # torchaudio.load() usa backend de audio que NO requiere torchcodec
+        waveform_tensor, sample_rate = torchaudio.load(str(audio_path))
         
-        print(f"[DIARIZATION] Audio loaded: shape={waveform.shape}, sr={sample_rate}Hz")
+        print(f"[DIARIZATION] Audio loaded: shape={waveform_tensor.shape}, sr={sample_rate}Hz")
         sys.stdout.flush()
         
-        # Convertir a numpy array si no lo es
-        if not isinstance(waveform, np.ndarray):
-            waveform = np.array(waveform)
+        # Convertir a mono si es estéreo (waveform es (channels, samples))
+        if waveform_tensor.shape[0] > 1:
+            print(f"[DIARIZATION] Converting stereo to mono (shape: {waveform_tensor.shape})")
+            waveform_tensor = torch.mean(waveform_tensor, dim=0, keepdim=True)  # (1, samples)
         
-        # Convertir a mono si es estéreo
-        if len(waveform.shape) > 1:
-            print(f"[DIARIZATION] Converting stereo to mono (shape: {waveform.shape})")
-            waveform = np.mean(waveform, axis=1)
+        # Asegurar que tiene la dimensión de canal
+        if len(waveform_tensor.shape) == 1:
+            waveform_tensor = waveform_tensor.unsqueeze(0)  # (1, samples)
         
-        # Resamplear a 16kHz si es necesario
+        # Resamplear a 16kHz si es necesario usando torchaudio
         if sample_rate != target_sr:
-            print(f"[DIARIZATION] Resampling from {sample_rate}Hz to {target_sr}Hz")
-            import librosa
-            waveform = librosa.resample(waveform, orig_sr=sample_rate, target_sr=target_sr)
+            print(f"[DIARIZATION] Resampling from {sample_rate}Hz to {target_sr}Hz using torchaudio")
+            # Usar torchaudio.transforms.Resample para evitar dependencias adicionales
+            resampler = torchaudio.transforms.Resample(sample_rate, target_sr)
+            waveform_tensor = resampler(waveform_tensor)
             sample_rate = target_sr
         
-        # Convertir a tensor de PyTorch
-        # Formato requerido: (1, samples) - mono channel
-        waveform_tensor = torch.from_numpy(waveform).float()
-        if len(waveform_tensor.shape) == 1:
-            waveform_tensor = waveform_tensor.unsqueeze(0)  # Añadir dimensión de canal: (1, samples)
+        # Asegurar que es float32 (requerido por pyannote)
+        if waveform_tensor.dtype != torch.float32:
+            waveform_tensor = waveform_tensor.float()
         
         print(f"[DIARIZATION] Audio tensor prepared: shape={waveform_tensor.shape}, dtype={waveform_tensor.dtype}, sr={sample_rate}Hz")
         sys.stdout.flush()
@@ -223,8 +246,8 @@ def perform_diarization(audio_path):
         # Cargar pipeline
         pipeline = _load_diarization_pipeline()
         
-        # Precargar audio con soundfile (evita torchcodec)
-        print(f"[DIARIZATION] Pre-loading audio with soundfile (avoiding torchcodec)...")
+        # Precargar audio con torchaudio (evita torchcodec completamente)
+        print(f"[DIARIZATION] Pre-loading audio with torchaudio (avoiding torchcodec)...")
         sys.stdout.flush()
         waveform_tensor, sample_rate = _load_audio_as_tensor(audio_path, target_sr=16000)
         
@@ -233,12 +256,20 @@ def perform_diarization(audio_path):
         print(f"[DIARIZATION] Running diarization pipeline with pre-loaded audio...")
         sys.stdout.flush()
         
-        # Pasar diccionario en lugar de ruta de archivo (evita torchcodec)
+        # Pasar diccionario en lugar de ruta de archivo (evita torchcodec completamente)
+        # Al pasar el diccionario, pyannote NO intentará usar torchcodec para decodificar
         audio_dict = {
             "waveform": waveform_tensor,
             "sample_rate": sample_rate
         }
-        diarization = pipeline(audio_dict)
+        
+        # Suprimir warnings de torchcodec durante la ejecución del pipeline
+        # Ya que estamos pasando el audio pre-cargado, no se usará torchcodec
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=".*torchcodec.*")
+            warnings.filterwarnings("ignore", message=".*libtorchcodec.*")
+            warnings.filterwarnings("ignore", message=".*FFmpeg.*")
+            diarization = pipeline(audio_dict)
         
         # Procesar resultados según documentación oficial
         # El output tiene speaker_diarization que se itera con itertracks
