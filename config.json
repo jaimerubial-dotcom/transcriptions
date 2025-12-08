@@ -158,11 +158,9 @@
       "stop": ["<|end|>"]
     }
   },
-  "pyannote": {
-    "model_name": "pyannote/speaker-diarization-community-1",
-    "model_path": "",
-    "huggingface_token": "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",
+  "diarization": {
+    "method": "resemblyzer",
     "enabled": true,
-    "_note": "Si model_path está configurado, se usa el modelo local (offline). Si está vacío, se descarga desde HuggingFace usando el token."
+    "_note": "Usa resemblyzer para diarización completamente offline. No requiere internet ni HuggingFace. Los modelos están incluidos en el paquete."
   }
 }

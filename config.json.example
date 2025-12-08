@@ -158,12 +158,10 @@
       "stop": ["<|end|>"]
     }
   },
-  "pyannote": {
-    "_comment": "Configuración de pyannote.audio para diarización de hablantes",
-    "model_name": "pyannote/speaker-diarization-community-1",
-    "model_path": "",
-    "huggingface_token": "",
+  "diarization": {
+    "_comment": "Configuración de diarización de hablantes usando resemblyzer",
+    "method": "resemblyzer",
     "enabled": true,
-    "_note": "Para uso OFFLINE: Configura 'model_path' con la ruta local al repositorio clonado (ej: '/path/to/speaker-diarization-community-1'). Si 'model_path' está vacío, se descarga desde HuggingFace usando el token. Obtén el token en https://huggingface.co/settings/tokens y acepta los términos en https://huggingface.co/pyannote-community/speaker-diarization-community-1. La diarización se ejecuta ANTES de la transcripción."
+    "_note": "Usa resemblyzer para diarización completamente offline. No requiere internet, HuggingFace, ni descarga de modelos. Los modelos están incluidos en el paquete resemblyzer. La diarización se ejecuta ANTES de la transcripción."
   }
 }

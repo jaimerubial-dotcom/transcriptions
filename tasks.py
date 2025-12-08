@@ -149,28 +149,33 @@ def process_audio(self, audio_path, filename):
     if config.use_diarization:
         try:
             print("[TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...")
-            print(f"[TASKS] Pyannote model: {config.pyannote_model_name}")
-            print(f"[TASKS] HuggingFace token configured: {'Yes' if config.pyannote_huggingface_token else 'No (may fail)'}")
+            print(f"[TASKS] Diarization method: {config.diarization_method}")
+            print(f"[TASKS] Using resemblyzer (COMPLETELY OFFLINE, no internet required)")
             
             self.update_state(state='PROGRESS', meta={'info': 'Performing speaker diarization...', 'audio_path': audio_path, 'audio_filename': filename})
             
             diarization_result = perform_diarization(audio_path)
             
-            print(f"[TASKS] Diarization completed: {diarization_result.get('total_speakers', 0)} speakers, {len(diarization_result.get('segments', []))} segments")
+            if diarization_result:
+                print(f"[TASKS] Diarization completed: {diarization_result.get('total_speakers', 0)} speakers, {len(diarization_result.get('segments', []))} segments")
+            else:
+                print(f"[TASKS] Diarization returned None, continuing without diarization")
+                diarization_result = None
+                aligned_transcription = None
             
         except Exception as e:
             print(f"[TASKS] ERROR in diarization: {e}")
             import traceback
             traceback.print_exc()
             print(f"[TASKS] Continuing without diarization. Check:")
-            print(f"[TASKS]   1. Is pyannote.audio installed? (pip install pyannote.audio)")
-            print(f"[TASKS]   2. Is HuggingFace token configured in config.json?")
-            print(f"[TASKS]   3. Have you accepted terms at https://huggingface.co/pyannote-community/speaker-diarization-community-1?")
+            print(f"[TASKS]   1. Is resemblyzer installed? (pip install resemblyzer)")
+            print(f"[TASKS]   2. Is scipy installed? (pip install scipy)")
+            print(f"[TASKS]   3. Is scikit-learn installed? (pip install scikit-learn)")
             # Continuar sin diarización si falla
             diarization_result = None
             aligned_transcription = None
     else:
-        print("[TASKS] Diarization disabled in configuration (set pyannote.enabled=true to enable)")
+        print("[TASKS] Diarization disabled in configuration (set diarization.enabled=true to enable)")
     
     # PASO 2: Realizar transcripción con Whisper
     print("[TASKS] Step 2: Transcribing audio with Whisper...")
@@ -185,14 +190,16 @@ def process_audio(self, audio_path, filename):
             print("[TASKS] Aligning transcription with diarization segments...")
             aligned_transcription = align_transcription_with_diarization(
                 text, 
-                diarization_result,
-                audio_duration=diarization_result.get('total_duration')
+                diarization_result
             )
             
             # Generar resumen de diarización
-            diarization_summary = get_diarization_summary(diarization_result, aligned_transcription)
+            diarization_summary = get_diarization_summary(diarization_result)
             
-            print(f"[TASKS] Transcription aligned with {len(aligned_transcription.get('segments', []))} diarization segments")
+            if aligned_transcription:
+                print(f"[TASKS] Transcription aligned with {len(aligned_transcription)} diarization segments")
+            else:
+                print(f"[TASKS] Could not align transcription (aligned_transcription is None)")
         except Exception as e:
             print(f"[TASKS] ERROR aligning transcription with diarization: {e}")
             import traceback
