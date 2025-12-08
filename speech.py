@@ -73,30 +73,56 @@ def convert_model_to_dtype(model, target_dtype, device):
     return model
 
 
+def _safe_cuda_check():
+    """
+    Verifica CUDA de forma segura para procesos forkeados.
+    
+    Returns:
+        tuple: (cuda_available, device_count, default_device)
+    """
+    try:
+        cuda_available = torch.cuda.is_available()
+        if not cuda_available:
+            return (False, 0, None)
+        
+        try:
+            device_count = torch.cuda.device_count()
+            try:
+                default_device = torch.cuda.current_device()
+            except RuntimeError:
+                # En procesos forkeados, usar dispositivo 0
+                default_device = 0
+            return (True, device_count, default_device)
+        except RuntimeError as e:
+            if "forked subprocess" in str(e) or "re-initialize" in str(e):
+                # En procesos forkeados, asumir 1 dispositivo y usar dispositivo 0
+                return (True, 1, 0)
+            raise
+    except Exception:
+        return (False, 0, None)
+
+
 def get_cuda_memory_info():
     """
-    Obtiene información sobre la memoria CUDA disponible y usada.
+    Obtiene información sobre la memoria CUDA disponible y usada de forma segura.
     
     Returns:
         dict con información de memoria CUDA o None si CUDA no está disponible
     """
-    if not torch.cuda.is_available():
+    cuda_available, _, device = _safe_cuda_check()
+    if not cuda_available or device is None:
         return None
     
-    # Obtener dispositivo actual de forma segura para procesos forkeados
     try:
-        device = torch.cuda.current_device()
+        total_memory = torch.cuda.get_device_properties(device).total_memory / (1024**3)  # GB
+        allocated_memory = torch.cuda.memory_allocated(device) / (1024**3)  # GB
+        reserved_memory = torch.cuda.memory_reserved(device) / (1024**3)  # GB
+        free_memory = total_memory - reserved_memory
     except RuntimeError as e:
-        if "forked subprocess" in str(e):
-            # En procesos forkeados, usar dispositivo 0 por defecto
-            device = 0
-        else:
-            raise
-    
-    total_memory = torch.cuda.get_device_properties(device).total_memory / (1024**3)  # GB
-    allocated_memory = torch.cuda.memory_allocated(device) / (1024**3)  # GB
-    reserved_memory = torch.cuda.memory_reserved(device) / (1024**3)  # GB
-    free_memory = total_memory - reserved_memory
+        if "forked subprocess" in str(e) or "re-initialize" in str(e):
+            # En procesos forkeados, retornar None y dejar que el código continúe
+            return None
+        raise
     
     return {
         'device': device,
@@ -153,8 +179,13 @@ def wait_for_cuda_memory(required_memory_gb, max_wait_time=300, check_interval=5
         
         # Limpiar memoria antes de esperar
         gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+        cuda_available, _, _ = _safe_cuda_check()
+        if cuda_available:
+            try:
+                torch.cuda.empty_cache()
+            except RuntimeError:
+                # Ignorar errores de CUDA en procesos forkeados
+                pass
         
         time.sleep(check_interval)
 
@@ -179,7 +210,7 @@ def _load_model_with_lock(torch_dtype, running_device):
     lock_file = None
     
     # Verificar memoria CUDA antes de cargar el modelo
-    if running_device == "cuda" and torch.cuda.is_available():
+    if running_device == "cuda":
         mem_info = get_cuda_memory_info()
         if mem_info:
             print(f"[INFO] CUDA Memory Status:")
@@ -409,8 +440,8 @@ def _load_model_with_lock(torch_dtype, running_device):
             raise RuntimeError("Failed to load model")
         
         # Configurar para usar múltiples GPUs si están disponibles
-        if torch.cuda.is_available():
-            num_gpus = torch.cuda.device_count()
+        cuda_available, num_gpus, _ = _safe_cuda_check()
+        if cuda_available:
             print(f"[INFO] CUDA available with {num_gpus} GPU(s)")
             
             if num_gpus > 1:
@@ -525,22 +556,15 @@ def get_speech_transcription(audio_path):
     
     print(f"[DEBUG] ===== STARTING get_speech_transcription =====", flush=True)
     print(f"[DEBUG] Audio path: {audio_path}", flush=True)
-    print(f"[DEBUG] CUDA available: {torch.cuda.is_available()}", flush=True)
-    if torch.cuda.is_available():
-        try:
-            print(f"[DEBUG] CUDA device count: {torch.cuda.device_count()}", flush=True)
-            # Evitar current_device() en procesos forkeados - puede causar RuntimeError
-            # Solo intentar obtener el dispositivo actual si no estamos en un proceso forkeado
-            try:
-                current_device = torch.cuda.current_device()
-                print(f"[DEBUG] Current CUDA device: {current_device}", flush=True)
-            except RuntimeError as e:
-                if "forked subprocess" in str(e):
-                    print(f"[DEBUG] Current CUDA device: (cannot query in forked process, will use default)", flush=True)
-                else:
-                    raise
-        except Exception as e:
-            print(f"[DEBUG] WARNING: Could not query CUDA info: {e}", flush=True)
+    
+    # Verificar CUDA de forma segura para procesos forkeados
+    # En procesos forkeados de Celery, las llamadas a CUDA pueden fallar
+    cuda_available, cuda_device_count, _ = _safe_cuda_check()
+    if cuda_available:
+        print(f"[DEBUG] CUDA available: True, device count: {cuda_device_count}", flush=True)
+    else:
+        print(f"[DEBUG] CUDA available: False (or cannot query in forked process)", flush=True)
+    
     sys.stdout.flush()
     
     # Verificar que el archivo existe
@@ -577,8 +601,11 @@ def get_speech_transcription(audio_path):
     print(f"[DEBUG] ===== CONFIGURATION =====", flush=True)
     print(f"Loading model from local path: {model_path_str}", flush=True)
     print(f"Processing audio file: {audio_path}", flush=True)
-    running_device = "cuda" if torch.cuda.is_available() else "cpu"
-    torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+    
+    # Verificar CUDA de forma segura
+    cuda_available, _, _ = _safe_cuda_check()
+    running_device = "cuda" if cuda_available else "cpu"
+    torch_dtype = torch.float16 if cuda_available else torch.float32
     print(f"[DEBUG] Running device: {running_device}", flush=True)
     print(f"[DEBUG] Torch dtype: {torch_dtype}", flush=True)
     print(f"[DEBUG] Torch dtype name: {str(torch_dtype)}", flush=True)
@@ -681,9 +708,9 @@ def get_speech_transcription(audio_path):
 
     # Configurar batch_size según memoria disponible y número de GPUs
     # Para H100 (94GB), podemos usar batch_size mucho más grandes
-    num_gpus = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    _, num_gpus, _ = _safe_cuda_check()
     
-    if running_device == "cuda" and torch.cuda.is_available():
+    if running_device == "cuda":
         mem_info = get_cuda_memory_info()
         if mem_info:
             # Calcular batch_size basado en memoria disponible
@@ -811,7 +838,7 @@ def get_speech_transcription(audio_path):
                 print(f"[DEBUG] Input features dtype (from processor): {input_features_dtype}")
                 
                 # Mover al dispositivo para verificar
-                if running_device == "cuda" and torch.cuda.is_available():
+                if running_device == "cuda":
                     sample_inputs_device = {k: v.to(running_device) for k, v in sample_inputs.items() if isinstance(v, torch.Tensor)}
                     if "input_features" in sample_inputs_device:
                         input_features_dtype_after_device = sample_inputs_device["input_features"].dtype
@@ -823,7 +850,7 @@ def get_speech_transcription(audio_path):
                     print(f"[DEBUG] ===== DTYPE COMPARISON =====")
                     print(f"[DEBUG] Model dtype: {model_dtype_for_comparison}")
                     print(f"[DEBUG] Input dtype (before device): {input_features_dtype}")
-                    if running_device == "cuda" and torch.cuda.is_available():
+                    if running_device == "cuda":
                         print(f"[DEBUG] Input dtype (after device): {input_features_dtype_after_device}")
                     if model_dtype_for_comparison == input_features_dtype:
                         print(f"[DEBUG] ✓ DTYPES MATCH - No mismatch expected")
@@ -959,7 +986,7 @@ def get_speech_transcription(audio_path):
                 inputs = processor(chunk_audio, sampling_rate=16000, return_tensors="pt")
                 
                 # Mover inputs a GPU
-                if running_device == "cuda" and torch.cuda.is_available():
+                if running_device == "cuda":
                     inputs = {k: v.to(running_device) for k, v in inputs.items() if isinstance(v, torch.Tensor)}
                 
                 # Asegurar que input_features esté en el dtype correcto del modelo
@@ -984,8 +1011,12 @@ def get_speech_transcription(audio_path):
                 
                 # Limpiar memoria después de cada chunk
                 del inputs, generated_ids, chunk_text
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
+                if running_device == "cuda":
+                    try:
+                        torch.cuda.empty_cache()
+                    except RuntimeError:
+                        # Ignorar errores de CUDA en procesos forkeados
+                        pass
                 
                 print(f"[DEBUG] Chunk {i+1} transcribed: {len(all_texts[-1])} chars", flush=True)
                 
@@ -1027,9 +1058,13 @@ def get_speech_transcription(audio_path):
         gc.collect()
         
         # Limpiar caché de CUDA
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-            torch.cuda.synchronize()  # Sincronizar para asegurar que la limpieza se complete
+        if running_device == "cuda":
+            try:
+                torch.cuda.empty_cache()
+                torch.cuda.synchronize()  # Sincronizar para asegurar que la limpieza se complete
+            except RuntimeError:
+                # Ignorar errores de CUDA en procesos forkeados
+                pass
         
         # Verificar memoria después de limpiar
         if running_device == "cuda" and torch.cuda.is_available():
