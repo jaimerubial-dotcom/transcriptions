@@ -941,6 +941,13 @@ def get_speech_transcription(audio_path):
                 if running_device == "cuda" and torch.cuda.is_available():
                     inputs = {k: v.to(running_device) for k, v in inputs.items() if isinstance(v, torch.Tensor)}
                 
+                # Asegurar que input_features esté en el dtype correcto del modelo
+                if "input_features" in inputs:
+                    model_dtype = next(model.parameters()).dtype
+                    if inputs["input_features"].dtype != model_dtype:
+                        inputs["input_features"] = inputs["input_features"].to(dtype=model_dtype)
+                        print(f"[DEBUG] Converted input_features to {model_dtype} to match model", flush=True)
+                
                 # Generar transcripción
                 with torch.no_grad():
                     generated_ids = model.generate(

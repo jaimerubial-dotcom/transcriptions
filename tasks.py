@@ -244,14 +244,20 @@ def process_audio(self, audio_path, filename):
         sentiment_result = None
     
     # Clasificación de categorías se hará DESPUÉS del summary (ver más abajo)
+    # Inicializar variables de clasificación antes de usarlas
+    classification_result = None
+    classification_label = 'pending'
+    classification_score = 0.0
+    classification_confidence = 'low'
+    classification_model_type = 'pending'
     
     self.update_state(state='PROGRESS', meta={
-        'info': f'Transcription classified as: {classification_label}', 
-        'classification': classification_result,
+        'info': 'Transcription completed, generating summary...', 
+        'classification': None,
         'audio_path': audio_path, 
         'audio_filename': filename
     })
-    time.sleep(5)
+    time.sleep(2)
     
     print("Starting summary generation...")
     # Si tenemos diarización, incluir información de hablantes en el summary
