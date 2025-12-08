@@ -83,15 +83,12 @@ def _load_diarization_pipeline():
                 _diarization_pipeline = Pipeline.from_pretrained(str(model_path_obj.resolve()))
                 print(f"[DIARIZATION] Loaded pipeline from local path (OFFLINE)")
             else:
+                # Modelo local configurado pero no válido, hacer fallback a HuggingFace
                 print(f"[DIARIZATION] WARNING: Local model path issue:")
                 print(f"[DIARIZATION]   Path exists: {model_path_obj.exists()}")
                 print(f"[DIARIZATION]   Is directory: {model_path_obj.is_dir() if model_path_obj.exists() else 'N/A'}")
                 print(f"[DIARIZATION]   Config.yaml exists: {config_yaml.exists() if model_path_obj.exists() else 'N/A'}")
                 print(f"[DIARIZATION]   Expected config.yaml at: {config_yaml}")
-                print(f"[DIARIZATION] Falling back to HuggingFace download...")
-                sys.stdout.flush()
-            else:
-                print(f"[DIARIZATION] WARNING: Local model path does not exist: {model_path}")
                 print(f"[DIARIZATION] Falling back to HuggingFace download...")
                 sys.stdout.flush()
                 # Continuar con descarga desde HuggingFace
