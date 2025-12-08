@@ -1,5 +1,5 @@
 """
-Diarización de audio usando resemblyzer para segmentación por turnos de hablantes.
+Diarización de audio usando resemblyzer o NVIDIA NeMo para segmentación por turnos de hablantes.
 
 Este módulo identifica quién habla y cuándo en una grabación de audio,
 proporcionando segmentación por turnos que puede usarse para:
@@ -7,8 +7,11 @@ proporcionando segmentación por turnos que puede usarse para:
 - Mejorar la sumarización (resumir por hablante o por turno)
 - Análisis de interacciones entre participantes
 
-IMPORTANTE: Esta implementación funciona COMPLETAMENTE OFFLINE sin requerir
-conexión a internet ni HuggingFace.
+Métodos soportados:
+- resemblyzer: Completamente offline, modelos incluidos en el paquete
+- nemo: NVIDIA NeMo (requiere descarga inicial de modelos, luego funciona offline)
+
+IMPORTANTE: Ambos métodos pueden funcionar OFFLINE después de la descarga inicial de modelos.
 """
 
 import torch
@@ -43,6 +46,17 @@ try:
 except ImportError:
     SCIPY_AVAILABLE = False
     print("[DIARIZATION] WARNING: scipy not installed. Install with: pip install scipy")
+
+# Intentar importar NVIDIA NeMo
+try:
+    import nemo.collections.asr as nemo_asr
+    from nemo.collections.asr.models import ClusteringDiarizer
+    from omegaconf import OmegaConf
+    NEMO_AVAILABLE = True
+except ImportError:
+    NEMO_AVAILABLE = False
+    print("[DIARIZATION] WARNING: NVIDIA NeMo not installed. Install with: pip install nemo_toolkit[all]")
+    print("[DIARIZATION] NeMo diarization will not be available")
 
 # Configuración global (se carga desde config.py)
 _config = None
@@ -126,43 +140,17 @@ def _segment_audio(waveform: np.ndarray, sample_rate: int, segment_length: float
     return segments
 
 
-def perform_diarization(audio_path: str) -> Optional[Dict]:
+def _perform_diarization_resemblyzer(audio_path: Path) -> Optional[Dict]:
     """
-    Realiza diarización de speakers usando resemblyzer (completamente offline).
-    
-    Esta función funciona SIN conexión a internet y NO requiere HuggingFace.
+    Realiza diarización usando resemblyzer (completamente offline).
     
     Args:
         audio_path: Ruta al archivo de audio
     
     Returns:
-        Dict con información de diarización:
-        {
-            'segments': [
-                {
-                    'start': 0.0,
-                    'end': 5.2,
-                    'speaker': 'SPEAKER_00'
-                },
-                ...
-            ],
-            'speakers': ['SPEAKER_00', 'SPEAKER_01', ...],
-            'total_speakers': 2,
-            'total_duration': 120.5,
-            'speaking_time': {
-                'SPEAKER_00': 60.3,
-                'SPEAKER_01': 60.2
-            }
-        }
+        Dict con información de diarización
     """
-    audio_path = Path(audio_path) if not isinstance(audio_path, Path) else audio_path
-    
-    if not audio_path.exists():
-        raise FileNotFoundError(f"Audio file not found: {audio_path}")
-    
-    print(f"[DIARIZATION] Performing diarization on: {audio_path}")
     print(f"[DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)")
-    print(f"[DIARIZATION] Audio file exists: {audio_path.exists()}")
     sys.stdout.flush()
     
     # Verificar que resemblyzer está disponible
@@ -286,10 +274,208 @@ def perform_diarization(audio_path: str) -> Optional[Dict]:
         return result
         
     except Exception as e:
-        print(f"[DIARIZATION] ERROR during diarization: {e}")
+        print(f"[DIARIZATION] ERROR during resemblyzer diarization: {e}")
         import traceback
         traceback.print_exc()
         sys.stdout.flush()
+        return None
+
+
+def _perform_diarization_nemo(audio_path: Path, model_path: Optional[str] = None) -> Optional[Dict]:
+    """
+    Realiza diarización usando NVIDIA NeMo.
+    
+    Args:
+        audio_path: Ruta al archivo de audio
+        model_path: Ruta local al modelo NeMo (opcional, si no se proporciona se descarga)
+    
+    Returns:
+        Dict con información de diarización
+    """
+    print(f"[DIARIZATION] Using NVIDIA NeMo")
+    sys.stdout.flush()
+    
+    if not NEMO_AVAILABLE:
+        print("[DIARIZATION] ERROR: NVIDIA NeMo not available. Install with: pip install nemo_toolkit[all]")
+        return None
+    
+    try:
+        # Configuración por defecto de NeMo para diarización
+        # NeMo usa ClusteringDiarizer que requiere configuración YAML
+        # Por simplicidad, usaremos la API programática
+        
+        print(f"[DIARIZATION] Loading NeMo diarization model...")
+        sys.stdout.flush()
+        
+        # Crear configuración básica para ClusteringDiarizer
+        # NeMo requiere un archivo de configuración YAML, pero podemos crearlo dinámicamente
+        import tempfile
+        import yaml
+        
+        # Configuración básica de NeMo diarization
+        nemo_config = {
+            'diarizer': {
+                'model_path': model_path or 'nvidia/speakerverification_en_titanet_large',
+                'oracle_vad': False,  # Usar VAD automático
+                'clustering': {
+                    'parameters': {
+                        'oracle_num_speakers': False,  # Detectar número de speakers automáticamente
+                        'max_num_speakers': 8,
+                        'enhanced_count_thres': 40,
+                        'max_rp_threshold': 0.25,
+                        'sparse_search_volume': 30
+                    }
+                }
+            },
+            'manifest_filepath': str(audio_path),
+            'out_dir': str(audio_path.parent / 'nemo_diarization_output')
+        }
+        
+        # Crear archivo temporal de configuración
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
+            yaml.dump(nemo_config, f)
+            config_path = f.name
+        
+        try:
+            # Cargar configuración
+            config = OmegaConf.load(config_path)
+            
+            # Inicializar diarizer
+            print(f"[DIARIZATION] Initializing NeMo ClusteringDiarizer...")
+            sys.stdout.flush()
+            diarizer = ClusteringDiarizer(cfg=config)
+            
+            # Realizar diarización
+            print(f"[DIARIZATION] Running NeMo diarization...")
+            sys.stdout.flush()
+            diarizer.diarize()
+            
+            # Leer resultados
+            # NeMo guarda los resultados en un archivo RTTM
+            output_dir = Path(nemo_config['out_dir'])
+            rttm_file = output_dir / f"{audio_path.stem}.rttm"
+            
+            if not rttm_file.exists():
+                print(f"[DIARIZATION] WARNING: NeMo output file not found: {rttm_file}")
+                return None
+            
+            # Parsear archivo RTTM
+            diarization_segments = []
+            speaker_times = {}
+            
+            with open(rttm_file, 'r') as f:
+                for line in f:
+                    parts = line.strip().split()
+                    if len(parts) >= 8:
+                        speaker_id = parts[7]
+                        start_time = float(parts[3])
+                        duration = float(parts[4])
+                        end_time = start_time + duration
+                        
+                        speaker_label = f"SPEAKER_{speaker_id}"
+                        
+                        if speaker_label not in speaker_times:
+                            speaker_times[speaker_label] = 0.0
+                        speaker_times[speaker_label] += duration
+                        
+                        diarization_segments.append({
+                            'start': start_time,
+                            'end': end_time,
+                            'speaker': speaker_label
+                        })
+            
+            # Obtener lista única de speakers
+            unique_speakers = sorted(speaker_times.keys())
+            
+            # Calcular duración total del audio
+            waveform_np, sample_rate = _load_audio_as_tensor(audio_path, target_sr=16000)
+            total_duration = len(waveform_np) / sample_rate
+            
+            result = {
+                'segments': diarization_segments,
+                'speakers': unique_speakers,
+                'total_speakers': len(unique_speakers),
+                'total_duration': total_duration,
+                'speaking_time': speaker_times
+            }
+            
+            print(f"[DIARIZATION] NeMo diarization complete:")
+            print(f"[DIARIZATION]   Total speakers: {len(unique_speakers)}")
+            print(f"[DIARIZATION]   Total duration: {total_duration:.2f}s")
+            for speaker, time in speaker_times.items():
+                print(f"[DIARIZATION]   {speaker}: {time:.2f}s ({time/total_duration*100:.1f}%)")
+            sys.stdout.flush()
+            
+            return result
+            
+        finally:
+            # Limpiar archivo temporal
+            try:
+                os.unlink(config_path)
+            except:
+                pass
+        
+    except Exception as e:
+        print(f"[DIARIZATION] ERROR during NeMo diarization: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.stdout.flush()
+        return None
+
+
+def perform_diarization(audio_path: str, method: Optional[str] = None) -> Optional[Dict]:
+    """
+    Realiza diarización de speakers usando el método especificado.
+    
+    Args:
+        audio_path: Ruta al archivo de audio
+        method: Método a usar ('resemblyzer' o 'nemo'). Si es None, usa la configuración.
+    
+    Returns:
+        Dict con información de diarización:
+        {
+            'segments': [
+                {
+                    'start': 0.0,
+                    'end': 5.2,
+                    'speaker': 'SPEAKER_00'
+                },
+                ...
+            ],
+            'speakers': ['SPEAKER_00', 'SPEAKER_01', ...],
+            'total_speakers': 2,
+            'total_duration': 120.5,
+            'speaking_time': {
+                'SPEAKER_00': 60.3,
+                'SPEAKER_01': 60.2
+            }
+        }
+    """
+    audio_path = Path(audio_path) if not isinstance(audio_path, Path) else audio_path
+    
+    if not audio_path.exists():
+        raise FileNotFoundError(f"Audio file not found: {audio_path}")
+    
+    # Obtener método de la configuración si no se especifica
+    if method is None:
+        config = _get_config()
+        method = config.diarization_method
+    
+    print(f"[DIARIZATION] Performing diarization on: {audio_path}")
+    print(f"[DIARIZATION] Method: {method}")
+    print(f"[DIARIZATION] Audio file exists: {audio_path.exists()}")
+    sys.stdout.flush()
+    
+    # Seleccionar método
+    if method.lower() == 'resemblyzer':
+        return _perform_diarization_resemblyzer(audio_path)
+    elif method.lower() == 'nemo':
+        config = _get_config()
+        model_path = config._config.get('diarization', {}).get('nemo_model_path', None)
+        return _perform_diarization_nemo(audio_path, model_path)
+    else:
+        print(f"[DIARIZATION] ERROR: Unknown diarization method: {method}")
+        print(f"[DIARIZATION] Available methods: 'resemblyzer', 'nemo'")
         return None
 
 
