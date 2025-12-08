@@ -1,0 +1,1655 @@
+/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/webrtcvad.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+ 
+ -------------- worker-gpu0@gvaaiprd1 v5.6.0 (recovery)
+--- ***** ----- 
+-- ******* ---- Linux-5.14.0-611.7.1.el9_7.x86_64-x86_64-with-glibc2.34 2025-12-08 12:59:49
+- *** --- * --- 
+- ** ---------- [config]
+- ** ---------- .> app:         default:0x7fb39a0aaff0 (.default.Loader)
+- ** ---------- .> transport:   amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
+- ** ---------- .> results:     disabled://
+- *** --- * --- .> concurrency: 1 (prefork)
+-- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+--- ***** ----- 
+ -------------- [queues]
+                .> celery           exchange=celery(direct) key=celery
+                
+
+[tasks]
+  . tasks.process_audio
+
+[2025-12-08 12:59:49,642: INFO/MainProcess] Connected to amqp://admin:**@gvaaiprd1.corp.sch.ch:5672//
+[2025-12-08 12:59:49,656: INFO/MainProcess] mingle: searching for neighbors
+[2025-12-08 12:59:50,687: INFO/MainProcess] mingle: all alone
+[2025-12-08 12:59:50,718: INFO/MainProcess] worker-gpu0@gvaaiprd1 ready.
+[2025-12-08 12:59:51,827: INFO/MainProcess] sync with worker-gpu1@gvaaiprd1
+[2025-12-08 12:59:53,816: INFO/MainProcess] sync with worker-gpu2@gvaaiprd1
+[2025-12-08 12:59:55,529: INFO/MainProcess] sync with worker-gpu3@gvaaiprd1
+[2025-12-08 13:00:07,210: INFO/MainProcess] Task tasks.process_audio[7ac11b33-0ba5-47d5-9f2b-f431833499e5] received
+[2025-12-08 13:00:07,213: WARNING/ForkPoolWorker-1] [TASKS] Starting audio processing...
+[2025-12-08 13:00:07,475: INFO/MainProcess] Task tasks.process_audio[9827c01c-eae3-47ac-b1a6-5738e0681641] received
+[2025-12-08 13:00:07,754: INFO/MainProcess] Task tasks.process_audio[759d786b-8d71-46c9-8b3c-52e426d7bfc1] received
+[2025-12-08 13:00:08,042: INFO/MainProcess] Task tasks.process_audio[b151d4db-dc11-4a53-abb2-d7c092fce2db] received
+[2025-12-08 13:00:08,328: INFO/MainProcess] Task tasks.process_audio[2df5dd60-6afa-4837-a7ee-feaa3fb61efd] received
+[2025-12-08 13:00:09,213: WARNING/ForkPoolWorker-1] [TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...
+[2025-12-08 13:00:09,214: WARNING/ForkPoolWorker-1] [TASKS] Diarization method: resemblyzer
+[2025-12-08 13:00:09,214: WARNING/ForkPoolWorker-1] [TASKS] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:09,214: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 13:00:09,214: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:09,214: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 13:00:09,214: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 13:00:09,214: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 13:00:09,220: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(191830,), sr=16000
+[2025-12-08 13:00:09,221: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 13:00:09,947: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 13:00:13,402: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 2.73 seconds.
+[2025-12-08 13:00:13,403: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 13:00:13,403: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 10 segments...
+[2025-12-08 13:00:16,749: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 10 embeddings
+[2025-12-08 13:00:16,749: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 5 speakers
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 5
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 10.83s
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 1.50s (13.9%)
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 7.50s (69.3%)
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 3.00s (27.7%)
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 1.50s (13.9%)
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_04: 1.50s (13.9%)
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [TASKS] Diarization completed: 5 speakers, 10 segments
+[2025-12-08 13:00:16,752: WARNING/ForkPoolWorker-1] [TASKS] Step 2: Transcribing audio with Whisper...
+[2025-12-08 13:00:18,752: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 13:00:18,753: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 13:00:18,753: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-08 13:00:18,754: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-08 13:00:18,754: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-08 13:00:18,754: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 13:00:18,755: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:18,755: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav
+[2025-12-08 13:00:18,755: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 13:00:18,755: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 13:00:18,755: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 13:00:18,755: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 13:00:18,755: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 13:00:18,757: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 93.00 GB free
+[2025-12-08 13:00:18,757: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 13:00:18,757: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 13:00:18,757: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 13:00:18,757: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:18,757: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:18,757: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 13:00:18,758: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 13:00:18,758: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 13:00:18,758: WARNING/ForkPoolWorker-1]        Used: 0.09 GB (0.1%)
+[2025-12-08 13:00:18,758: WARNING/ForkPoolWorker-1]        Free: 93.00 GB
+[2025-12-08 13:00:18,758: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 13:00:18,759: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 13:00:18,942: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 13:00:18,942: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 13:00:18,943: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 13:00:18,943: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 13:00:18,943: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 13:00:18,943: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 13:00:18,943: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 13:00:19,558: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 13:00:19,558: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 13:00:19,558: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 13:00:19,565: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 13:00:19,565: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 13:00:19,565: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 13:00:19,565: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 13:00:19,565: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 89.93 GB free (used: 3.07 GB)
+[2025-12-08 13:00:19,565: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 13:00:19,567: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:19,567: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 13:00:19,567: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 13:00:19,567: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:19,567: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 13:00:19,567: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 13:00:19,567: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 13:00:19,784: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 13:00:19,784: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 13:00:19,784: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1]        Available memory: 89.93 GB
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1]        Usable memory: 84.93 GB
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1]        Max batch by memory: 242
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1]        Using batch_size=242 (GPUs: 1)
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 89.93 GB free
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/activity_report_en_01_Banker_Activity_Investment_Consultation.wav...
+[2025-12-08 13:00:19,785: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 13:00:19,787: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:19,787: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 13:00:19,787: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:19,787: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 13:00:19,787: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Could not check input dtype: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:19,787: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 778, in get_speech_transcription
+    sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+                       ^^^^^^^
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] UnboundLocalError: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 13:00:19,788: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-08 13:00:19,818: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+[2025-12-08 13:00:19,826: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline configured with chunk_length_s=30 for long audio support
+[2025-12-08 13:00:19,826: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 13:00:19,826: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 11.99 seconds (0.20 minutes)
+[2025-12-08 13:00:19,827: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-08 13:00:19,886: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:19,888: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1] RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:19,889: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 13:00:20,129: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 86.93 GB free
+[2025-12-08 13:00:20,133: ERROR/ForkPoolWorker-1] Task tasks.process_audio[7ac11b33-0ba5-47d5-9f2b-f431833499e5] raised unexpected: RuntimeError('Could not load libtorchcodec. Likely causes:\n          1. FFmpeg is not properly installed in your environment. We support\n             versions 4, 5, 6 and 7.\n          2. The PyTorch version (2.8.0+cu128) is not compatible with\n             this version of TorchCodec. Refer to the version compatibility\n             table:\n             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.\n          3. Another runtime dependency; see exceptions below.\n        The following exceptions were raised as we tried to load libtorchcodec:\n        \n[start of libtorchcodec loading traceback]\nFFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory\nFFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory\n[end of libtorchcodec loading traceback].')
+Traceback (most recent call last):
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
+    R = retval = fun(*args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
+    return self.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/tasks.py", line 185, in process_audio
+    text = get_speech_transcription(audio_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:20,148: WARNING/ForkPoolWorker-1] [TASKS] Starting audio processing...
+[2025-12-08 13:00:20,150: INFO/MainProcess] Task tasks.process_audio[577d1c5d-10a8-4b29-8694-966ac818632f] received
+[2025-12-08 13:00:22,149: WARNING/ForkPoolWorker-1] [TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...
+[2025-12-08 13:00:22,149: WARNING/ForkPoolWorker-1] [TASKS] Diarization method: resemblyzer
+[2025-12-08 13:00:22,149: WARNING/ForkPoolWorker-1] [TASKS] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:22,150: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 13:00:22,150: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:22,150: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 13:00:22,150: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 13:00:22,150: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 13:00:22,152: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(165888,), sr=16000
+[2025-12-08 13:00:22,152: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 13:00:22,176: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 13:00:22,193: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 0.01 seconds.
+[2025-12-08 13:00:22,193: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 13:00:22,193: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 8 segments...
+[2025-12-08 13:00:22,236: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 8 embeddings
+[2025-12-08 13:00:22,236: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 13:00:22,237: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 4 speakers
+[2025-12-08 13:00:22,237: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 13:00:22,237: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 4
+[2025-12-08 13:00:22,237: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 9.45s
+[2025-12-08 13:00:22,238: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 4.50s (47.6%)
+[2025-12-08 13:00:22,238: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 1.50s (15.9%)
+[2025-12-08 13:00:22,238: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 4.50s (47.6%)
+[2025-12-08 13:00:22,238: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 1.50s (15.9%)
+[2025-12-08 13:00:22,238: WARNING/ForkPoolWorker-1] [TASKS] Diarization completed: 4 speakers, 8 segments
+[2025-12-08 13:00:22,238: WARNING/ForkPoolWorker-1] [TASKS] Step 2: Transcribing audio with Whisper...
+[2025-12-08 13:00:24,238: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 13:00:24,238: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 13:00:24,238: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-08 13:00:24,238: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-08 13:00:24,238: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 13:00:24,239: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 13:00:24,240: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 86.89 GB free
+[2025-12-08 13:00:24,240: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 13:00:24,240: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 13:00:24,240: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 13:00:24,240: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:24,240: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:24,241: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 13:00:24,241: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 13:00:24,241: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 13:00:24,241: WARNING/ForkPoolWorker-1]        Used: 6.19 GB (6.7%)
+[2025-12-08 13:00:24,241: WARNING/ForkPoolWorker-1]        Free: 86.89 GB
+[2025-12-08 13:00:24,241: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:24,242: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:24,243: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 13:00:24,243: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 13:00:24,405: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 13:00:24,405: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 13:00:24,405: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 13:00:24,405: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 13:00:24,405: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 13:00:24,405: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 13:00:24,405: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 13:00:24,998: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 13:00:24,998: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 13:00:24,998: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 13:00:25,005: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 13:00:25,005: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 13:00:25,005: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 13:00:25,005: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 13:00:25,005: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 83.86 GB free (used: 3.04 GB)
+[2025-12-08 13:00:25,006: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 13:00:25,007: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:25,007: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 13:00:25,007: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 13:00:25,007: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:25,007: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 13:00:25,007: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 13:00:25,007: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 13:00:25,230: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 13:00:25,230: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1]        Available memory: 83.86 GB
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1]        Usable memory: 78.86 GB
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1]        Max batch by memory: 225
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1]        Using batch_size=225 (GPUs: 1)
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 83.86 GB free
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/app_support_en_01_App_Support_Login_Issues.wav...
+[2025-12-08 13:00:25,231: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 13:00:25,233: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:25,233: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 13:00:25,233: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:25,233: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Could not check input dtype: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 778, in get_speech_transcription
+    sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+                       ^^^^^^^
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] UnboundLocalError: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 13:00:25,234: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-08 13:00:25,267: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+[2025-12-08 13:00:25,275: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline configured with chunk_length_s=30 for long audio support
+[2025-12-08 13:00:25,275: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 13:00:25,275: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 10.37 seconds (0.17 minutes)
+[2025-12-08 13:00:25,275: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-08 13:00:25,320: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:25,322: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:25,322: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,322: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,322: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+[2025-12-08 13:00:25,322: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,322: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,322: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1] RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:25,323: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 13:00:25,572: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 80.87 GB free
+[2025-12-08 13:00:25,577: ERROR/ForkPoolWorker-1] Task tasks.process_audio[9827c01c-eae3-47ac-b1a6-5738e0681641] raised unexpected: RuntimeError('Could not load libtorchcodec. Likely causes:\n          1. FFmpeg is not properly installed in your environment. We support\n             versions 4, 5, 6 and 7.\n          2. The PyTorch version (2.8.0+cu128) is not compatible with\n             this version of TorchCodec. Refer to the version compatibility\n             table:\n             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.\n          3. Another runtime dependency; see exceptions below.\n        The following exceptions were raised as we tried to load libtorchcodec:\n        \n[start of libtorchcodec loading traceback]\nFFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory\nFFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory\n[end of libtorchcodec loading traceback].')
+Traceback (most recent call last):
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
+    R = retval = fun(*args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
+    return self.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/tasks.py", line 185, in process_audio
+    text = get_speech_transcription(audio_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:25,595: WARNING/ForkPoolWorker-1] [TASKS] Starting audio processing...
+[2025-12-08 13:00:27,596: WARNING/ForkPoolWorker-1] [TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...
+[2025-12-08 13:00:27,596: WARNING/ForkPoolWorker-1] [TASKS] Diarization method: resemblyzer
+[2025-12-08 13:00:27,596: WARNING/ForkPoolWorker-1] [TASKS] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:27,596: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
+[2025-12-08 13:00:27,596: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:27,596: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 13:00:27,597: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 13:00:27,597: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
+[2025-12-08 13:00:27,599: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(182955,), sr=16000
+[2025-12-08 13:00:27,599: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 13:00:27,625: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 13:00:27,642: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 0.01 seconds.
+[2025-12-08 13:00:27,642: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 13:00:27,642: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 9 segments...
+[2025-12-08 13:00:27,691: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 9 embeddings
+[2025-12-08 13:00:27,691: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 5 speakers
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 5
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 10.14s
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 3.00s (29.6%)
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_04: 1.50s (14.8%)
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 3.00s (29.6%)
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 1.50s (14.8%)
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 4.50s (44.4%)
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [TASKS] Diarization completed: 5 speakers, 9 segments
+[2025-12-08 13:00:27,693: WARNING/ForkPoolWorker-1] [TASKS] Step 2: Transcribing audio with Whisper...
+[2025-12-08 13:00:29,693: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 13:00:29,694: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
+[2025-12-08 13:00:29,694: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-08 13:00:29,694: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-08 13:00:29,694: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-08 13:00:29,694: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 13:00:29,694: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:29,694: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav
+[2025-12-08 13:00:29,695: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 13:00:29,695: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 13:00:29,695: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 13:00:29,695: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 13:00:29,695: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 13:00:29,696: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 80.84 GB free
+[2025-12-08 13:00:29,696: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 13:00:29,696: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 13:00:29,696: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 13:00:29,696: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:29,696: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:29,696: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1]        Used: 12.25 GB (13.2%)
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1]        Free: 80.84 GB
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 13:00:29,697: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 13:00:29,698: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 13:00:29,865: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 13:00:29,865: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 13:00:29,866: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 13:00:29,866: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 13:00:29,866: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 13:00:29,866: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 13:00:29,866: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 13:00:30,467: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 13:00:30,467: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 13:00:30,467: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 13:00:30,474: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 13:00:30,474: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 13:00:30,474: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 13:00:30,474: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 13:00:30,475: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 77.77 GB free (used: 3.06 GB)
+[2025-12-08 13:00:30,475: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 13:00:30,476: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:30,476: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 13:00:30,476: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 13:00:30,476: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:30,477: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 13:00:30,477: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 13:00:30,477: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 13:00:30,687: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 13:00:30,687: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 13:00:30,687: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 13:00:30,687: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1]        Available memory: 77.77 GB
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1]        Usable memory: 72.77 GB
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1]        Max batch by memory: 207
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1]        Using batch_size=207 (GPUs: 1)
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 77.77 GB free
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/onboarding_en_01_New_Client_Onboarding_Investment.wav...
+[2025-12-08 13:00:30,688: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Could not check input dtype: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 778, in get_speech_transcription
+    sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+                       ^^^^^^^
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] UnboundLocalError: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:30,690: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 13:00:30,691: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 13:00:30,691: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 13:00:30,691: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 13:00:30,691: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 13:00:30,691: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 13:00:30,691: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-08 13:00:30,720: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+[2025-12-08 13:00:30,727: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline configured with chunk_length_s=30 for long audio support
+[2025-12-08 13:00:30,727: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 13:00:30,727: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 11.43 seconds (0.19 minutes)
+[2025-12-08 13:00:30,727: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-08 13:00:30,770: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:30,772: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1] RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:30,773: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 13:00:31,039: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 80.72 GB free
+[2025-12-08 13:00:31,044: ERROR/ForkPoolWorker-1] Task tasks.process_audio[759d786b-8d71-46c9-8b3c-52e426d7bfc1] raised unexpected: RuntimeError('Could not load libtorchcodec. Likely causes:\n          1. FFmpeg is not properly installed in your environment. We support\n             versions 4, 5, 6 and 7.\n          2. The PyTorch version (2.8.0+cu128) is not compatible with\n             this version of TorchCodec. Refer to the version compatibility\n             table:\n             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.\n          3. Another runtime dependency; see exceptions below.\n        The following exceptions were raised as we tried to load libtorchcodec:\n        \n[start of libtorchcodec loading traceback]\nFFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory\nFFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory\n[end of libtorchcodec loading traceback].')
+Traceback (most recent call last):
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
+    R = retval = fun(*args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
+    return self.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/tasks.py", line 185, in process_audio
+    text = get_speech_transcription(audio_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:31,056: WARNING/ForkPoolWorker-1] [TASKS] Starting audio processing...
+[2025-12-08 13:00:33,057: WARNING/ForkPoolWorker-1] [TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...
+[2025-12-08 13:00:33,057: WARNING/ForkPoolWorker-1] [TASKS] Diarization method: resemblyzer
+[2025-12-08 13:00:33,057: WARNING/ForkPoolWorker-1] [TASKS] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:33,057: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
+[2025-12-08 13:00:33,058: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:33,058: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 13:00:33,058: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 13:00:33,058: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
+[2025-12-08 13:00:33,059: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(241664,), sr=16000
+[2025-12-08 13:00:33,059: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 13:00:33,079: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 13:00:33,096: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 0.01 seconds.
+[2025-12-08 13:00:33,096: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 13:00:33,096: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 13 segments...
+[2025-12-08 13:00:33,166: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 13 embeddings
+[2025-12-08 13:00:33,166: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 13:00:33,167: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 7 speakers
+[2025-12-08 13:00:33,167: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 13:00:33,167: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 7
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 13.83s
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_04: 3.00s (21.7%)
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_05: 9.00s (65.1%)
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_06: 1.50s (10.8%)
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 1.50s (10.8%)
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 1.50s (10.8%)
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 1.50s (10.8%)
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 1.50s (10.8%)
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [TASKS] Diarization completed: 7 speakers, 13 segments
+[2025-12-08 13:00:33,168: WARNING/ForkPoolWorker-1] [TASKS] Step 2: Transcribing audio with Whisper...
+[2025-12-08 13:00:35,168: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 13:00:35,168: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
+[2025-12-08 13:00:35,169: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-08 13:00:35,169: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-08 13:00:35,169: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-08 13:00:35,169: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 13:00:35,169: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:35,169: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav
+[2025-12-08 13:00:35,169: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 13:00:35,170: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 13:00:35,170: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 13:00:35,170: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 13:00:35,170: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 13:00:35,171: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 80.72 GB free
+[2025-12-08 13:00:35,171: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 13:00:35,171: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 13:00:35,171: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 13:00:35,171: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:35,171: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:35,171: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1]        Used: 12.37 GB (13.3%)
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1]        Free: 80.72 GB
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 13:00:35,172: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 13:00:35,173: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 13:00:35,344: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 13:00:35,344: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 13:00:35,344: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 13:00:35,344: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 13:00:35,344: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 13:00:35,344: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 13:00:35,344: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 13:00:35,944: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 13:00:35,944: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 13:00:35,944: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 13:00:35,951: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 13:00:35,951: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 13:00:35,951: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 13:00:35,951: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 13:00:35,952: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 77.79 GB free (used: 2.93 GB)
+[2025-12-08 13:00:35,952: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 13:00:35,953: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:35,953: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 13:00:35,954: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 13:00:35,954: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:35,954: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 13:00:35,954: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 13:00:35,954: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1]        Available memory: 77.79 GB
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1]        Usable memory: 72.79 GB
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1]        Max batch by memory: 207
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1]        Using batch_size=207 (GPUs: 1)
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 77.79 GB free
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/onboarding_es_02_Onboarding_Nuevo_Cliente_Corriente.wav...
+[2025-12-08 13:00:36,155: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 13:00:36,157: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:36,157: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 13:00:36,157: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:36,157: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 13:00:36,157: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Could not check input dtype: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 778, in get_speech_transcription
+    sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+                       ^^^^^^^
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] UnboundLocalError: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 13:00:36,158: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-08 13:00:36,187: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+[2025-12-08 13:00:36,195: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline configured with chunk_length_s=30 for long audio support
+[2025-12-08 13:00:36,195: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 13:00:36,195: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 15.10 seconds (0.25 minutes)
+[2025-12-08 13:00:36,195: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-08 13:00:36,239: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:36,241: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:36,241: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,241: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,241: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1] RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:36,242: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 13:00:36,497: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 80.70 GB free
+[2025-12-08 13:00:36,502: ERROR/ForkPoolWorker-1] Task tasks.process_audio[b151d4db-dc11-4a53-abb2-d7c092fce2db] raised unexpected: RuntimeError('Could not load libtorchcodec. Likely causes:\n          1. FFmpeg is not properly installed in your environment. We support\n             versions 4, 5, 6 and 7.\n          2. The PyTorch version (2.8.0+cu128) is not compatible with\n             this version of TorchCodec. Refer to the version compatibility\n             table:\n             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.\n          3. Another runtime dependency; see exceptions below.\n        The following exceptions were raised as we tried to load libtorchcodec:\n        \n[start of libtorchcodec loading traceback]\nFFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory\nFFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory\n[end of libtorchcodec loading traceback].')
+Traceback (most recent call last):
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
+    R = retval = fun(*args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
+    return self.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/tasks.py", line 185, in process_audio
+    text = get_speech_transcription(audio_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:36,515: WARNING/ForkPoolWorker-1] [TASKS] Starting audio processing...
+[2025-12-08 13:00:38,517: WARNING/ForkPoolWorker-1] [TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...
+[2025-12-08 13:00:38,517: WARNING/ForkPoolWorker-1] [TASKS] Diarization method: resemblyzer
+[2025-12-08 13:00:38,517: WARNING/ForkPoolWorker-1] [TASKS] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:38,517: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
+[2025-12-08 13:00:38,518: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:38,518: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 13:00:38,518: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 13:00:38,518: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
+[2025-12-08 13:00:38,522: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(232790,), sr=16000
+[2025-12-08 13:00:38,522: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 13:00:38,551: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 13:00:38,573: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 0.01 seconds.
+[2025-12-08 13:00:38,573: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 13:00:38,573: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 12 segments...
+[2025-12-08 13:00:38,642: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 12 embeddings
+[2025-12-08 13:00:38,642: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 6 speakers
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 6
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 13.47s
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 3.00s (22.3%)
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 4.50s (33.4%)
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 1.50s (11.1%)
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_04: 4.50s (33.4%)
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 3.00s (22.3%)
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_05: 1.50s (11.1%)
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [TASKS] Diarization completed: 6 speakers, 12 segments
+[2025-12-08 13:00:38,644: WARNING/ForkPoolWorker-1] [TASKS] Step 2: Transcribing audio with Whisper...
+[2025-12-08 13:00:40,644: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 13:00:40,645: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
+[2025-12-08 13:00:40,645: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-08 13:00:40,645: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-08 13:00:40,645: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-08 13:00:40,645: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 13:00:40,646: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:40,646: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav
+[2025-12-08 13:00:40,646: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 13:00:40,646: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 13:00:40,646: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 13:00:40,646: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 13:00:40,646: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 13:00:40,647: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 80.70 GB free
+[2025-12-08 13:00:40,647: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 13:00:40,647: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 13:00:40,647: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 13:00:40,647: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:40,647: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:40,647: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 13:00:40,648: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 13:00:40,648: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 13:00:40,648: WARNING/ForkPoolWorker-1]        Used: 12.38 GB (13.3%)
+[2025-12-08 13:00:40,648: WARNING/ForkPoolWorker-1]        Free: 80.70 GB
+[2025-12-08 13:00:40,648: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 13:00:40,648: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 13:00:40,649: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 13:00:40,832: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 13:00:40,832: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 13:00:40,832: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 13:00:40,832: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 13:00:40,832: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 13:00:40,832: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 13:00:40,832: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 13:00:41,432: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 13:00:41,432: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 13:00:41,432: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 13:00:41,439: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 13:00:41,439: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 13:00:41,439: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 13:00:41,439: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 13:00:41,440: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 77.79 GB free (used: 2.91 GB)
+[2025-12-08 13:00:41,440: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 13:00:41,442: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:41,442: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 13:00:41,442: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 13:00:41,442: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:41,442: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 13:00:41,442: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 13:00:41,442: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1]        Available memory: 77.79 GB
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1]        Usable memory: 72.79 GB
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1]        Max batch by memory: 207
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1]        Using batch_size=207 (GPUs: 1)
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 77.79 GB free
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/regulatory_es_02_Documentacion_Regulatoria_Fiscal.wav...
+[2025-12-08 13:00:41,661: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 13:00:41,663: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:41,663: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 13:00:41,663: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:41,663: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 13:00:41,663: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Could not check input dtype: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 778, in get_speech_transcription
+    sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+                       ^^^^^^^
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] UnboundLocalError: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 13:00:41,664: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-08 13:00:41,693: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+[2025-12-08 13:00:41,700: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline configured with chunk_length_s=30 for long audio support
+[2025-12-08 13:00:41,700: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 13:00:41,701: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 14.55 seconds (0.24 minutes)
+[2025-12-08 13:00:41,701: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-08 13:00:41,743: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:41,745: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1] RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:41,746: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 13:00:41,987: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 80.73 GB free
+[2025-12-08 13:00:41,991: ERROR/ForkPoolWorker-1] Task tasks.process_audio[2df5dd60-6afa-4837-a7ee-feaa3fb61efd] raised unexpected: RuntimeError('Could not load libtorchcodec. Likely causes:\n          1. FFmpeg is not properly installed in your environment. We support\n             versions 4, 5, 6 and 7.\n          2. The PyTorch version (2.8.0+cu128) is not compatible with\n             this version of TorchCodec. Refer to the version compatibility\n             table:\n             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.\n          3. Another runtime dependency; see exceptions below.\n        The following exceptions were raised as we tried to load libtorchcodec:\n        \n[start of libtorchcodec loading traceback]\nFFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory\nFFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory\n[end of libtorchcodec loading traceback].')
+Traceback (most recent call last):
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
+    R = retval = fun(*args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
+    return self.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/tasks.py", line 185, in process_audio
+    text = get_speech_transcription(audio_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:42,004: WARNING/ForkPoolWorker-1] [TASKS] Starting audio processing...
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [TASKS] Diarization method: resemblyzer
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [TASKS] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [DIARIZATION] Performing diarization on: /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_02_Transferencia_Cliente_Pago.wav
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [DIARIZATION] Using resemblyzer (COMPLETELY OFFLINE, no internet required)
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio file exists: True
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio...
+[2025-12-08 13:00:44,005: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading audio with torchaudio: /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_02_Transferencia_Cliente_Pago.wav
+[2025-12-08 13:00:44,006: WARNING/ForkPoolWorker-1] [DIARIZATION] Audio loaded: shape=(151552,), sr=16000
+[2025-12-08 13:00:44,007: WARNING/ForkPoolWorker-1] [DIARIZATION] Preprocessing audio for resemblyzer...
+[2025-12-08 13:00:44,024: WARNING/ForkPoolWorker-1] [DIARIZATION] Loading voice encoder (offline, no download required)...
+[2025-12-08 13:00:44,053: WARNING/ForkPoolWorker-1] Loaded the voice encoder model on cuda in 0.02 seconds.
+[2025-12-08 13:00:44,054: WARNING/ForkPoolWorker-1] [DIARIZATION] Segmenting audio into windows...
+[2025-12-08 13:00:44,054: WARNING/ForkPoolWorker-1] [DIARIZATION] Computing voice embeddings for 8 segments...
+[2025-12-08 13:00:44,100: WARNING/ForkPoolWorker-1] [DIARIZATION] Computed 8 embeddings
+[2025-12-08 13:00:44,100: WARNING/ForkPoolWorker-1] [DIARIZATION] Clustering embeddings to identify speakers...
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION] Identified 4 speakers
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION] Diarization complete:
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total speakers: 4
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION]   Total duration: 8.61s
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_01: 4.50s (52.3%)
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_02: 1.50s (17.4%)
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_03: 1.50s (17.4%)
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [DIARIZATION]   SPEAKER_00: 4.50s (52.3%)
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [TASKS] Diarization completed: 4 speakers, 8 segments
+[2025-12-08 13:00:44,101: WARNING/ForkPoolWorker-1] [TASKS] Step 2: Transcribing audio with Whisper...
+[2025-12-08 13:00:46,101: WARNING/ForkPoolWorker-1] [DEBUG] ===== STARTING get_speech_transcription =====
+[2025-12-08 13:00:46,102: WARNING/ForkPoolWorker-1] [DEBUG] Audio path: /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_02_Transferencia_Cliente_Pago.wav
+[2025-12-08 13:00:46,102: WARNING/ForkPoolWorker-1] [DEBUG] CUDA available: True
+[2025-12-08 13:00:46,102: WARNING/ForkPoolWorker-1] [DEBUG] CUDA device count: 1
+[2025-12-08 13:00:46,102: WARNING/ForkPoolWorker-1] [DEBUG] Current CUDA device: 0
+[2025-12-08 13:00:46,102: WARNING/ForkPoolWorker-1] [DEBUG] ===== CONFIGURATION =====
+[2025-12-08 13:00:46,102: WARNING/ForkPoolWorker-1] Loading model from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:46,103: WARNING/ForkPoolWorker-1] Processing audio file: /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_02_Transferencia_Cliente_Pago.wav
+[2025-12-08 13:00:46,103: WARNING/ForkPoolWorker-1] [DEBUG] Running device: cuda
+[2025-12-08 13:00:46,103: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype: torch.float16
+[2025-12-08 13:00:46,103: WARNING/ForkPoolWorker-1] [DEBUG] Torch dtype name: torch.float16
+[2025-12-08 13:00:46,103: WARNING/ForkPoolWorker-1] [DEBUG] Using float16 (half precision)
+[2025-12-08 13:00:46,103: WARNING/ForkPoolWorker-1] [DEBUG] =========================
+[2025-12-08 13:00:46,104: WARNING/ForkPoolWorker-1] [INFO] Memory before model load: 80.72 GB free
+[2025-12-08 13:00:46,104: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock START =====
+[2025-12-08 13:00:46,104: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype parameter: torch.float16
+[2025-12-08 13:00:46,104: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype type: <class 'torch.dtype'>
+[2025-12-08 13:00:46,104: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:46,104: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:46,104: WARNING/ForkPoolWorker-1] [DEBUG] running_device: cuda
+[2025-12-08 13:00:46,105: WARNING/ForkPoolWorker-1] [INFO] CUDA Memory Status:
+[2025-12-08 13:00:46,105: WARNING/ForkPoolWorker-1]        Total: 93.09 GB
+[2025-12-08 13:00:46,105: WARNING/ForkPoolWorker-1]        Used: 12.36 GB (13.3%)
+[2025-12-08 13:00:46,105: WARNING/ForkPoolWorker-1]        Free: 80.72 GB
+[2025-12-08 13:00:46,105: WARNING/ForkPoolWorker-1]        Required: 6.00 GB (model + processing + safety margin)
+[2025-12-08 13:00:46,105: WARNING/ForkPoolWorker-1] [DEBUG] Model path (resolved): /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:46,105: WARNING/ForkPoolWorker-1] [DEBUG] Path exists: True
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] Path is directory: True
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] Using local_files_only=True to force local loading
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] Acquired model loading lock
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] Attempting to load model with safetensors...
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] Loading from local path: /data/scr/transcriptions/models/openai/whisper-large-v3
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] Loading with torch_dtype: torch.float16
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float16: True
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype == torch.float32: False
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] torch_dtype is torch.half: True
+[2025-12-08 13:00:46,106: WARNING/ForkPoolWorker-1] [DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...
+[2025-12-08 13:00:46,277: WARNING/ForkPoolWorker-1] Model loaded successfully with safetensors
+[2025-12-08 13:00:46,277: WARNING/ForkPoolWorker-1] [DEBUG] Model loaded, checking dtype immediately after loading...
+[2025-12-08 13:00:46,277: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype immediately after loading: torch.float16
+[2025-12-08 13:00:46,277: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype name: torch.float16
+[2025-12-08 13:00:46,277: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is in float16/half precision
+[2025-12-08 13:00:46,277: WARNING/ForkPoolWorker-1] [INFO] CUDA available with 1 GPU(s)
+[2025-12-08 13:00:46,277: WARNING/ForkPoolWorker-1] [DEBUG] Moving model to device: cuda
+[2025-12-08 13:00:46,857: WARNING/ForkPoolWorker-1] [DEBUG] Model moved to device, checking dtype...
+[2025-12-08 13:00:46,857: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .to(device): torch.float16
+[2025-12-08 13:00:46,857: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to half()...
+[2025-12-08 13:00:46,864: WARNING/ForkPoolWorker-1] [DEBUG] First parameter dtype after .half(): torch.float16
+[2025-12-08 13:00:46,864: WARNING/ForkPoolWorker-1] [INFO] Model dtype verified: torch.float16
+[2025-12-08 13:00:46,864: WARNING/ForkPoolWorker-1] [DEBUG] ===== _load_model_with_lock END =====
+[2025-12-08 13:00:46,864: WARNING/ForkPoolWorker-1] Released model loading lock
+[2025-12-08 13:00:46,864: WARNING/ForkPoolWorker-1] [INFO] Memory after model load: 77.80 GB free (used: 2.92 GB)
+[2025-12-08 13:00:46,864: WARNING/ForkPoolWorker-1] [DEBUG] ===== MODEL DTYPE CHECK (AFTER LOADING) =====
+[2025-12-08 13:00:46,866: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:46,866: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter name): torch.float16
+[2025-12-08 13:00:46,866: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point parameters): {torch.float16}
+[2025-12-08 13:00:46,866: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:46,866: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype: torch.float16
+[2025-12-08 13:00:46,866: WARNING/ForkPoolWorker-1] [DEBUG] Expected torch_dtype name: torch.float16
+[2025-12-08 13:00:46,866: WARNING/ForkPoolWorker-1] [DEBUG] ============================================
+[2025-12-08 13:00:47,096: WARNING/ForkPoolWorker-1] [INFO] Created new feature_extractor with return_attention_mask=True (no deprecated return_token_timestamps)
+[2025-12-08 13:00:47,096: WARNING/ForkPoolWorker-1] [INFO] Using modern language='en' and task='transcribe' parameters (not deprecated)
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1] [INFO] Detected H100 GPU with 93.09 GB total memory
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1] [INFO] Memory-based batch_size calculation:
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1]        GPU Type: H100
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1]        Available memory: 77.80 GB
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1]        Usable memory: 72.80 GB
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1]        Max batch by memory: 208
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1]        Base batch: 256
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1]        Using batch_size=208 (GPUs: 1)
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1] [INFO] Memory before transcription: 77.80 GB free
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1] Transcribing /data/scr/transcriptions/data/converted_audio_recordings/transfers_es_02_Transferencia_Cliente_Pago.wav...
+[2025-12-08 13:00:47,097: WARNING/ForkPoolWorker-1] [DEBUG] ===== DTYPE CHECK BEFORE PIPELINE CREATION =====
+[2025-12-08 13:00:47,099: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (first parameter): torch.float16
+[2025-12-08 13:00:47,099: WARNING/ForkPoolWorker-1] [DEBUG] Model dtype (all floating point): {torch.float16}
+[2025-12-08 13:00:47,099: WARNING/ForkPoolWorker-1] [DEBUG] ✓ Model is using float16/half precision
+[2025-12-08 13:00:47,099: WARNING/ForkPoolWorker-1] [DEBUG] Checking input dtype from processor...
+[2025-12-08 13:00:47,099: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Could not check input dtype: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 778, in get_speech_transcription
+    sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
+                       ^^^^^^^
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] UnboundLocalError: cannot access local variable 'librosa' where it is not associated with a value
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] [DEBUG] ==========================================
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] [DEBUG] Creating pipeline with torch_dtype=torch.float16, device=cuda
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype before pipeline: torch.float16
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] [DEBUG] Final model dtype name: torch.float16
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] [DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] [DEBUG] Converting model to float32 to avoid RuntimeError
+[2025-12-08 13:00:47,100: WARNING/ForkPoolWorker-1] [DEBUG] This is a workaround for pipeline bug with float16 inputs
+[2025-12-08 13:00:47,135: WARNING/ForkPoolWorker-1] [DEBUG] Model converted to float32: torch.float32
+Device set to use cuda
+[2025-12-08 13:00:47,143: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline configured with chunk_length_s=30 for long audio support
+[2025-12-08 13:00:47,143: WARNING/ForkPoolWorker-1] [DEBUG] Pipeline created successfully with torch_dtype=torch.float32
+[2025-12-08 13:00:47,143: WARNING/ForkPoolWorker-1] [DEBUG] Audio duration: 9.47 seconds (0.16 minutes)
+[2025-12-08 13:00:47,144: WARNING/ForkPoolWorker-1] [DEBUG] Starting transcription with pipeline...
+[2025-12-08 13:00:47,186: WARNING/ForkPoolWorker-1] [ERROR] Error during transcription: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:47,187: WARNING/ForkPoolWorker-1] Traceback (most recent call last):
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1]   File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1] RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
+[2025-12-08 13:00:47,188: WARNING/ForkPoolWorker-1] [INFO] Cleaning up resources...
+[2025-12-08 13:00:47,490: WARNING/ForkPoolWorker-1] [INFO] Memory after cleanup: 80.71 GB free
+[2025-12-08 13:00:47,495: ERROR/ForkPoolWorker-1] Task tasks.process_audio[577d1c5d-10a8-4b29-8694-966ac818632f] raised unexpected: RuntimeError('Could not load libtorchcodec. Likely causes:\n          1. FFmpeg is not properly installed in your environment. We support\n             versions 4, 5, 6 and 7.\n          2. The PyTorch version (2.8.0+cu128) is not compatible with\n             this version of TorchCodec. Refer to the version compatibility\n             table:\n             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.\n          3. Another runtime dependency; see exceptions below.\n        The following exceptions were raised as we tried to load libtorchcodec:\n        \n[start of libtorchcodec loading traceback]\nFFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory\nFFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory\nFFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory\n[end of libtorchcodec loading traceback].')
+Traceback (most recent call last):
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 479, in trace_task
+    R = retval = fun(*args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/celery/app/trace.py", line 779, in __protected_call__
+    return self.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/tasks.py", line 185, in process_audio
+    text = get_speech_transcription(audio_path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/speech.py", line 903, in get_speech_transcription
+    result = speech_pipeline(audio_path, return_timestamps=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 275, in __call__
+    return super().__call__(inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/base.py", line 1459, in __call__
+    return next(
+           ^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 126, in __next__
+    item = next(self.iterator)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 271, in __next__
+    processed = self.infer(next(self.iterator), **self.params)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 734, in __next__
+    data = self._next_data()
+           ^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/dataloader.py", line 790, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torch/utils/data/_utils/fetch.py", line 33, in fetch
+    data.append(next(self.dataset_iter))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/pt_utils.py", line 188, in __next__
+    processed = next(self.subiterator)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/transformers/pipelines/automatic_speech_recognition.py", line 381, in preprocess
+    import torchcodec
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/__init__.py", line 10, in <module>
+    from . import decoders, samplers  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/decoders/__init__.py", line 7, in <module>
+    from .._core import AudioStreamMetadata, VideoStreamMetadata
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/__init__.py", line 8, in <module>
+    from ._metadata import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/_metadata.py", line 16, in <module>
+    from torchcodec._core.ops import (
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 84, in <module>
+    load_torchcodec_shared_libraries()
+  File "/data/scr/transcriptions/.venv/lib64/python3.12/site-packages/torchcodec/_core/ops.py", line 69, in load_torchcodec_shared_libraries
+    raise RuntimeError(
+RuntimeError: Could not load libtorchcodec. Likely causes:
+          1. FFmpeg is not properly installed in your environment. We support
+             versions 4, 5, 6 and 7.
+          2. The PyTorch version (2.8.0+cu128) is not compatible with
+             this version of TorchCodec. Refer to the version compatibility
+             table:
+             https://github.com/pytorch/torchcodec?tab=readme-ov-file#installing-torchcodec.
+          3. Another runtime dependency; see exceptions below.
+        The following exceptions were raised as we tried to load libtorchcodec:
+        
+[start of libtorchcodec loading traceback]
+FFmpeg version 7: libavutil.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 6: libavutil.so.58: cannot open shared object file: No such file or directory
+FFmpeg version 5: libavdevice.so.59: cannot open shared object file: No such file or directory
+FFmpeg version 4: libavutil.so.56: cannot open shared object file: No such file or directory
+[end of libtorchcodec loading traceback].
