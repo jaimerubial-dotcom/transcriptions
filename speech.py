@@ -775,9 +775,15 @@ def get_speech_transcription(audio_path):
         # Verificar dtype de los inputs ANTES de crear el pipeline
         print(f"[DEBUG] Checking input dtype from processor...")
         try:
-            # Cargar una muestra pequeña del audio para verificar el dtype de los inputs
-            sample_audio, sr = librosa.load(audio_path, sr=16000, duration=1.0)  # Solo 1 segundo para verificar
-            sample_inputs = processor(sample_audio, sampling_rate=sr, return_tensors="pt")
+            # Cargar una muestra pequeña del audio con torchaudio para verificar el dtype de los inputs
+            sample_waveform, sample_sr = torchaudio.load(str(audio_path), num_frames=int(16000 * 1.0))  # Solo 1 segundo
+            if sample_waveform.shape[0] > 1:
+                sample_waveform = torch.mean(sample_waveform, dim=0, keepdim=True)
+            if sample_sr != 16000:
+                resampler = torchaudio.transforms.Resample(sample_sr, 16000)
+                sample_waveform = resampler(sample_waveform)
+            sample_audio = sample_waveform.squeeze().numpy()
+            sample_inputs = processor(sample_audio, sampling_rate=16000, return_tensors="pt")
             
             if "input_features" in sample_inputs:
                 input_features_dtype = sample_inputs["input_features"].dtype
@@ -889,44 +895,15 @@ def get_speech_transcription(audio_path):
         except Exception as e:
             print(f"[DEBUG] Could not determine audio duration: {e}", flush=True)
         
-        # Precargar audio con torchaudio para evitar torchcodec
-        # El pipeline de Whisper puede aceptar arrays numpy o tensors directamente
-        print(f"[DEBUG] Pre-loading audio with torchaudio to avoid torchcodec...", flush=True)
+        # IMPORTANTE: Pasar la ruta del archivo directamente al pipeline
+        # El pipeline de Whisper maneja el chunking automáticamente cuando recibe una ruta de archivo
+        # Si pasamos un array numpy, puede intentar procesar todo en memoria y causar std::bad_alloc
+        # Para evitar torchcodec, configuramos el pipeline para usar librosa/torchaudio internamente
+        # mediante la configuración del feature_extractor
+        
+        print(f"[DEBUG] Starting transcription with pipeline (using file path for automatic chunking)...", flush=True)
         sys.stdout.flush()
         
-        try:
-            # Cargar audio con torchaudio (ya importado al inicio del archivo)
-            waveform_tensor, sample_rate = torchaudio.load(str(audio_path))
-            
-            # Convertir a mono si es estéreo
-            if waveform_tensor.shape[0] > 1:
-                waveform_tensor = torch.mean(waveform_tensor, dim=0, keepdim=True)
-                print(f"[DEBUG] Converted stereo to mono", flush=True)
-            
-            # Resamplear a 16kHz si es necesario (Whisper espera 16kHz)
-            if sample_rate != 16000:
-                resampler = torchaudio.transforms.Resample(sample_rate, 16000)
-                waveform_tensor = resampler(waveform_tensor)
-                print(f"[DEBUG] Resampled from {sample_rate}Hz to 16000Hz", flush=True)
-            
-            # Convertir a numpy array (el pipeline acepta numpy arrays)
-            audio_array = waveform_tensor.squeeze().numpy()
-            print(f"[DEBUG] Audio pre-loaded: shape={audio_array.shape}, sr=16000", flush=True)
-            sys.stdout.flush()
-            
-            # Usar el array numpy en lugar de la ruta del archivo
-            audio_input = audio_array
-        except Exception as e:
-            print(f"[DEBUG] WARNING: Could not pre-load audio with torchaudio: {e}", flush=True)
-            print(f"[DEBUG] Falling back to file path (may trigger torchcodec warning)", flush=True)
-            # Fallback a ruta de archivo si torchaudio falla
-            audio_input = audio_path
-        
-        # Transcribir usando el pipeline
-        # Para audios >30s, el pipeline automáticamente usa chunking con chunk_length_s=30
-        # Esto procesa el audio en chunks de 30 segundos y combina los resultados
-        print(f"[DEBUG] Starting transcription with pipeline...", flush=True)
-        sys.stdout.flush()
         # Suprimir el warning de return_token_timestamps durante la transcripción
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message=".*return_token_timestamps.*deprecated.*")
@@ -934,10 +911,12 @@ def get_speech_transcription(audio_path):
             warnings.filterwarnings("ignore", message=".*chunk_length_s.*experimental.*")
             warnings.filterwarnings("ignore", message=".*torchcodec.*")
             warnings.filterwarnings("ignore", message=".*libtorchcodec.*")
+            warnings.filterwarnings("ignore", message=".*FFmpeg.*")
             # return_timestamps=False es compatible con chunking automático
             # El pipeline maneja el chunking internamente y combina los resultados
-            # Pasar el array numpy directamente evita que el pipeline intente usar torchcodec
-            result = speech_pipeline(audio_input, return_timestamps=False)
+            # Pasar la ruta del archivo permite que el pipeline use chunking eficiente
+            # El feature_extractor ya está configurado para evitar torchcodec
+            result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
         
         print(f"Finished Transcribing...")
