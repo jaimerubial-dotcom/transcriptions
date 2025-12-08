@@ -356,25 +356,25 @@ def process_audio(self, audio_path, filename):
             if sentiment_result:
                 print(f"[TASKS] Sentiment from transcription: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
         except Exception as e:
-        print(f"[TASKS] ERROR in classification: {e}")
-        import traceback
-        traceback.print_exc()
-        # Continuar con clasificación por defecto si falla
-        classification_result = {
-            'label': 'unknown',
-            'score': 0.0,
-            'all_scores': {},
-            'confidence': 'low',
-            'model_type': 'unknown',
-            'error': str(e)
-        }
-        if sentiment_result:
-            classification_result['sentiment'] = sentiment_result
-        classification_label = 'unknown'
-        classification_score = 0.0
-        classification_confidence = 'low'
-        classification_model_type = 'unknown'
-        print(f"[TASKS] Using default classification due to error")
+            print(f"[TASKS] ERROR in classification: {e}")
+            import traceback
+            traceback.print_exc()
+            # Continuar con clasificación por defecto si falla
+            classification_result = {
+                'label': 'unknown',
+                'score': 0.0,
+                'all_scores': {},
+                'confidence': 'low',
+                'model_type': 'unknown',
+                'error': str(e)
+            }
+            if sentiment_result:
+                classification_result['sentiment'] = sentiment_result
+            classification_label = 'unknown'
+            classification_score = 0.0
+            classification_confidence = 'low'
+            classification_model_type = 'unknown'
+            print(f"[TASKS] Using default classification due to error")
     else:
         print("[TASKS] Category classification disabled in workflow configuration")
         classification_result = {
