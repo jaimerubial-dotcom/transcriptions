@@ -568,14 +568,8 @@ class Config:
     
     @property
     def diarization_method(self) -> str:
-        """Método de diarización a usar (resemblyzer, nemo)"""
+        """Método de diarización a usar (solo resemblyzer está soportado)"""
         return self._config.get('diarization', {}).get('method', 'resemblyzer')
-    
-    @property
-    def diarization_nemo_model_path(self) -> Optional[str]:
-        """Ruta local al modelo NeMo (opcional, si es None se descarga automáticamente)"""
-        path = self._config.get('diarization', {}).get('nemo_model_path')
-        return path if path else None
     
     @property
     def use_diarization(self) -> bool:

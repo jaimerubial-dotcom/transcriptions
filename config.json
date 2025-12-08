@@ -159,13 +159,10 @@
     }
   },
   "diarization": {
-    "_comment": "Configuración de diarización de hablantes. Métodos disponibles: 'resemblyzer' (offline, modelos incluidos) o 'nemo' (requiere descarga inicial de modelos, luego offline)",
+    "_comment": "Configuración de diarización de hablantes. Solo 'resemblyzer' está soportado (completamente offline, modelos incluidos en el paquete).",
     "method": "resemblyzer",
     "enabled": true,
-    "nemo_model_path": null,
-    "_note_resemblyzer": "resemblyzer: Completamente offline, modelos incluidos en el paquete. No requiere descarga.",
-    "_note_nemo": "nemo: Requiere descarga inicial de modelos (nvidia/speakerverification_en_titanet_large). Después funciona offline. Especifica nemo_model_path si tienes modelos locales.",
-    "_note_models": "Para NeMo: Los modelos se descargan automáticamente la primera vez. Para usar modelos locales, especifica nemo_model_path con la ruta al directorio del modelo."
+    "_note_resemblyzer": "resemblyzer: Completamente offline, modelos incluidos en el paquete. No requiere descarga ni conexión a internet."
   },
   "workflow": {
     "_comment": "Configuración del workflow de procesamiento de audio. Puedes habilitar/deshabilitar cada paso individualmente para experimentar con diferentes combinaciones.",

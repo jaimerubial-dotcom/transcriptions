@@ -328,16 +328,23 @@ def _load_model_with_lock(torch_dtype, running_device):
             print(f"[DEBUG] torch_dtype is torch.half: {torch_dtype is torch.half}", flush=True)
             sys.stdout.flush()
             # IMPORTANTE: Asegurar que Hugging Face reconozca esto como una ruta local
-            # Usar torch_dtype (parámetro correcto para from_pretrained)
+            # Cargar el modelo primero sin torch_dtype para evitar problemas con versiones antiguas de transformers
+            # Luego convertirlo manualmente al dtype deseado
             print(f"[DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...", flush=True)
             sys.stdout.flush()
             model = AutoModelForSpeechSeq2Seq.from_pretrained(
                 model_path_str,  # Ruta absoluta como string
-                torch_dtype=torch_dtype,  # Usar torch_dtype (parámetro correcto)
                 low_cpu_mem_usage=True,
                 use_safetensors=True,  # Usar safetensors por defecto
                 local_files_only=True  # CRITICO: Forzar que use solo archivos locales
             )
+            # Convertir el modelo al dtype deseado después de cargarlo
+            if running_device == "cuda" and torch_dtype == torch.float16:
+                print(f"[DEBUG] Converting model to float16 after loading...", flush=True)
+                model = model.half()
+            elif torch_dtype == torch.float32:
+                print(f"[DEBUG] Converting model to float32 after loading...", flush=True)
+                model = model.float()
             print("Model loaded successfully with safetensors", flush=True)
             sys.stdout.flush()
             print(f"[DEBUG] Model loaded, checking dtype immediately after loading...", flush=True)
@@ -367,11 +374,17 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[DEBUG] Calling AutoModelForSpeechSeq2Seq.from_pretrained...")
                     model = AutoModelForSpeechSeq2Seq.from_pretrained(
                         model_path_str,  # Ruta absoluta como string
-                        torch_dtype=torch_dtype,  # Usar torch_dtype (parámetro correcto)
                         low_cpu_mem_usage=True,
                         use_safetensors=False,  # Fallback a pytorch_model.bin
                         local_files_only=True  # CRITICO: Forzar que use solo archivos locales
                     )
+                    # Convertir el modelo al dtype deseado después de cargarlo
+                    if running_device == "cuda" and torch_dtype == torch.float16:
+                        print(f"[DEBUG] Converting model to float16 after loading (fallback)...", flush=True)
+                        model = model.half()
+                    elif torch_dtype == torch.float32:
+                        print(f"[DEBUG] Converting model to float32 after loading (fallback)...", flush=True)
+                        model = model.float()
                     print("Model loaded successfully with pytorch_model.bin")
                     print(f"[DEBUG] Model loaded, checking dtype immediately after loading...")
                     if model is not None:
@@ -487,7 +500,16 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[WARNING] accelerate not available. Using single GPU.")
                     print(f"[INFO] Install accelerate for multi-GPU support: pip install accelerate")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    model = model.to(running_device)
+                    # Mover modelo a dispositivo de forma segura para procesos forkeados
+                    try:
+                        model = model.to(running_device)
+                    except RuntimeError as e:
+                        if "forked subprocess" in str(e) or "re-initialize" in str(e):
+                            print(f"[DEBUG] WARNING: Cannot move model to CUDA in forked process, will use CPU")
+                            running_device = "cpu"
+                            model = model.to(running_device)
+                        else:
+                            raise
                     # Asegurar dtype después de mover al dispositivo
                     if torch_dtype == torch.float16:
                         model = model.half()
@@ -496,7 +518,16 @@ def _load_model_with_lock(torch_dtype, running_device):
                     print(f"[WARNING] Could not use device_map: {e}")
                     print(f"[INFO] Falling back to single GPU (GPU 0)")
                     print(f"[INFO] With H100 (94GB), single GPU can handle very large batches")
-                    model = model.to(running_device)
+                    # Mover modelo a dispositivo de forma segura para procesos forkeados
+                    try:
+                        model = model.to(running_device)
+                    except RuntimeError as e:
+                        if "forked subprocess" in str(e) or "re-initialize" in str(e):
+                            print(f"[DEBUG] WARNING: Cannot move model to CUDA in forked process, will use CPU")
+                            running_device = "cpu"
+                            model = model.to(running_device)
+                        else:
+                            raise
                     # Asegurar dtype después de mover al dispositivo
                     if torch_dtype == torch.float16:
                         model = model.half()
@@ -504,7 +535,16 @@ def _load_model_with_lock(torch_dtype, running_device):
             else:
                 # Solo una GPU, usar normalmente
                 print(f"[DEBUG] Moving model to device: {running_device}")
-                model = model.to(running_device)
+                # Mover modelo a dispositivo de forma segura para procesos forkeados
+                try:
+                    model = model.to(running_device)
+                except RuntimeError as e:
+                    if "forked subprocess" in str(e) or "re-initialize" in str(e):
+                        print(f"[DEBUG] WARNING: Cannot move model to CUDA in forked process, will use CPU")
+                        running_device = "cpu"
+                        model = model.to(running_device)
+                    else:
+                        raise
                 print(f"[DEBUG] Model moved to device, checking dtype...")
                 first_param_after_move = next(model.parameters(), None)
                 if first_param_after_move is not None:

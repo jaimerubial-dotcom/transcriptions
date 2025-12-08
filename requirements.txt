@@ -18,5 +18,3 @@ soundfile
 resemblyzer
 scipy
 scikit-learn
-nemo_toolkit[all]
-pyyaml
