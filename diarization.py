@@ -297,8 +297,8 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
     """
     Alinea la transcripción con los segmentos de diarización.
     
-    Esta es una versión simplificada. Para mejor alineación, se necesitarían
-    timestamps de la transcripción de Whisper.
+    Divide la transcripción proporcionalmente entre los segmentos basándose
+    en la duración de cada segmento.
     
     Args:
         transcription_text: Texto de la transcripción
@@ -307,19 +307,70 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
     Returns:
         Lista de segmentos alineados con texto
     """
-    if not diarization_result:
+    if not diarization_result or not transcription_text:
         return []
     
-    # Versión simplificada: dividir transcripción por segmentos de tiempo
-    # En una implementación completa, se usarían los timestamps de Whisper
-    aligned_segments = []
+    segments = diarization_result.get('segments', [])
+    if not segments:
+        return []
     
-    for segment in diarization_result.get('segments', []):
+    # Calcular duración total
+    total_duration = diarization_result.get('total_duration', 0.0)
+    if total_duration <= 0:
+        # Calcular desde los segmentos
+        if segments:
+            total_duration = max(seg.get('end', 0.0) for seg in segments)
+    
+    if total_duration <= 0:
+        # Si no hay duración, distribuir equitativamente
+        words = transcription_text.split()
+        words_per_segment = len(words) // len(segments) if segments else 0
+        aligned_segments = []
+        word_idx = 0
+        
+        for i, segment in enumerate(segments):
+            # Último segmento toma las palabras restantes
+            if i == len(segments) - 1:
+                segment_words = words[word_idx:]
+            else:
+                segment_words = words[word_idx:word_idx + words_per_segment]
+                word_idx += words_per_segment
+            
+            aligned_segments.append({
+                'start': segment.get('start', 0.0),
+                'end': segment.get('end', 0.0),
+                'speaker': segment.get('speaker', 'UNKNOWN'),
+                'text': ' '.join(segment_words) if segment_words else ''
+            })
+        
+        return aligned_segments
+    
+    # Dividir transcripción proporcionalmente por duración
+    words = transcription_text.split()
+    total_words = len(words)
+    aligned_segments = []
+    word_idx = 0
+    
+    for i, segment in enumerate(segments):
+        start_time = segment.get('start', 0.0)
+        end_time = segment.get('end', 0.0)
+        duration = end_time - start_time
+        
+        # Calcular proporción de palabras para este segmento
+        if i == len(segments) - 1:
+            # Último segmento toma las palabras restantes
+            segment_words = words[word_idx:]
+        else:
+            proportion = duration / total_duration if total_duration > 0 else 1.0 / len(segments)
+            num_words = max(1, int(total_words * proportion))
+            segment_words = words[word_idx:word_idx + num_words]
+            word_idx += num_words
+        
         aligned_segments.append({
-            'start': segment['start'],
-            'end': segment['end'],
-            'speaker': segment['speaker'],
-            'text': ''  # Se llenaría con el texto correspondiente usando timestamps
+            'start': start_time,
+            'end': end_time,
+            'speaker': segment.get('speaker', 'UNKNOWN'),
+            'text': ' '.join(segment_words) if segment_words else ''
         })
     
     return aligned_segments
