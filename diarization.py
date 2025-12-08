@@ -414,12 +414,14 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
     return aligned_segments
 
 
-def get_diarization_summary(diarization_result: Dict) -> str:
+def get_diarization_summary(diarization_result: Dict, *args, **kwargs) -> str:
     """
     Genera un resumen legible de la diarización.
     
     Args:
         diarization_result: Resultado de perform_diarization
+        *args: Argumentos adicionales opcionales (ignorados para compatibilidad)
+        **kwargs: Argumentos keyword adicionales opcionales (ignorados para compatibilidad)
     
     Returns:
         String con resumen de la diarización
