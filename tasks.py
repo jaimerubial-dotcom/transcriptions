@@ -339,23 +339,23 @@ def process_audio(self, audio_path, filename):
             
             # Clasificar el summary (no la transcripción completa)
             classification_result = classify_zero_shot(minutes_of_meeting)
-        
-        # Si el resultado incluye información de FinBERT, reemplazarla con nuestro sentimiento
-        if sentiment_result:
-            classification_result['sentiment'] = sentiment_result
-            classification_result['model_type'] = 'hybrid_sentiment_from_transcription_zero-shot_from_summary'
-        else:
-            classification_result['model_type'] = 'zero-shot_from_summary'
-        
-        classification_label = classification_result.get('label', 'unknown')
-        classification_score = classification_result.get('score', 0.0)
-        classification_confidence = classification_result.get('confidence', 'low')
-        classification_model_type = classification_result.get('model_type', 'zero-shot')
-        
-        print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f}, model: {classification_model_type})")
-        if sentiment_result:
-            print(f"[TASKS] Sentiment from transcription: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
-    except Exception as e:
+            
+            # Si el resultado incluye información de FinBERT, reemplazarla con nuestro sentimiento
+            if sentiment_result:
+                classification_result['sentiment'] = sentiment_result
+                classification_result['model_type'] = 'hybrid_sentiment_from_transcription_zero-shot_from_summary'
+            else:
+                classification_result['model_type'] = 'zero-shot_from_summary'
+            
+            classification_label = classification_result.get('label', 'unknown')
+            classification_score = classification_result.get('score', 0.0)
+            classification_confidence = classification_result.get('confidence', 'low')
+            classification_model_type = classification_result.get('model_type', 'zero-shot')
+            
+            print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f}, model: {classification_model_type})")
+            if sentiment_result:
+                print(f"[TASKS] Sentiment from transcription: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
+        except Exception as e:
         print(f"[TASKS] ERROR in classification: {e}")
         import traceback
         traceback.print_exc()
