@@ -83,7 +83,16 @@ def get_cuda_memory_info():
     if not torch.cuda.is_available():
         return None
     
-    device = torch.cuda.current_device()
+    # Obtener dispositivo actual de forma segura para procesos forkeados
+    try:
+        device = torch.cuda.current_device()
+    except RuntimeError as e:
+        if "forked subprocess" in str(e):
+            # En procesos forkeados, usar dispositivo 0 por defecto
+            device = 0
+        else:
+            raise
+    
     total_memory = torch.cuda.get_device_properties(device).total_memory / (1024**3)  # GB
     allocated_memory = torch.cuda.memory_allocated(device) / (1024**3)  # GB
     reserved_memory = torch.cuda.memory_reserved(device) / (1024**3)  # GB
@@ -518,8 +527,20 @@ def get_speech_transcription(audio_path):
     print(f"[DEBUG] Audio path: {audio_path}", flush=True)
     print(f"[DEBUG] CUDA available: {torch.cuda.is_available()}", flush=True)
     if torch.cuda.is_available():
-        print(f"[DEBUG] CUDA device count: {torch.cuda.device_count()}", flush=True)
-        print(f"[DEBUG] Current CUDA device: {torch.cuda.current_device()}", flush=True)
+        try:
+            print(f"[DEBUG] CUDA device count: {torch.cuda.device_count()}", flush=True)
+            # Evitar current_device() en procesos forkeados - puede causar RuntimeError
+            # Solo intentar obtener el dispositivo actual si no estamos en un proceso forkeado
+            try:
+                current_device = torch.cuda.current_device()
+                print(f"[DEBUG] Current CUDA device: {current_device}", flush=True)
+            except RuntimeError as e:
+                if "forked subprocess" in str(e):
+                    print(f"[DEBUG] Current CUDA device: (cannot query in forked process, will use default)", flush=True)
+                else:
+                    raise
+        except Exception as e:
+            print(f"[DEBUG] WARNING: Could not query CUDA info: {e}", flush=True)
     sys.stdout.flush()
     
     # Verificar que el archivo existe
