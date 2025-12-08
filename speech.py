@@ -836,15 +836,19 @@ def get_speech_transcription(audio_path):
         
         # WORKAROUND: El pipeline tiene un bug conocido donde no convierte inputs a float16
         # cuando llama a model.generate() internamente. La solución más segura es usar float32
-        # Con H100 de 94GB, float32 no debería ser un problema de memoria
+        # IMPORTANTE: Cuando convertimos a float32, el modelo ocupa el DOBLE de memoria
+        # Necesitamos reducir el batch_size significativamente para evitar std::bad_alloc
         if final_model_dtype == torch.float16 or final_model_dtype == torch.half:
             print(f"[DEBUG] ⚠ Model is in float16 - pipeline has known bug with input dtype conversion", flush=True)
             print(f"[DEBUG] Converting model to float32 to avoid RuntimeError", flush=True)
-            print(f"[DEBUG] This is a workaround for pipeline bug with float16 inputs", flush=True)
+            print(f"[DEBUG] WARNING: float32 uses 2x memory, reducing batch_size significantly", flush=True)
             model = model.float()
             torch_dtype = torch.float32
             final_model_dtype_after = next(model.parameters()).dtype
+            # Reducir batch_size a 1/4 cuando usamos float32 (modelo 2x + margen de seguridad)
+            batch_size = max(1, batch_size // 4)
             print(f"[DEBUG] Model converted to float32: {final_model_dtype_after}", flush=True)
+            print(f"[DEBUG] Batch size reduced to {batch_size} due to float32 memory usage", flush=True)
             sys.stdout.flush()
         
         # Configurar generate_kwargs usando el método moderno (sin forced_decoder_ids deprecated)
@@ -868,14 +872,24 @@ def get_speech_transcription(audio_path):
             # Esto mantiene la calidad sin perder información
             chunk_length_s = 30  # 30 segundos por chunk (límite de Whisper)
             
+            # IMPORTANTE: Para evitar std::bad_alloc, usar batch_size conservador
+            # El batch_size ya fue ajustado arriba si el modelo está en float32
+            # Asegurar que nunca sea demasiado grande para evitar problemas de memoria
+            safe_batch_size = min(batch_size, 8)  # Máximo 8 para evitar problemas de memoria
+            if torch_dtype == torch.float32:
+                safe_batch_size = min(batch_size, 4)  # Máximo 4 para float32 (más conservador)
+                print(f"[DEBUG] Using conservative batch_size={safe_batch_size} for float32 model", flush=True)
+            else:
+                print(f"[DEBUG] Using batch_size={safe_batch_size} for float16 model", flush=True)
+            
             speech_pipeline = pipeline(
                 "automatic-speech-recognition",
-                model=model,  # Modelo ya cargado (ahora en float32)
+                model=model,  # Modelo ya cargado (puede estar en float32)
                 tokenizer=processor.tokenizer,
                 feature_extractor=processor.feature_extractor,
                 max_new_tokens=444,  # Reducido de 448 a 444 para dejar espacio para tokens especiales (4 tokens)
                 chunk_length_s=chunk_length_s,  # Chunking automático para audios largos
-                batch_size=batch_size,
+                batch_size=safe_batch_size,  # Usar batch_size seguro y conservador
                 device=running_device,
                 dtype=torch_dtype,  # Usar dtype en lugar de torch_dtype (deprecated)
                 generate_kwargs=generate_kwargs,
@@ -895,13 +909,11 @@ def get_speech_transcription(audio_path):
         except Exception as e:
             print(f"[DEBUG] Could not determine audio duration: {e}", flush=True)
         
-        # IMPORTANTE: Pasar la ruta del archivo directamente al pipeline
-        # El pipeline de Whisper maneja el chunking automáticamente cuando recibe una ruta de archivo
-        # Si pasamos un array numpy, puede intentar procesar todo en memoria y causar std::bad_alloc
-        # Para evitar torchcodec, configuramos el pipeline para usar librosa/torchaudio internamente
-        # mediante la configuración del feature_extractor
+        # IMPORTANTE: El pipeline puede tener problemas de memoria incluso con chunk_length_s
+        # La solución más segura es usar la ruta del archivo directamente y confiar en el chunking
+        # del pipeline, pero con batch_size muy conservador para evitar std::bad_alloc
         
-        print(f"[DEBUG] Starting transcription with pipeline (using file path for automatic chunking)...", flush=True)
+        print(f"[DEBUG] Starting transcription with pipeline (using file path with conservative settings)...", flush=True)
         sys.stdout.flush()
         
         # Suprimir el warning de return_token_timestamps durante la transcripción
@@ -914,8 +926,8 @@ def get_speech_transcription(audio_path):
             warnings.filterwarnings("ignore", message=".*FFmpeg.*")
             # return_timestamps=False es compatible con chunking automático
             # El pipeline maneja el chunking internamente y combina los resultados
-            # Pasar la ruta del archivo permite que el pipeline use chunking eficiente
-            # El feature_extractor ya está configurado para evitar torchcodec
+            # Usar la ruta del archivo permite que el pipeline use chunking eficiente
+            # con chunk_length_s=30 configurado arriba
             result = speech_pipeline(audio_path, return_timestamps=False)
         text = result['text']
         
