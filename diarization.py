@@ -308,6 +308,9 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
         Lista de segmentos alineados con texto
     """
     if not diarization_result or not transcription_text:
+        print(f"[DIARIZATION] WARNING: align_transcription_with_diarization called with empty data")
+        print(f"[DIARIZATION]   diarization_result: {diarization_result is not None}")
+        print(f"[DIARIZATION]   transcription_text length: {len(transcription_text) if transcription_text else 0}")
         return []
     
     segments = diarization_result.get('segments', [])
@@ -348,6 +351,8 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
     # Dividir transcripción proporcionalmente por duración
     words = transcription_text.split()
     total_words = len(words)
+    print(f"[DIARIZATION] Aligning transcription: {total_words} words across {len(segments)} segments")
+    print(f"[DIARIZATION] Total duration: {total_duration}s")
     aligned_segments = []
     word_idx = 0
     
@@ -366,13 +371,16 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
             segment_words = words[word_idx:word_idx + num_words]
             word_idx += num_words
         
+        segment_text = ' '.join(segment_words) if segment_words else ''
         aligned_segments.append({
             'start': start_time,
             'end': end_time,
             'speaker': segment.get('speaker', 'UNKNOWN'),
-            'text': ' '.join(segment_words) if segment_words else ''
+            'text': segment_text
         })
+        print(f"[DIARIZATION] Segment {i+1}/{len(segments)}: {segment.get('speaker', 'UNKNOWN')} - {len(segment_words)} words - '{segment_text[:50]}...'")
     
+    print(f"[DIARIZATION] Alignment complete: {len(aligned_segments)} segments with text")
     return aligned_segments
 
 

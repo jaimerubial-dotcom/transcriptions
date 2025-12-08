@@ -605,7 +605,22 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
             
             markdown_content += diarized_section
         
-        markdown_content += """
+        # Asegurar que summary, recommendations y priority_items sean strings
+        if summary is None:
+            summary = "[No summary generated]"
+        if recommendations is None:
+            recommendations = "[No recommendations generated]"
+        if priority_items is None:
+            priority_items = "[No priority items generated]"
+        
+        if not isinstance(summary, str):
+            summary = str(summary)
+        if not isinstance(recommendations, str):
+            recommendations = str(recommendations)
+        if not isinstance(priority_items, str):
+            priority_items = str(priority_items)
+        
+        markdown_content += f"""
 ---
 
 ## Summary
