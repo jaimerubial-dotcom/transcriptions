@@ -37,6 +37,11 @@ from workflow_utils import (
     validate_diarization, validate_classification_result, retry_on_failure,
     save_checkpoint, load_checkpoint, clear_memory_cache
 )
+from quality_improvements import (
+    improve_transcription_quality, validate_and_improve_diarization,
+    validate_summary_quality, validate_recommendations_quality,
+    improve_entity_extraction_quality, validate_classification_quality
+)
 
 # Importar FinBERT si está disponible (para uso en tasks.py)
 try:
@@ -186,7 +191,7 @@ def process_audio(self, audio_path, filename):
             diarization_result = perform_diarization(audio_path)
             
             if diarization_result:
-                # MEJORA: Validar diarización
+                # MEJORA: Validar y mejorar diarización
                 is_valid, msg, details = validate_diarization(diarization_result)
                 if not is_valid:
                     print(f"[TASKS] WARNING: Diarization validation failed: {msg}")
@@ -194,6 +199,19 @@ def process_audio(self, audio_path, filename):
                     # Continuar pero con advertencia
                 else:
                     print(f"[TASKS] Diarization validated: {msg}")
+                
+                # MEJORA DE CALIDAD: Mejorar diarización
+                print("[TASKS] Improving diarization quality...")
+                try:
+                    diarization_result, quality_improvements = validate_and_improve_diarization(diarization_result, text)
+                    if quality_improvements.get('improvements'):
+                        print(f"[TASKS] Diarization quality improvements applied: {quality_improvements.get('improvements')}")
+                        print(f"[TASKS] Segments removed: {quality_improvements.get('segments_removed', 0)}")
+                    else:
+                        print("[TASKS] No diarization quality improvements needed")
+                except Exception as e:
+                    print(f"[TASKS] WARNING: Error improving diarization quality: {e}")
+                    # Continuar con diarización original
                 
                 print(f"[TASKS] Diarization completed: {diarization_result.get('total_speakers', 0)} speakers, {len(diarization_result.get('segments', []))} segments")
                 
@@ -273,6 +291,19 @@ def process_audio(self, audio_path, filename):
         print(f"[TASKS] Transcription validated: {msg}")
         print(f"[TASKS] Transcription details: {details}")
     
+    # MEJORA DE CALIDAD: Post-procesamiento de transcripción
+    print("[TASKS] Improving transcription quality...")
+    try:
+        text, quality_improvements = improve_transcription_quality(text)
+        if quality_improvements.get('improvements'):
+            print(f"[TASKS] Transcription quality improvements applied: {quality_improvements.get('improvements')}")
+            print(f"[TASKS] Characters removed: {quality_improvements.get('characters_removed', 0)}")
+        else:
+            print("[TASKS] No transcription quality improvements needed")
+    except Exception as e:
+        print(f"[TASKS] WARNING: Error improving transcription quality: {e}")
+        # Continuar con transcripción original
+    
     metrics.end_step('transcription')
     clear_memory_cache()
     
@@ -341,6 +372,18 @@ def process_audio(self, audio_path, filename):
             )
             
             if entities_result:
+                # MEJORA DE CALIDAD: Mejorar extracción de entidades
+                print("[TASKS] Improving entity extraction quality...")
+                try:
+                    entities_result, quality_improvements = improve_entity_extraction_quality(entities_result, text)
+                    if quality_improvements.get('improvements'):
+                        print(f"[TASKS] Entity extraction quality improvements applied: {quality_improvements.get('improvements')}")
+                    else:
+                        print("[TASKS] No entity extraction quality improvements needed")
+                except Exception as e:
+                    print(f"[TASKS] WARNING: Error improving entity extraction quality: {e}")
+                    # Continuar con entidades originales
+                
                 summary_stats = entities_result.get('summary', {})
                 print(f"[TASKS] Entity extraction completed: {summary_stats.get('total_entities', 0)} standard entities, "
                       f"{summary_stats.get('total_custom_entities', 0)} custom financial entities")
@@ -472,6 +515,19 @@ def process_audio(self, audio_path, filename):
         minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
         print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
         print(f"Summary preview: {minutes_of_meeting[:200]}...")
+        
+        # MEJORA DE CALIDAD: Validar calidad del resumen
+        print("[TASKS] Validating summary quality...")
+        try:
+            is_valid, msg, details = validate_summary_quality(minutes_of_meeting, text)
+            if not is_valid:
+                print(f"[TASKS] WARNING: Summary quality validation failed: {msg}")
+                print(f"[TASKS] Summary quality details: {details}")
+            else:
+                print(f"[TASKS] Summary quality validated: {msg}")
+                print(f"[TASKS] Summary quality details: {details}")
+        except Exception as e:
+            print(f"[TASKS] WARNING: Error validating summary quality: {e}")
     else:
         print("[TASKS] Summary generation disabled in workflow configuration")
         minutes_of_meeting = text  # Usar transcripción como fallback
@@ -520,6 +576,18 @@ def process_audio(self, audio_path, filename):
                 print(f"[TASKS] Classification result: {classification_result}")
             else:
                 print(f"[TASKS] Classification validated: {msg}")
+            
+            # MEJORA DE CALIDAD: Validar calidad de clasificación (checks adicionales)
+            print("[TASKS] Validating classification quality...")
+            try:
+                is_quality_valid, quality_msg, quality_details = validate_classification_quality(classification_result, text)
+                if not is_quality_valid:
+                    print(f"[TASKS] WARNING: Classification quality validation failed: {quality_msg}")
+                    print(f"[TASKS] Classification quality details: {quality_details}")
+                else:
+                    print(f"[TASKS] Classification quality validated: {quality_msg}")
+            except Exception as e:
+                print(f"[TASKS] WARNING: Error validating classification quality: {e}")
             
             print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f}, model: {classification_model_type})")
             if sentiment_result:
@@ -578,6 +646,18 @@ def process_audio(self, audio_path, filename):
             print("Generating next steps recommendations...")
             next_steps = get_next_steps_recommendations(minutes_of_meeting)
             print(f"Next steps generated successfully. Length: {len(next_steps)}")
+            
+            # MEJORA DE CALIDAD: Validar calidad de recomendaciones
+            print("[TASKS] Validating recommendations quality...")
+            try:
+                is_valid, msg, details = validate_recommendations_quality(next_steps, minutes_of_meeting, classification_label)
+                if not is_valid:
+                    print(f"[TASKS] WARNING: Recommendations quality validation failed: {msg}")
+                    print(f"[TASKS] Recommendations quality details: {details}")
+                else:
+                    print(f"[TASKS] Recommendations quality validated: {msg}")
+            except Exception as e:
+                print(f"[TASKS] WARNING: Error validating recommendations quality: {e}")
         except Exception as e:
             print(f"[TASKS] ERROR generating recommendations: {e}")
             import traceback
