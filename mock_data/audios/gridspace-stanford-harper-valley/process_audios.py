@@ -1,5 +1,7 @@
 import os
-from pydub import AudioSegment
+import subprocess
+import tempfile
+from pathlib import Path
 
 agent_dir = "data/audio/agent"
 caller_dir = "data/audio/caller"
@@ -18,84 +20,45 @@ print(f"Encontradas {len(common_ids)} conversaciones emparejadas.")
 for sid in common_ids:
     agent_path = os.path.join(agent_dir, agent_files[sid])
     caller_path = os.path.join(caller_dir, caller_files[sid])
-
-    agent_audio = AudioSegment.from_wav(agent_path)
-    caller_audio = AudioSegment.from_wav(caller_path)
-
-    # Alinear longitudes
-    max_len = max(len(agent_audio), len(caller_audio))
-    
-    # Asegurar que ambos audios tengan exactamente max_len
-    # Usar método que evita problemas con slices y raw_data
-    agent_len = len(agent_audio)
-    caller_len = len(caller_audio)
-    
-    # Para agent_audio
-    if agent_len < max_len:
-        # Agregar silencio al final
-        silence_duration = max_len - agent_len
-        agent_audio = agent_audio + AudioSegment.silent(duration=silence_duration)
-    elif agent_len > max_len:
-        # Truncar usando método que alinea correctamente con frames
-        # El problema está en que raw_data necesita estar alineado con frame_size
-        frame_rate = agent_audio.frame_rate
-        channels = agent_audio.channels
-        sample_width = agent_audio.sample_width
-        frame_size = channels * sample_width
-        
-        # Calcular número exacto de frames para max_len
-        frames_needed = int(frame_rate * max_len / 1000.0)
-        bytes_needed = frames_needed * frame_size
-        
-        # Obtener raw_data y truncar alineado con frame_size
-        raw_audio = agent_audio.raw_data
-        # Asegurar que truncamos a un múltiplo de frame_size
-        aligned_bytes = (bytes_needed // frame_size) * frame_size
-        
-        # Truncar raw audio alineado
-        truncated_raw = raw_audio[:aligned_bytes]
-        
-        # Recrear AudioSegment - usar _spawn para evitar problemas internos
-        agent_audio = agent_audio._spawn(
-            truncated_raw,
-            overrides={"frame_rate": frame_rate}
-        )
-    
-    # Para caller_audio: mismo método
-    if caller_len < max_len:
-        # Agregar silencio al final
-        silence_duration = max_len - caller_len
-        caller_audio = caller_audio + AudioSegment.silent(duration=silence_duration)
-    elif caller_len > max_len:
-        # Truncar usando método que alinea correctamente con frames
-        frame_rate = caller_audio.frame_rate
-        channels = caller_audio.channels
-        sample_width = caller_audio.sample_width
-        frame_size = channels * sample_width
-        
-        # Calcular número exacto de frames para max_len
-        frames_needed = int(frame_rate * max_len / 1000.0)
-        bytes_needed = frames_needed * frame_size
-        
-        # Obtener raw_data y truncar alineado con frame_size
-        raw_audio = caller_audio.raw_data
-        # Asegurar que truncamos a un múltiplo de frame_size
-        aligned_bytes = (bytes_needed // frame_size) * frame_size
-        
-        # Truncar raw audio alineado
-        truncated_raw = raw_audio[:aligned_bytes]
-        
-        # Recrear AudioSegment - usar _spawn para evitar problemas internos
-        caller_audio = caller_audio._spawn(
-            truncated_raw,
-            overrides={"frame_rate": frame_rate}
-        )
-
-    # Crear estéreo (L=agente, R=cliente)
-    stereo = AudioSegment.from_mono_audiosegments(agent_audio, caller_audio)
-
-    # Exportar a MP4
     out_path = os.path.join(output_dir, f"{sid}.mp4")
-    stereo.export(out_path, format="mp4", codec="aac")
 
-print(" Conversaciones fusionadas y exportadas como MP4 en la carpeta 'merged_mp4/'.")
+    print(f"Procesando {sid}...")
+    
+    # Usar ffmpeg directamente para evitar problemas con pydub
+    # ffmpeg puede manejar automáticamente diferencias de longitud
+    try:
+        # Comando ffmpeg para crear estéreo (L=agente, R=cliente)
+        # -i agent.wav -i caller.wav: dos inputs
+        # -filter_complex "[0:a][1:a]amerge=inputs=2[aout]": mezclar en estéreo
+        # -map "[aout]": usar el audio mezclado
+        # -c:a aac: codec AAC para MP4
+        cmd = [
+            'ffmpeg',
+            '-i', agent_path,
+            '-i', caller_path,
+            '-filter_complex', '[0:a][1:a]amerge=inputs=2[aout]',
+            '-map', '[aout]',
+            '-c:a', 'aac',
+            '-y',  # Sobrescribir si existe
+            out_path
+        ]
+        
+        # Ejecutar ffmpeg
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        
+        print(f"  ✓ {sid}.mp4 creado exitosamente")
+        
+    except subprocess.CalledProcessError as e:
+        print(f"  ✗ Error procesando {sid}: {e}")
+        print(f"  stderr: {e.stderr}")
+    except FileNotFoundError:
+        print("  ✗ Error: ffmpeg no está instalado o no está en el PATH")
+        print("  Por favor instala ffmpeg: https://ffmpeg.org/download.html")
+        break
+
+print("\nConversaciones fusionadas y exportadas como MP4 en la carpeta 'merged_mp4/'.")
