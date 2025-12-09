@@ -605,9 +605,6 @@ def process_audio(self, audio_path, filename):
                 'model_type': 'unknown',
                 'error': str(e)
             }
-    
-    metrics.end_step('classification')
-    clear_memory_cache()
             if sentiment_result:
                 classification_result['sentiment'] = sentiment_result
             classification_label = 'unknown'
@@ -615,6 +612,9 @@ def process_audio(self, audio_path, filename):
             classification_confidence = 'low'
             classification_model_type = 'unknown'
             print(f"[TASKS] Using default classification due to error")
+    
+    metrics.end_step('classification')
+    clear_memory_cache()
     else:
         print("[TASKS] Category classification disabled in workflow configuration")
         classification_result = {
