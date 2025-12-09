@@ -26,17 +26,64 @@ for sid in common_ids:
     max_len = max(len(agent_audio), len(caller_audio))
     
     # Asegurar que ambos audios tengan exactamente max_len
-    # Si son más cortos, agregar silencio al final
-    # Si son más largos, truncar
-    if len(agent_audio) < max_len:
-        agent_audio = agent_audio + AudioSegment.silent(max_len - len(agent_audio))
-    elif len(agent_audio) > max_len:
-        agent_audio = agent_audio[:max_len]
+    # Usar método más seguro que evita problemas con slices de pydub
+    agent_len = len(agent_audio)
+    caller_len = len(caller_audio)
     
-    if len(caller_audio) < max_len:
-        caller_audio = caller_audio + AudioSegment.silent(max_len - len(caller_audio))
-    elif len(caller_audio) > max_len:
-        caller_audio = caller_audio[:max_len]
+    # Para agent_audio: usar raw_audio_data para evitar problemas con slices
+    if agent_len < max_len:
+        # Agregar silencio al final
+        silence_duration = max_len - agent_len
+        agent_audio = agent_audio + AudioSegment.silent(duration=silence_duration)
+    elif agent_len > max_len:
+        # Truncar usando raw_audio_data para evitar problemas de asignación de arrays
+        # Convertir a raw audio, truncar, y recrear
+        raw_audio = agent_audio.raw_data
+        frame_rate = agent_audio.frame_rate
+        channels = agent_audio.channels
+        sample_width = agent_audio.sample_width
+        
+        # Calcular bytes necesarios para max_len
+        bytes_per_ms = frame_rate * channels * sample_width / 1000.0
+        max_bytes = int(max_len * bytes_per_ms)
+        
+        # Truncar raw audio
+        truncated_raw = raw_audio[:max_bytes]
+        
+        # Recrear AudioSegment desde raw audio truncado
+        agent_audio = AudioSegment(
+            data=truncated_raw,
+            sample_width=sample_width,
+            frame_rate=frame_rate,
+            channels=channels
+        )
+    
+    # Para caller_audio: mismo método
+    if caller_len < max_len:
+        # Agregar silencio al final
+        silence_duration = max_len - caller_len
+        caller_audio = caller_audio + AudioSegment.silent(duration=silence_duration)
+    elif caller_len > max_len:
+        # Truncar usando raw_audio_data
+        raw_audio = caller_audio.raw_data
+        frame_rate = caller_audio.frame_rate
+        channels = caller_audio.channels
+        sample_width = caller_audio.sample_width
+        
+        # Calcular bytes necesarios para max_len
+        bytes_per_ms = frame_rate * channels * sample_width / 1000.0
+        max_bytes = int(max_len * bytes_per_ms)
+        
+        # Truncar raw audio
+        truncated_raw = raw_audio[:max_bytes]
+        
+        # Recrear AudioSegment desde raw audio truncado
+        caller_audio = AudioSegment(
+            data=truncated_raw,
+            sample_width=sample_width,
+            frame_rate=frame_rate,
+            channels=channels
+        )
 
     # Crear estéreo (L=agente, R=cliente)
     stereo = AudioSegment.from_mono_audiosegments(agent_audio, caller_audio)
