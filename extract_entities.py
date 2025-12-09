@@ -374,3 +374,4 @@ if __name__ == "__main__":
     print("Testing entity extraction...")
     result = extract_entities(test_text)
     print("\n" + format_entities_summary(result))
+

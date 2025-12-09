@@ -177,3 +177,4 @@ Si necesitas deshabilitar la diarización temporalmente:
 
 El sistema continuará funcionando normalmente, simplemente no incluirá información de diarización.
 
+

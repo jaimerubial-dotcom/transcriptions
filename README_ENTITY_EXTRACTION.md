@@ -167,3 +167,4 @@ Usa el modelo pequeño o mediano en `config.json`:
   }
 }
 ```
+

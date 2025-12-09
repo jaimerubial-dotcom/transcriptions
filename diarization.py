@@ -221,19 +221,31 @@ def _perform_diarization_resemblyzer(audio_path: Path) -> Optional[Dict]:
         max_speakers = config._config.get('diarization', {}).get('max_speakers', 8)
         min_segment_duration = config._config.get('diarization', {}).get('min_segment_duration', 0.5)
         
+        # MEJORA: Usar método más inteligente para determinar número de speakers
+        # Para audios cortos (< 30s), limitar a máximo 3 speakers
+        # Para audios medianos (30-120s), limitar a máximo 4 speakers
+        audio_duration = len(wav) / sample_rate
+        if audio_duration < 30:
+            max_speakers = min(max_speakers, 3)
+        elif audio_duration < 120:
+            max_speakers = min(max_speakers, 4)
+        
         # Usar un threshold más alto para agrupar más agresivamente
         # Esto reduce la detección de speakers falsos
         threshold = np.percentile(linkage_matrix[:, 2], threshold_percentile)
         print(f"[DIARIZATION] Using clustering threshold percentile: {threshold_percentile}%")
+        print(f"[DIARIZATION] Audio duration: {audio_duration:.2f}s, max_speakers adjusted to: {max_speakers}")
         
         cluster_labels = fcluster(linkage_matrix, threshold, criterion='distance')
         num_speakers_detected = len(np.unique(cluster_labels))
         
-        # Si detectamos demasiados speakers, usar un threshold más alto
-        if num_speakers_detected > max_speakers:
-            print(f"[DIARIZATION] Detected {num_speakers_detected} speakers, applying stricter threshold (max: {max_speakers})...")
+        # Si detectamos demasiados speakers, usar un threshold más alto iterativamente
+        iteration = 0
+        while num_speakers_detected > max_speakers and iteration < 3:
+            iteration += 1
+            print(f"[DIARIZATION] Detected {num_speakers_detected} speakers, applying stricter threshold (max: {max_speakers}, iteration {iteration})...")
             # Usar un threshold más alto para reducir el número de clusters
-            stricter_percentile = min(95, threshold_percentile + 10)
+            stricter_percentile = min(95, threshold_percentile + (iteration * 5))
             threshold = np.percentile(linkage_matrix[:, 2], stricter_percentile)
             cluster_labels = fcluster(linkage_matrix, threshold, criterion='distance')
             num_speakers_detected = len(np.unique(cluster_labels))
@@ -441,36 +453,76 @@ def align_transcription_with_diarization(transcription_text: str, diarization_re
         return aligned_segments
     
     # Dividir transcripción proporcionalmente por duración
+    # MEJORA: Agrupar segmentos consecutivos del mismo speaker antes de alinear
     words = transcription_text.split()
     total_words = len(words)
     print(f"[DIARIZATION] Aligning transcription: {total_words} words across {len(segments)} segments")
     print(f"[DIARIZATION] Total duration: {total_duration}s")
+    
+    # Agrupar segmentos consecutivos del mismo speaker
+    merged_segments = []
+    current_speaker = None
+    current_start = None
+    current_end = None
+    
+    for segment in segments:
+        speaker = segment.get('speaker', 'UNKNOWN')
+        start_time = segment.get('start', 0.0)
+        end_time = segment.get('end', 0.0)
+        
+        if current_speaker == speaker and current_end is not None:
+            # Mismo speaker, fusionar segmento
+            current_end = end_time
+        else:
+            # Nuevo speaker o primer segmento
+            if current_speaker is not None:
+                # Guardar segmento anterior
+                merged_segments.append({
+                    'start': current_start,
+                    'end': current_end,
+                    'speaker': current_speaker,
+                    'duration': current_end - current_start
+                })
+            current_speaker = speaker
+            current_start = start_time
+            current_end = end_time
+    
+    # Guardar último segmento
+    if current_speaker is not None:
+        merged_segments.append({
+            'start': current_start,
+            'end': current_end,
+            'speaker': current_speaker,
+            'duration': current_end - current_start
+        })
+    
+    print(f"[DIARIZATION] After merging consecutive segments: {len(merged_segments)} speaker segments")
+    
+    # Ahora alinear palabras con los segmentos fusionados
     aligned_segments = []
     word_idx = 0
     
-    for i, segment in enumerate(segments):
-        start_time = segment.get('start', 0.0)
-        end_time = segment.get('end', 0.0)
-        duration = end_time - start_time
+    for i, segment in enumerate(merged_segments):
+        duration = segment['duration']
         
         # Calcular proporción de palabras para este segmento
-        if i == len(segments) - 1:
+        if i == len(merged_segments) - 1:
             # Último segmento toma las palabras restantes
             segment_words = words[word_idx:]
         else:
-            proportion = duration / total_duration if total_duration > 0 else 1.0 / len(segments)
+            proportion = duration / total_duration if total_duration > 0 else 1.0 / len(merged_segments)
             num_words = max(1, int(total_words * proportion))
             segment_words = words[word_idx:word_idx + num_words]
             word_idx += num_words
         
         segment_text = ' '.join(segment_words) if segment_words else ''
         aligned_segments.append({
-            'start': start_time,
-            'end': end_time,
-            'speaker': segment.get('speaker', 'UNKNOWN'),
+            'start': segment['start'],
+            'end': segment['end'],
+            'speaker': segment['speaker'],
             'text': segment_text
         })
-        print(f"[DIARIZATION] Segment {i+1}/{len(segments)}: {segment.get('speaker', 'UNKNOWN')} - {len(segment_words)} words - '{segment_text[:50]}...'")
+        print(f"[DIARIZATION] Segment {i+1}/{len(merged_segments)}: {segment['speaker']} - {len(segment_words)} words - '{segment_text[:50]}...'")
     
     print(f"[DIARIZATION] Alignment complete: {len(aligned_segments)} segments with text")
     return aligned_segments
@@ -503,3 +555,4 @@ def get_diarization_summary(diarization_result: Dict, *args, **kwargs) -> str:
         summary_parts.append(f"    {speaker}: {time:.2f}s ({percentage:.1f}%)")
     
     return "\n".join(summary_parts)
+

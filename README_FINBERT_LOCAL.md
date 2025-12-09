@@ -110,3 +110,4 @@ El directorio del modelo debe contener:
 - Verifica que `use_finetuned: true` si tienes un modelo fine-tuneado
 - Verifica que el modelo fine-tuneado tiene las 10 categorías bancarias
 
+

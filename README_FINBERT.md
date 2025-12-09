@@ -176,3 +176,4 @@ meetings/
 - Verifica que todas las etiquetas estén en `config.json` → `models.classification.labels`
 - Verifica que hay suficientes ejemplos por categoría (mínimo 50)
 
+

@@ -140,3 +140,4 @@ Los logs mostrarán información de memoria:
 - Asegúrate de usar `CUDA_VISIBLE_DEVICES` correctamente
 - Verifica con `nvidia-smi` qué GPU está usando cada worker
 
+
