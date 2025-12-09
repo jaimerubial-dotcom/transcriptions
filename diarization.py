@@ -168,10 +168,14 @@ def _perform_diarization_resemblyzer(audio_path: Path) -> Optional[Dict]:
         sys.stdout.flush()
         encoder = VoiceEncoder()
         
-        # Segmentar audio en ventanas
+        # Segmentar audio en ventanas (usar parámetros configurables)
         print(f"[DIARIZATION] Segmenting audio into windows...")
         sys.stdout.flush()
-        segments = _segment_audio(wav, sample_rate, segment_length=1.5, overlap=0.5)
+        config = _get_config()
+        segment_length = config._config.get('diarization', {}).get('segment_length', 2.5)
+        segment_overlap = config._config.get('diarization', {}).get('segment_overlap', 0.3)
+        print(f"[DIARIZATION] Using segment_length={segment_length}s, overlap={segment_overlap}s")
+        segments = _segment_audio(wav, sample_rate, segment_length=segment_length, overlap=segment_overlap)
         
         # Calcular embeddings para cada segmento
         print(f"[DIARIZATION] Computing voice embeddings for {len(segments)} segments...")
@@ -211,34 +215,92 @@ def _perform_diarization_resemblyzer(audio_path: Path) -> Optional[Dict]:
         # Clustering jerárquico
         linkage_matrix = linkage(condensed_distances, method='average')
         
-        # Determinar número óptimo de clusters (usando threshold adaptativo)
-        # Usar un threshold que agrupe segmentos similares pero separe speakers diferentes
-        threshold = np.percentile(linkage_matrix[:, 2], 50)  # Percentil 50 de las distancias
-        cluster_labels = fcluster(linkage_matrix, threshold, criterion='distance')
+        # Determinar número óptimo de clusters (usando threshold más conservador)
+        config = _get_config()
+        threshold_percentile = config._config.get('diarization', {}).get('clustering_threshold_percentile', 75)
+        max_speakers = config._config.get('diarization', {}).get('max_speakers', 8)
+        min_segment_duration = config._config.get('diarization', {}).get('min_segment_duration', 0.5)
         
-        num_speakers = len(np.unique(cluster_labels))
+        # Usar un threshold más alto para agrupar más agresivamente
+        # Esto reduce la detección de speakers falsos
+        threshold = np.percentile(linkage_matrix[:, 2], threshold_percentile)
+        print(f"[DIARIZATION] Using clustering threshold percentile: {threshold_percentile}%")
+        
+        cluster_labels = fcluster(linkage_matrix, threshold, criterion='distance')
+        num_speakers_detected = len(np.unique(cluster_labels))
+        
+        # Si detectamos demasiados speakers, usar un threshold más alto
+        if num_speakers_detected > max_speakers:
+            print(f"[DIARIZATION] Detected {num_speakers_detected} speakers, applying stricter threshold (max: {max_speakers})...")
+            # Usar un threshold más alto para reducir el número de clusters
+            stricter_percentile = min(95, threshold_percentile + 10)
+            threshold = np.percentile(linkage_matrix[:, 2], stricter_percentile)
+            cluster_labels = fcluster(linkage_matrix, threshold, criterion='distance')
+            num_speakers_detected = len(np.unique(cluster_labels))
+            print(f"[DIARIZATION] After stricter threshold ({stricter_percentile}%): {num_speakers_detected} speakers")
+        
+        num_speakers = num_speakers_detected
         print(f"[DIARIZATION] Identified {num_speakers} speakers")
         sys.stdout.flush()
         
-        # Crear segmentos de diarización
+        # Crear segmentos de diarización y fusionar segmentos consecutivos del mismo speaker
         diarization_segments = []
         speaker_times = {}
         
+        # Filtrar y fusionar segmentos consecutivos del mismo speaker
+        # min_segment_duration ya está cargado desde config arriba
+        current_speaker = None
+        current_start = None
+        current_end = None
+        
         for i, (start_time, end_time) in enumerate(segment_times):
             speaker_id = f"SPEAKER_{cluster_labels[i]-1:02d}"
-            
-            # Inicializar tiempo de habla para este speaker
-            if speaker_id not in speaker_times:
-                speaker_times[speaker_id] = 0.0
-            
             segment_duration = end_time - start_time
-            speaker_times[speaker_id] += segment_duration
             
-            diarization_segments.append({
-                'start': start_time,
-                'end': end_time,
-                'speaker': speaker_id
-            })
+            # Filtrar segmentos muy cortos (probablemente ruido)
+            if segment_duration < min_segment_duration:
+                continue
+            
+            # Si es el mismo speaker y el segmento es consecutivo (gap < 1s), fusionar
+            if (current_speaker == speaker_id and 
+                current_end is not None and 
+                start_time - current_end < 1.0):
+                # Fusionar con el segmento anterior
+                current_end = end_time
+            else:
+                # Guardar el segmento anterior si existe
+                if current_speaker is not None and current_start is not None:
+                    final_duration = current_end - current_start
+                    if final_duration >= min_segment_duration:
+                        diarization_segments.append({
+                            'start': current_start,
+                            'end': current_end,
+                            'speaker': current_speaker
+                        })
+                        if current_speaker not in speaker_times:
+                            speaker_times[current_speaker] = 0.0
+                        speaker_times[current_speaker] += final_duration
+                
+                # Iniciar nuevo segmento
+                current_speaker = speaker_id
+                current_start = start_time
+                current_end = end_time
+        
+        # Guardar el último segmento
+        if current_speaker is not None and current_start is not None:
+            final_duration = current_end - current_start
+            if final_duration >= min_segment_duration:
+                diarization_segments.append({
+                    'start': current_start,
+                    'end': current_end,
+                    'speaker': current_speaker
+                })
+                if current_speaker not in speaker_times:
+                    speaker_times[current_speaker] = 0.0
+                speaker_times[current_speaker] += final_duration
+        
+        print(f"[DIARIZATION] After merging consecutive segments: {len(diarization_segments)} segments")
+        sys.stdout.flush()
         
         # Obtener lista única de speakers
         unique_speakers = sorted(speaker_times.keys())
