@@ -216,7 +216,24 @@ def process_audio(self, audio_path, filename):
             print("[TASKS] Step 0: Extracting entities and concepts...")
             print(f"[TASKS] Transcription text length: {len(text)} characters")
             
-            from extract_entities import extract_entities, format_entities_summary
+            # Importar extract_entities usando importlib (más robusto para Celery)
+            import importlib.util
+            _module_dir = os.path.dirname(os.path.abspath(__file__))
+            extract_entities_file = os.path.join(_module_dir, 'extract_entities.py')
+            
+            if os.path.exists(extract_entities_file):
+                print(f"[TASKS] Loading extract_entities from: {extract_entities_file}")
+                spec = importlib.util.spec_from_file_location("extract_entities", extract_entities_file)
+                if spec and spec.loader:
+                    extract_entities_module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(extract_entities_module)
+                    extract_entities = extract_entities_module.extract_entities
+                    format_entities_summary = extract_entities_module.format_entities_summary
+                    print("[TASKS] extract_entities module loaded successfully")
+                else:
+                    raise ImportError(f"Could not load spec from {extract_entities_file}")
+            else:
+                raise FileNotFoundError(f"extract_entities.py not found at {extract_entities_file}")
             
             # Obtener configuración de extracción de entidades
             model_name = config.entity_extraction_model
@@ -242,6 +259,10 @@ def process_audio(self, audio_path, filename):
             print(f"[TASKS] ERROR in entity extraction: {e}")
             import traceback
             traceback.print_exc()
+            print(f"[TASKS] Continuing without entity extraction. Check:")
+            print(f"[TASKS]   1. Is extract_entities.py in the same directory as tasks.py?")
+            print(f"[TASKS]   2. Is spacy installed? (pip install spacy)")
+            print(f"[TASKS]   3. Is the Spanish model installed? (python -m spacy download es_core_news_lg)")
             # Continuar sin entidades si falla
             entities_result = None
     else:
@@ -726,10 +747,28 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         
         # Si hay entidades extraídas, añadir sección adicional
         if entities_result:
-            from extract_entities import format_entities_summary
-            entities_section = "\n\n---\n\n"
-            entities_section += format_entities_summary(entities_result)
-            markdown_content += entities_section
+            try:
+                # Intentar importar format_entities_summary usando importlib
+                import importlib.util
+                _module_dir = os.path.dirname(os.path.abspath(__file__))
+                extract_entities_file = os.path.join(_module_dir, 'extract_entities.py')
+                
+                if os.path.exists(extract_entities_file):
+                    spec = importlib.util.spec_from_file_location("extract_entities", extract_entities_file)
+                    if spec and spec.loader:
+                        extract_entities_module = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(extract_entities_module)
+                        format_entities_summary = extract_entities_module.format_entities_summary
+                        entities_section = "\n\n---\n\n"
+                        entities_section += format_entities_summary(entities_result)
+                        markdown_content += entities_section
+                    else:
+                        print("[SAVE] WARNING: Could not load extract_entities module for formatting")
+                else:
+                    print(f"[SAVE] WARNING: extract_entities.py not found at {extract_entities_file}")
+            except Exception as e:
+                print(f"[SAVE] WARNING: Error formatting entities summary: {e}")
+                # Continuar sin la sección de entidades
         
         # Asegurar que summary, recommendations y priority_items sean strings
         if summary is None:
