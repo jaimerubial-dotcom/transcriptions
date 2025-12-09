@@ -177,6 +177,37 @@
   },
   "workflow": {
     "_comment": "Configuración del workflow de procesamiento de audio. Puedes habilitar/deshabilitar cada paso individualmente para experimentar con diferentes combinaciones.",
+    "_improvements": {
+      "_comment": "Mejoras implementadas para robustez y calidad del workflow",
+      "validation": {
+        "validate_audio_input": true,
+        "validate_transcription": true,
+        "validate_diarization": true,
+        "validate_classification": true,
+        "min_transcription_words": 10,
+        "min_words_per_second": 0.3,
+        "max_words_per_second": 5.0
+      },
+      "retry": {
+        "enabled": true,
+        "max_retries_transcription": 3,
+        "max_retries_classification": 2,
+        "backoff_factor": 2.0
+      },
+      "checkpoints": {
+        "enabled": true,
+        "save_after_steps": ["diarization", "transcription", "classification"],
+        "checkpoint_dir": "data/checkpoints"
+      },
+      "memory_management": {
+        "clear_cache_after_steps": true,
+        "gc_collect_after_steps": ["diarization", "transcription", "classification"]
+      },
+      "metrics": {
+        "enabled": true,
+        "track_memory": true
+      }
+    },
     "steps": {
       "diarization": {
         "enabled": true,

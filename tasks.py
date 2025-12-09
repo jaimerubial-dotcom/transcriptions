@@ -32,6 +32,11 @@ from diarization import perform_diarization, align_transcription_with_diarizatio
 from classify_transcription import classify_transcription, get_classification_summary
 from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
+from workflow_utils import (
+    ProcessingMetrics, validate_audio_file, validate_transcription,
+    validate_diarization, validate_classification_result, retry_on_failure,
+    save_checkpoint, load_checkpoint, clear_memory_cache
+)
 
 # Importar FinBERT si está disponible (para uso en tasks.py)
 try:
@@ -137,7 +142,22 @@ except (AttributeError, RuntimeError):
 def process_audio(self, audio_path, filename):
     print("[TASKS] Starting audio processing...")
     self.update_state(state='STARTED', meta={'info': 'Processing Audio File.', 'audio_path': audio_path, 'audio_filename': filename})
-    time.sleep(2)
+    
+    # Inicializar métricas
+    metrics = ProcessingMetrics()
+    metrics.start_step('total')
+    
+    # MEJORA 1: Validar archivo de audio al inicio
+    print("[TASKS] Validating audio file...")
+    is_valid, validation_result = validate_audio_file(audio_path)
+    if not is_valid:
+        error_msg = f"Audio file validation failed: {validation_result.get('errors', [])}"
+        print(f"[TASKS] ERROR: {error_msg}")
+        self.update_state(state='FAILURE', meta={'error': error_msg, 'audio_path': audio_path, 'audio_filename': filename})
+        raise ValueError(error_msg)
+    print(f"[TASKS] Audio file validated: {validation_result.get('file_size_mb', 0):.2f} MB")
+    
+    time.sleep(1)  # Reducido de 2 a 1
     
     # PASO 1: Realizar diarización ANTES de la transcripción
     diarization_result = None
@@ -145,8 +165,17 @@ def process_audio(self, audio_path, filename):
     diarization_summary = ""
     
     config = get_config()
+    task_id = str(self.request.id) if hasattr(self.request, 'id') else f"task_{int(time.time())}"
+    
+    # MEJORA: Cargar checkpoint de diarización si existe
+    diarization_checkpoint = load_checkpoint(task_id, 'diarization')
+    if diarization_checkpoint:
+        print("[TASKS] Loaded diarization from checkpoint")
+        diarization_result = diarization_checkpoint.get('diarization_result')
+    
     # Verificar si la diarización está habilitada en el workflow
-    if config.is_workflow_step_enabled('diarization'):
+    if config.is_workflow_step_enabled('diarization') and not diarization_result:
+        metrics.start_step('diarization')
         try:
             print("[TASKS] Step 1: Performing speaker diarization (BEFORE transcription)...")
             print(f"[TASKS] Diarization method: {config.diarization_method}")
@@ -157,11 +186,26 @@ def process_audio(self, audio_path, filename):
             diarization_result = perform_diarization(audio_path)
             
             if diarization_result:
+                # MEJORA: Validar diarización
+                is_valid, msg, details = validate_diarization(diarization_result)
+                if not is_valid:
+                    print(f"[TASKS] WARNING: Diarization validation failed: {msg}")
+                    print(f"[TASKS] Diarization details: {details}")
+                    # Continuar pero con advertencia
+                else:
+                    print(f"[TASKS] Diarization validated: {msg}")
+                
                 print(f"[TASKS] Diarization completed: {diarization_result.get('total_speakers', 0)} speakers, {len(diarization_result.get('segments', []))} segments")
+                
+                # MEJORA: Guardar checkpoint
+                save_checkpoint(task_id, 'diarization', {'diarization_result': diarization_result})
             else:
                 print(f"[TASKS] Diarization returned None, continuing without diarization")
                 diarization_result = None
                 aligned_transcription = None
+            
+            metrics.end_step('diarization')
+            clear_memory_cache()
             
         except Exception as e:
             print(f"[TASKS] ERROR in diarization: {e}")
@@ -174,15 +218,63 @@ def process_audio(self, audio_path, filename):
             # Continuar sin diarización si falla
             diarization_result = None
             aligned_transcription = None
+            metrics.end_step('diarization')
     else:
-        print("[TASKS] Diarization disabled in configuration (set diarization.enabled=true to enable)")
+        if diarization_result:
+            print("[TASKS] Using diarization from checkpoint")
+        else:
+            print("[TASKS] Diarization disabled in configuration (set diarization.enabled=true to enable)")
     
     # PASO 2: Realizar transcripción con Whisper
-    print("[TASKS] Step 2: Transcribing audio with Whisper...")
-    self.update_state(state='PROGRESS', meta={'info': 'Transcribing audio...', 'audio_path': audio_path, 'audio_filename': filename})
-    time.sleep(2)
+    metrics.start_step('transcription')
     
-    text = get_speech_transcription(audio_path)
+    # MEJORA: Cargar checkpoint de transcripción si existe
+    transcription_checkpoint = load_checkpoint(task_id, 'transcription')
+    if transcription_checkpoint:
+        print("[TASKS] Loaded transcription from checkpoint")
+        text = transcription_checkpoint.get('text', '')
+    else:
+        print("[TASKS] Step 2: Transcribing audio with Whisper...")
+        self.update_state(state='PROGRESS', meta={'info': 'Transcribing audio...', 'audio_path': audio_path, 'audio_filename': filename})
+        time.sleep(1)  # Reducido de 2 a 1
+        
+        # MEJORA: Retry logic para transcripción
+        @retry_on_failure(max_retries=3, backoff_factor=2.0)
+        def transcribe_with_retry():
+            return get_speech_transcription(audio_path)
+        
+        text = transcribe_with_retry()
+        
+        # MEJORA: Guardar checkpoint de transcripción
+        if text:
+            save_checkpoint(task_id, 'transcription', {'text': text})
+    
+    # MEJORA: Validar transcripción
+    print("[TASKS] Validating transcription...")
+    # Intentar obtener duración del audio (aproximada)
+    audio_duration = None
+    try:
+        import librosa
+        audio_duration = librosa.get_duration(path=audio_path)
+    except ImportError:
+        # librosa no está instalado, continuar sin duración
+        pass
+    except Exception as e:
+        print(f"[TASKS] Could not get audio duration: {e}")
+        pass
+    
+    is_valid, msg, details = validate_transcription(text, audio_duration)
+    if not is_valid:
+        error_msg = f"Transcription validation failed: {msg}. Details: {details}"
+        print(f"[TASKS] ERROR: {error_msg}")
+        # No fallar completamente, pero advertir
+        print(f"[TASKS] WARNING: Continuing with invalid transcription. This may affect downstream tasks.")
+    else:
+        print(f"[TASKS] Transcription validated: {msg}")
+        print(f"[TASKS] Transcription details: {details}")
+    
+    metrics.end_step('transcription')
+    clear_memory_cache()
     
     # Si tenemos diarización, alinear la transcripción con los segmentos
     if diarization_result:
@@ -385,6 +477,8 @@ def process_audio(self, audio_path, filename):
         minutes_of_meeting = text  # Usar transcripción como fallback
     
     # PASO 2: Aplicar zero-shot classification sobre el SUMMARY (no sobre la transcripción)
+    metrics.start_step('classification')
+    
     classification_result = None
     classification_label = 'unknown'
     classification_score = 0.0
@@ -399,8 +493,13 @@ def process_audio(self, audio_path, filename):
             # Usar zero-shot sobre el summary para mejor clasificación de categorías
             from classify_transcription import classify_transcription as classify_zero_shot
             
+            # MEJORA: Retry logic para clasificación
+            @retry_on_failure(max_retries=2, backoff_factor=1.5)
+            def classify_with_retry():
+                return classify_zero_shot(minutes_of_meeting)
+            
             # Clasificar el summary (no la transcripción completa)
-            classification_result = classify_zero_shot(minutes_of_meeting)
+            classification_result = classify_with_retry()
             
             # Si el resultado incluye información de FinBERT, reemplazarla con nuestro sentimiento
             if sentiment_result:
@@ -413,6 +512,14 @@ def process_audio(self, audio_path, filename):
             classification_score = classification_result.get('score', 0.0)
             classification_confidence = classification_result.get('confidence', 'low')
             classification_model_type = classification_result.get('model_type', 'zero-shot')
+            
+            # MEJORA: Validar resultado de clasificación
+            is_valid, msg = validate_classification_result(classification_result, text)
+            if not is_valid:
+                print(f"[TASKS] WARNING: Classification validation failed: {msg}")
+                print(f"[TASKS] Classification result: {classification_result}")
+            else:
+                print(f"[TASKS] Classification validated: {msg}")
             
             print(f"[TASKS] Classification completed: {classification_label} (confidence: {classification_confidence}, score: {classification_score:.4f}, model: {classification_model_type})")
             if sentiment_result:
@@ -430,6 +537,9 @@ def process_audio(self, audio_path, filename):
                 'model_type': 'unknown',
                 'error': str(e)
             }
+    
+    metrics.end_step('classification')
+    clear_memory_cache()
             if sentiment_result:
                 classification_result['sentiment'] = sentiment_result
             classification_label = 'unknown'
@@ -580,6 +690,15 @@ def process_audio(self, audio_path, filename):
         import traceback
         traceback.print_exc()
         # Continuar aunque falle el guardado
+    
+    # MEJORA: Finalizar métricas y mostrar resumen
+    metrics.end_step('total')
+    metrics_summary = metrics.get_summary()
+    print(f"[METRICS] Processing completed in {metrics_summary['total_duration']:.2f}s")
+    print(f"[METRICS] Step durations: {', '.join([f'{k}: {v.get(\"duration\", 0):.2f}s' for k, v in metrics_summary['steps'].items()])}")
+    
+    # Agregar métricas al resultado
+    result['metrics'] = metrics_summary
     
     print("Task completed successfully!")
     return result
