@@ -273,10 +273,12 @@ def classify_transcription(transcription_text):
             print(f"[CLASSIFY] Classifying with {len(candidate_labels)} categories")
             sys.stdout.flush()
             
-            # Realizar clasificación zero-shot
+            # MEJORA: Usar hypothesis_template para mejor precisión en zero-shot
+            # BART-MNLI funciona mejor con hipótesis específicas del dominio
             result = pipeline_obj(
                 transcription_text,
                 candidate_labels=candidate_labels,
+                hypothesis_template="This banking conversation is about: {}",
                 multi_label=False
             )
             
@@ -286,6 +288,44 @@ def classify_transcription(transcription_text):
             
             # Crear diccionario con todos los scores
             all_scores = dict(zip(result['labels'], result['scores']))
+            
+            # MEJORA: Filtrar "private personal conversation" si hay palabras clave bancarias
+            # Palabras clave bancarias comunes
+            banking_keywords = [
+                'account', 'balance', 'transfer', 'payment', 'transaction', 'deposit', 'withdrawal',
+                'loan', 'credit', 'debit', 'card', 'bank', 'banking', 'interest', 'rate',
+                'mortgage', 'investment', 'portfolio', 'savings', 'checking', 'statement',
+                'fee', 'charge', 'wire', 'swift', 'iban', 'kyc', 'compliance', 'regulatory',
+                'fraud', 'security', 'atm', 'app', 'mobile', 'online', 'customer', 'client',
+                'service', 'support', 'documentation', 'verification', 'identity',
+                # Español
+                'cuenta', 'saldo', 'transferencia', 'pago', 'transacción', 'depósito', 'retiro',
+                'préstamo', 'crédito', 'débito', 'tarjeta', 'banco', 'bancario', 'interés', 'tasa',
+                'hipoteca', 'inversión', 'portafolio', 'ahorro', 'corriente', 'estado',
+                'tarifa', 'cargo', 'giro', 'cumplimiento', 'regulatorio', 'fraude', 'seguridad',
+                'cajero', 'aplicación', 'móvil', 'cliente', 'servicio', 'soporte', 'documentación'
+            ]
+            
+            text_lower = transcription_text.lower()
+            banking_keyword_count = sum(1 for keyword in banking_keywords if keyword in text_lower)
+            has_banking_content = banking_keyword_count >= 2  # Al menos 2 palabras clave
+            
+            # Si tiene contenido bancario pero fue clasificado como "private personal conversation", recalcular
+            if has_banking_content and label == 'private personal conversation':
+                print(f"[CLASSIFY] WARNING: Text has {banking_keyword_count} banking keywords but classified as 'private personal conversation'")
+                print(f"[CLASSIFY] Reclassifying excluding 'private personal conversation'...")
+                
+                # Excluir "private personal conversation" y encontrar mejor categoría bancaria
+                filtered_scores = {k: v for k, v in all_scores.items() if k != 'private personal conversation'}
+                
+                if filtered_scores:
+                    # Encontrar la mejor categoría bancaria
+                    best_label = max(filtered_scores.items(), key=lambda x: x[1])
+                    label = best_label[0]
+                    score = best_label[1]
+                    all_scores = filtered_scores
+                    
+                    print(f"[CLASSIFY] Reclassified as: {label} (score: {score:.4f})")
             
             # Determinar nivel de confianza
             high_threshold = confidence_thresholds.get('high', 0.65)

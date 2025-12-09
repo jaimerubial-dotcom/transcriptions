@@ -30,14 +30,19 @@
       "default": "openai/whisper-large-v3"
     },
     "classification": {
-      "_comment_method": "Método de clasificación: 'zero-shot' (bart-mnli), 'finbert', o 'hybrid' (zero-shot + FinBERT sentimiento)",
+      "_comment_method": "Método de clasificación: 'zero-shot' (bart-mnli), 'finbert', o 'hybrid' (zero-shot + FinBERT sentimiento). Mejoras: filtrado automático de 'private personal conversation' si hay palabras clave bancarias, hypothesis_template mejorado para mejor precisión.",
       "method": "hybrid",
+      "use_keyword_filtering": true,
+      "min_banking_keywords": 2,
       "model_path": "/data/scr/transcriptions/models/bart-large-mnli",
       "finbert": {
-        "_comment": "Configuración de FinBERT para clasificación bancaria. Configura la ruta a tu modelo FinBERT local.",
+        "_comment": "Configuración de FinBERT para análisis de sentimiento. En modo 'hybrid', FinBERT proporciona sentimiento y zero-shot las categorías bancarias.",
         "model_path": "/data/scr/transcriptions/models/finbert",
         "use_finetuned": false,
-        "_note": "Configura la ruta exacta donde tienes tu modelo FinBERT. Si es fine-tuneado, pon use_finetuned: true. Si es el modelo base, pon use_finetuned: false (el base solo clasifica sentimiento, no categorías bancarias)."
+        "adjust_short_texts": true,
+        "sentiment_threshold": 0.15,
+        "_note": "En modo 'hybrid': FinBERT base (use_finetuned: false) se usa para sentimiento. Zero-shot se usa para categorías bancarias. adjust_short_texts: true ajusta sentimiento para textos cortos (< 50 palabras). sentiment_threshold: diferencia mínima entre positive/negative para ajustar neutral.",
+        "_note_short_texts": "Para textos cortos, si neutral < 0.90 y diferencia positive-negative > sentiment_threshold, se usa el sentimiento más claro."
       },
       "labels": [
         "account inquiry and balance check",

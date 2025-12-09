@@ -224,7 +224,27 @@ def classify_transcription(transcription_text):
             sentiment_label = best_sentiment['label']
             sentiment_score = best_sentiment['score']
             
+            # MEJORA: Para textos cortos, ajustar sentimiento si neutral tiene score bajo
+            # FinBERT tiende a clasificar textos cortos como neutral incluso cuando hay sentimiento
+            text_length = len(transcription_text.split())
+            if text_length < 50 and sentiment_label == 'neutral' and sentiment_score < 0.90:
+                # Revisar scores de positive y negative
+                positive_score = sentiment_scores.get('positive', 0.0)
+                negative_score = sentiment_scores.get('negative', 0.0)
+                
+                # Si hay una diferencia clara (> 15%), usar ese sentimiento
+                if abs(positive_score - negative_score) > 0.15:
+                    if positive_score > negative_score:
+                        sentiment_label = 'positive'
+                        sentiment_score = positive_score
+                        print(f"[FINBERT] Adjusted sentiment from neutral to positive for short text (positive: {positive_score:.4f} vs negative: {negative_score:.4f})")
+                    else:
+                        sentiment_label = 'negative'
+                        sentiment_score = negative_score
+                        print(f"[FINBERT] Adjusted sentiment from neutral to negative for short text (negative: {negative_score:.4f} vs positive: {positive_score:.4f})")
+            
             print(f"[FINBERT] Base model sentiment analysis:")
+            print(f"[FINBERT]   Text length: {text_length} words")
             print(f"[FINBERT]   Sentiment: {sentiment_label} (score: {sentiment_score:.4f})")
             print(f"[FINBERT]   All sentiment scores: {sentiment_scores}")
             sys.stdout.flush()
