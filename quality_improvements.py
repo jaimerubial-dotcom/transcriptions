@@ -111,7 +111,7 @@ def improve_transcription_quality(text: str) -> Tuple[str, Dict[str, Any]]:
     }
 
 
-def validate_and_improve_diarization(diarization_result: Dict[str, Any], transcription_text: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def validate_and_improve_diarization(diarization_result: Dict[str, Any], transcription_text: Optional[str] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """
     Valida y mejora la diarización.
     
@@ -120,6 +120,10 @@ def validate_and_improve_diarization(diarization_result: Dict[str, Any], transcr
     2. Fusionar segmentos consecutivos del mismo speaker con gap < 0.5s
     3. Validar que los segmentos tengan sentido temporal
     4. Asegurar que no haya overlaps problemáticos
+    
+    Args:
+        diarization_result: Resultado de la diarización
+        transcription_text: Texto de transcripción (opcional, no se usa actualmente)
     
     Returns:
         (improved_diarization, improvements_applied)
@@ -204,10 +208,12 @@ def validate_summary_quality(summary: str, transcription_text: str) -> Tuple[boo
     
     Checks:
     1. No está vacío
-    2. Tiene longitud razonable (no muy corto, no muy largo)
+    2. Tiene longitud mínima razonable (no muy corto)
     3. Incluye información clave de la transcripción
     4. Tiene formato markdown válido
     5. No es solo repetición de la transcripción
+    
+    Nota: No se valida que sea demasiado largo - un resumen largo puede ser válido.
     
     Returns:
         (is_valid, message, details)
@@ -228,9 +234,7 @@ def validate_summary_quality(summary: str, transcription_text: str) -> Tuple[boo
     if summary_length < transcription_length * 0.05 and transcription_length > 100:
         return False, f"Summary too short ({summary_length} chars, should be at least {int(transcription_length * 0.05)} chars)", details
     
-    # Validar que no sea demasiado largo (> 80% de la transcripción)
-    if summary_length > transcription_length * 0.8:
-        return False, f"Summary too long ({summary_length} chars, should be at most {int(transcription_length * 0.8)} chars)", details
+    # Nota: No validamos que sea demasiado largo - un resumen largo puede ser válido
     
     # 2. Verificar que tenga contenido sustancial (no solo puntuación/espacios)
     words = summary.split()

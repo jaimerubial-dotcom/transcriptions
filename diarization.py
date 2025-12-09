@@ -172,8 +172,8 @@ def _perform_diarization_resemblyzer(audio_path: Path) -> Optional[Dict]:
         print(f"[DIARIZATION] Segmenting audio into windows...")
         sys.stdout.flush()
         config = _get_config()
-        segment_length = config._config.get('diarization', {}).get('segment_length', 2.5)
-        segment_overlap = config._config.get('diarization', {}).get('segment_overlap', 0.3)
+        segment_length = config._config.get('diarization', {}).get('segment_length', 3.0)
+        segment_overlap = config._config.get('diarization', {}).get('segment_overlap', 0.2)
         print(f"[DIARIZATION] Using segment_length={segment_length}s, overlap={segment_overlap}s")
         segments = _segment_audio(wav, sample_rate, segment_length=segment_length, overlap=segment_overlap)
         
@@ -217,39 +217,65 @@ def _perform_diarization_resemblyzer(audio_path: Path) -> Optional[Dict]:
         
         # Determinar número óptimo de clusters (usando threshold más conservador)
         config = _get_config()
-        threshold_percentile = config._config.get('diarization', {}).get('clustering_threshold_percentile', 75)
-        max_speakers = config._config.get('diarization', {}).get('max_speakers', 8)
+        threshold_percentile = config._config.get('diarization', {}).get('clustering_threshold_percentile', 80)
+        max_speakers = config._config.get('diarization', {}).get('max_speakers', 4)
         min_segment_duration = config._config.get('diarization', {}).get('min_segment_duration', 0.5)
+        force_two_speakers = config._config.get('diarization', {}).get('force_two_speakers', True)
         
-        # MEJORA: Usar método más inteligente para determinar número de speakers
-        # Para audios cortos (< 30s), limitar a máximo 3 speakers
-        # Para audios medianos (30-120s), limitar a máximo 4 speakers
         audio_duration = len(wav) / sample_rate
-        if audio_duration < 30:
-            max_speakers = min(max_speakers, 3)
-        elif audio_duration < 120:
-            max_speakers = min(max_speakers, 4)
         
-        # Usar un threshold más alto para agrupar más agresivamente
-        # Esto reduce la detección de speakers falsos
+        # MEJORA: Para conversaciones bancarias típicas (agente-caller), forzar máximo 2 speakers
+        # Esto es más conservador y reduce falsos positivos
+        if force_two_speakers:
+            # Para la mayoría de conversaciones bancarias, esperamos 2 speakers (agente y cliente)
+            # Solo permitir más si el audio es muy largo (> 5 minutos) y hay evidencia clara
+            if audio_duration < 300:  # Menos de 5 minutos
+                max_speakers = 2
+                print(f"[DIARIZATION] Forcing max_speakers=2 for typical agent-caller conversation (< 5min)")
+            else:
+                # Para audios muy largos, permitir hasta 3 por si hay un supervisor o transferencia
+                max_speakers = min(max_speakers, 3)
+                print(f"[DIARIZATION] Allowing max_speakers=3 for long conversation (> 5min)")
+        else:
+            # Si no se fuerza, usar lógica adaptativa más conservadora
+            if audio_duration < 30:
+                max_speakers = min(max_speakers, 2)
+            elif audio_duration < 120:
+                max_speakers = min(max_speakers, 3)
+            elif audio_duration < 300:
+                max_speakers = min(max_speakers, 4)
+        
+        # Usar un threshold más alto por defecto para agrupar más agresivamente
+        # Esto reduce la detección de speakers falsos causados por variaciones en la voz
         threshold = np.percentile(linkage_matrix[:, 2], threshold_percentile)
         print(f"[DIARIZATION] Using clustering threshold percentile: {threshold_percentile}%")
-        print(f"[DIARIZATION] Audio duration: {audio_duration:.2f}s, max_speakers adjusted to: {max_speakers}")
+        print(f"[DIARIZATION] Audio duration: {audio_duration:.2f}s, max_speakers: {max_speakers}")
         
         cluster_labels = fcluster(linkage_matrix, threshold, criterion='distance')
         num_speakers_detected = len(np.unique(cluster_labels))
         
         # Si detectamos demasiados speakers, usar un threshold más alto iterativamente
+        # Ser más agresivo en reducir el número de speakers
         iteration = 0
-        while num_speakers_detected > max_speakers and iteration < 3:
+        max_iterations = 5  # Aumentar iteraciones para ser más agresivo
+        while num_speakers_detected > max_speakers and iteration < max_iterations:
             iteration += 1
-            print(f"[DIARIZATION] Detected {num_speakers_detected} speakers, applying stricter threshold (max: {max_speakers}, iteration {iteration})...")
+            print(f"[DIARIZATION] Detected {num_speakers_detected} speakers, applying stricter threshold (max: {max_speakers}, iteration {iteration}/{max_iterations})...")
             # Usar un threshold más alto para reducir el número de clusters
-            stricter_percentile = min(95, threshold_percentile + (iteration * 5))
+            # Incrementar más agresivamente (10% por iteración en lugar de 5%)
+            stricter_percentile = min(98, threshold_percentile + (iteration * 10))
             threshold = np.percentile(linkage_matrix[:, 2], stricter_percentile)
             cluster_labels = fcluster(linkage_matrix, threshold, criterion='distance')
             num_speakers_detected = len(np.unique(cluster_labels))
             print(f"[DIARIZATION] After stricter threshold ({stricter_percentile}%): {num_speakers_detected} speakers")
+        
+        # Si después de todas las iteraciones aún tenemos más speakers de los esperados,
+        # forzar a max_speakers usando el método 'maxclust'
+        if num_speakers_detected > max_speakers:
+            print(f"[DIARIZATION] WARNING: Still detecting {num_speakers_detected} speakers after threshold adjustment, forcing to {max_speakers} using maxclust method")
+            cluster_labels = fcluster(linkage_matrix, max_speakers, criterion='maxclust')
+            num_speakers_detected = len(np.unique(cluster_labels))
+            print(f"[DIARIZATION] After forcing maxclust: {num_speakers_detected} speakers")
         
         num_speakers = num_speakers_detected
         print(f"[DIARIZATION] Identified {num_speakers} speakers")

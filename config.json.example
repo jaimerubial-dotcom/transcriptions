@@ -169,12 +169,14 @@
     "enabled": true,
     "_note_resemblyzer": "resemblyzer: Completamente offline, modelos incluidos en el paquete. No requiere descarga ni conexión a internet.",
     "_note_execution": "La diarización se ejecuta ANTES de la transcripción.",
-    "segment_length": 2.5,
-    "segment_overlap": 0.3,
-    "clustering_threshold_percentile": 75,
-    "max_speakers": 8,
+    "segment_length": 3.0,
+    "segment_overlap": 0.2,
+    "clustering_threshold_percentile": 80,
+    "max_speakers": 4,
     "min_segment_duration": 0.5,
-    "_note_params": "segment_length: duración de cada ventana de análisis (segundos). segment_overlap: solapamiento entre ventanas. clustering_threshold_percentile: percentil para threshold de clustering (mayor = menos speakers). max_speakers: límite máximo de speakers detectados. min_segment_duration: duración mínima de segmento para considerar (filtra ruido)."
+    "force_two_speakers": true,
+    "_note_params": "segment_length: duración de cada ventana de análisis (segundos). segment_overlap: solapamiento entre ventanas. clustering_threshold_percentile: percentil para threshold de clustering (mayor = menos speakers, recomendado 80-85). max_speakers: límite máximo de speakers detectados. min_segment_duration: duración mínima de segmento para considerar (filtra ruido). force_two_speakers: si true, fuerza máximo 2 speakers para conversaciones típicas agente-cliente (< 5min).",
+    "_note_force_two_speakers": "Para conversaciones bancarias típicas (agente-caller), force_two_speakers=true limita a 2 speakers para < 5min, 3 para > 5min. Esto reduce falsos positivos causados por variaciones en la voz del mismo speaker."
   },
   "workflow": {
     "_comment": "Configuración del workflow de procesamiento de audio. Puedes habilitar/deshabilitar cada paso individualmente para experimentar con diferentes combinaciones.",

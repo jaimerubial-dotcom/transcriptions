@@ -201,9 +201,10 @@ def process_audio(self, audio_path, filename):
                     print(f"[TASKS] Diarization validated: {msg}")
                 
                 # MEJORA DE CALIDAD: Mejorar diarización
+                # Nota: text aún no existe (la diarización se hace antes de la transcripción)
                 print("[TASKS] Improving diarization quality...")
                 try:
-                    diarization_result, quality_improvements = validate_and_improve_diarization(diarization_result, text)
+                    diarization_result, quality_improvements = validate_and_improve_diarization(diarization_result, None)
                     if quality_improvements.get('improvements'):
                         print(f"[TASKS] Diarization quality improvements applied: {quality_improvements.get('improvements')}")
                         print(f"[TASKS] Segments removed: {quality_improvements.get('segments_removed', 0)}")
