@@ -24,8 +24,19 @@ for sid in common_ids:
 
     # Alinear longitudes
     max_len = max(len(agent_audio), len(caller_audio))
-    agent_audio = agent_audio[:max_len] + AudioSegment.silent(max_len - len(agent_audio))
-    caller_audio = caller_audio[:max_len] + AudioSegment.silent(max_len - len(caller_audio))
+    
+    # Asegurar que ambos audios tengan exactamente max_len
+    # Si son más cortos, agregar silencio al final
+    # Si son más largos, truncar
+    if len(agent_audio) < max_len:
+        agent_audio = agent_audio + AudioSegment.silent(max_len - len(agent_audio))
+    elif len(agent_audio) > max_len:
+        agent_audio = agent_audio[:max_len]
+    
+    if len(caller_audio) < max_len:
+        caller_audio = caller_audio + AudioSegment.silent(max_len - len(caller_audio))
+    elif len(caller_audio) > max_len:
+        caller_audio = caller_audio[:max_len]
 
     # Crear estéreo (L=agente, R=cliente)
     stereo = AudioSegment.from_mono_audiosegments(agent_audio, caller_audio)
