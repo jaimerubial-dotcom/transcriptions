@@ -777,7 +777,8 @@ def process_audio(self, audio_path, filename):
     metrics.end_step('total')
     metrics_summary = metrics.get_summary()
     print(f"[METRICS] Processing completed in {metrics_summary['total_duration']:.2f}s")
-    print(f"[METRICS] Step durations: {', '.join([f'{k}: {v.get(\"duration\", 0):.2f}s' for k, v in metrics_summary['steps'].items()])}")
+    step_durations = [f"{k}: {v.get('duration', 0):.2f}s" for k, v in metrics_summary['steps'].items()]
+    print(f"[METRICS] Step durations: {', '.join(step_durations)}")
     
     # Agregar métricas al resultado
     result['metrics'] = metrics_summary
