@@ -26,36 +26,39 @@ for sid in common_ids:
     max_len = max(len(agent_audio), len(caller_audio))
     
     # Asegurar que ambos audios tengan exactamente max_len
-    # Usar método más seguro que evita problemas con slices de pydub
+    # Usar método que evita problemas con slices y raw_data
     agent_len = len(agent_audio)
     caller_len = len(caller_audio)
     
-    # Para agent_audio: usar raw_audio_data para evitar problemas con slices
+    # Para agent_audio
     if agent_len < max_len:
         # Agregar silencio al final
         silence_duration = max_len - agent_len
         agent_audio = agent_audio + AudioSegment.silent(duration=silence_duration)
     elif agent_len > max_len:
-        # Truncar usando raw_audio_data para evitar problemas de asignación de arrays
-        # Convertir a raw audio, truncar, y recrear
-        raw_audio = agent_audio.raw_data
+        # Truncar usando método que alinea correctamente con frames
+        # El problema está en que raw_data necesita estar alineado con frame_size
         frame_rate = agent_audio.frame_rate
         channels = agent_audio.channels
         sample_width = agent_audio.sample_width
+        frame_size = channels * sample_width
         
-        # Calcular bytes necesarios para max_len
-        bytes_per_ms = frame_rate * channels * sample_width / 1000.0
-        max_bytes = int(max_len * bytes_per_ms)
+        # Calcular número exacto de frames para max_len
+        frames_needed = int(frame_rate * max_len / 1000.0)
+        bytes_needed = frames_needed * frame_size
         
-        # Truncar raw audio
-        truncated_raw = raw_audio[:max_bytes]
+        # Obtener raw_data y truncar alineado con frame_size
+        raw_audio = agent_audio.raw_data
+        # Asegurar que truncamos a un múltiplo de frame_size
+        aligned_bytes = (bytes_needed // frame_size) * frame_size
         
-        # Recrear AudioSegment desde raw audio truncado
-        agent_audio = AudioSegment(
-            data=truncated_raw,
-            sample_width=sample_width,
-            frame_rate=frame_rate,
-            channels=channels
+        # Truncar raw audio alineado
+        truncated_raw = raw_audio[:aligned_bytes]
+        
+        # Recrear AudioSegment - usar _spawn para evitar problemas internos
+        agent_audio = agent_audio._spawn(
+            truncated_raw,
+            overrides={"frame_rate": frame_rate}
         )
     
     # Para caller_audio: mismo método
@@ -64,25 +67,28 @@ for sid in common_ids:
         silence_duration = max_len - caller_len
         caller_audio = caller_audio + AudioSegment.silent(duration=silence_duration)
     elif caller_len > max_len:
-        # Truncar usando raw_audio_data
-        raw_audio = caller_audio.raw_data
+        # Truncar usando método que alinea correctamente con frames
         frame_rate = caller_audio.frame_rate
         channels = caller_audio.channels
         sample_width = caller_audio.sample_width
+        frame_size = channels * sample_width
         
-        # Calcular bytes necesarios para max_len
-        bytes_per_ms = frame_rate * channels * sample_width / 1000.0
-        max_bytes = int(max_len * bytes_per_ms)
+        # Calcular número exacto de frames para max_len
+        frames_needed = int(frame_rate * max_len / 1000.0)
+        bytes_needed = frames_needed * frame_size
         
-        # Truncar raw audio
-        truncated_raw = raw_audio[:max_bytes]
+        # Obtener raw_data y truncar alineado con frame_size
+        raw_audio = caller_audio.raw_data
+        # Asegurar que truncamos a un múltiplo de frame_size
+        aligned_bytes = (bytes_needed // frame_size) * frame_size
         
-        # Recrear AudioSegment desde raw audio truncado
-        caller_audio = AudioSegment(
-            data=truncated_raw,
-            sample_width=sample_width,
-            frame_rate=frame_rate,
-            channels=channels
+        # Truncar raw audio alineado
+        truncated_raw = raw_audio[:aligned_bytes]
+        
+        # Recrear AudioSegment - usar _spawn para evitar problemas internos
+        caller_audio = caller_audio._spawn(
+            truncated_raw,
+            overrides={"frame_rate": frame_rate}
         )
 
     # Crear estéreo (L=agente, R=cliente)
