@@ -601,6 +601,7 @@ def generate_markdown_report(parsed_message: Dict, validation: Dict, llm_analysi
 def analyze_with_llm(swift_message: str, parsed_message: Dict) -> Optional[str]:
     """
     Usa Ollama LLM para generar un análisis adicional del mensaje.
+    OPTIMIZADO: Prompt más corto y directo para evitar timeouts.
     
     Args:
         swift_message: Mensaje SWIFT original
@@ -609,64 +610,90 @@ def analyze_with_llm(swift_message: str, parsed_message: Dict) -> Optional[str]:
     Returns:
         str: Análisis del LLM o None si falla
     """
-    # Preparar contexto del mensaje parseado
-    context = {
-        "message_type": "MT566 - Corporate Action Notification",
-        "fields": []
-    }
-    
+    # Preparar contexto simplificado (solo campos clave, sin JSON completo)
+    fields_summary = []
     if "4" in parsed_message.get("blocks", {}):
         for field in parsed_message["blocks"]["4"]["fields"]:
-            context["fields"].append({
-                "tag": field["tag"],
-                "name": field.get("spec", {}).get("name", ""),
-                "value": field["raw_value"],
-                "parsed": field.get("parsed_value", {})
-            })
+            tag = field["tag"]
+            name = field.get("spec", {}).get("name", "Unknown")
+            value = field["raw_value"]
+            # Solo agregar información esencial
+            fields_summary.append(f"- {tag} ({name}): {value}")
     
-    prompt = f"""Analiza este mensaje SWIFT MT566 (Corporate Action Notification) y proporciona:
+    fields_text = "\n".join(fields_summary) if fields_summary else "No fields found"
+    
+    # Prompt optimizado - más corto y directo
+    prompt = f"""Analiza este mensaje SWIFT MT566 y responde en Markdown:
 
-1. **Resumen ejecutivo**: ¿Qué tipo de acción corporativa se está notificando?
-2. **Análisis de campos críticos**: 
-   - Referencia de la transacción
-   - Tipo de función del mensaje
-   - Tipo de acción corporativa
-   - Fechas importantes
-   - Instrumento financiero involucrado
-   - Cantidades y montos
-3. **Implicaciones**: ¿Qué acciones debe tomar el receptor?
-4. **Validaciones adicionales**: ¿Hay algo inusual o que requiera atención?
-
-Mensaje SWIFT:
+**Mensaje:**
 ```
-{swift_message}
+{swift_message.strip()}
 ```
 
-Campos parseados:
-{json.dumps(context, indent=2, ensure_ascii=False)}
+**Campos principales:**
+{fields_text}
 
-Proporciona un análisis detallado y profesional en formato Markdown."""
+**Proporciona:**
+1. Resumen: ¿Qué acción corporativa se notifica?
+2. Campos críticos: Referencia, función, tipo, fechas, instrumento, cantidades
+3. Implicaciones: ¿Qué debe hacer el receptor?
+4. Validaciones: ¿Algo inusual?
+
+Respuesta concisa en Markdown."""
 
     try:
+        # Intentar usar configuración de Ollama desde config.json
+        try:
+            from config import get_config
+            config = get_config()
+            ollama_url = config.ollama_url
+            ollama_model = config.ollama_model
+            ollama_timeout = config.ollama_timeout
+            
+            # Convertir URL de /api/generate a /v1/chat/completions si es necesario
+            if '/api/generate' in ollama_url:
+                ollama_url = ollama_url.replace('/api/generate', '/v1/chat/completions')
+            elif '/v1/chat/completions' not in ollama_url:
+                ollama_url = ollama_url.rstrip('/') + '/v1/chat/completions'
+        except:
+            # Fallback a valores por defecto
+            ollama_url = OLLAMA_API_URL
+            ollama_model = "llama3.3"
+            ollama_timeout = 60  # Aumentar timeout por defecto
+        
         data = {
-            "model": "llama3.3",
+            "model": ollama_model,
             "messages": [
                 {"role": "user", "content": prompt}
             ],
-            "max_tokens": 2000,
-            "temperature": 0.3  # Más determinístico para análisis técnico
+            "max_tokens": 800,  # Reducido de 2000 a 800 (suficiente para análisis conciso)
+            "temperature": 0.2,  # Más determinístico
+            "stream": False
         }
         
-        response = requests.post(OLLAMA_API_URL, json=data, timeout=30)
+        print(f"   [LLM] Llamando a Ollama (modelo: {ollama_model}, timeout: {ollama_timeout}s)...")
+        response = requests.post(ollama_url, json=data, timeout=ollama_timeout)
         
         if response.status_code == 200:
             result = response.json()
-            return result['choices'][0]['message']['content']
+            content = result.get('choices', [{}])[0].get('message', {}).get('content', '')
+            if content:
+                return content
+            else:
+                print(f"[WARNING] LLM returned empty response")
+                return None
         else:
-            print(f"[WARNING] LLM analysis failed: {response.status_code} - {response.text}")
+            print(f"[WARNING] LLM analysis failed: {response.status_code}")
+            print(f"[WARNING] Response: {response.text[:200]}")
             return None
+    except requests.exceptions.Timeout:
+        print(f"[WARNING] LLM timeout after {ollama_timeout if 'ollama_timeout' in locals() else 60}s")
+        print(f"[WARNING] El análisis LLM es opcional, continuando sin él...")
+        return None
     except Exception as e:
         print(f"[WARNING] Error calling LLM: {e}")
+        import traceback
+        traceback.print_exc()
         return None
 
 
