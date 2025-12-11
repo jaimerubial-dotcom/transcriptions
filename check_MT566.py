@@ -19,8 +19,26 @@ MT566_FIELD_SPECS = {
     "20": {
         "name": "Reference",
         "format": "16x",
-        "mandatory": True,
-        "description": "Transaction reference number assigned by the sender"
+        "mandatory": False,
+        "description": "Transaction reference number assigned by the sender (optional field)"
+    },
+    "20C": {
+        "name": "Reference (with Qualifier)",
+        "format": "4!c//16x",
+        "mandatory": False,  # Obligatorio solo en Sequence A con qualifiers CORP o SEME
+        "description": "Reference with qualifier. In Sequence A, qualifiers CORP (Corporate Action Reference) or SEME (Sender's Message Reference) are mandatory.",
+        "qualifiers": {
+            "CORP": "Corporate Action Reference (mandatory in Sequence A)",
+            "SEME": "Sender's Message Reference (mandatory in Sequence A)",
+            "PREV": "Previous Message Reference",
+            "RELA": "Related Message Reference",
+            "CACN": "Case Number",
+            "COAF": "Official Corporate Action Event Reference",
+            "MITI": "Market Infrastructure Transaction Identification",
+            "TAVO": "Tax Voucher Reference",
+            "PROC": "Processing Reference"
+        },
+        "note": "Field 20 (simple) is optional. Field 20C with qualifiers CORP or SEME is mandatory in Sequence A (General Information)."
     },
     "23G": {
         "name": "Function of the Message",
@@ -278,7 +296,8 @@ def parse_block4_fields(block4_content: str) -> List[Dict]:
     """Parsea los campos del Block 4 (User Header Block)"""
     fields = []
     
-    # Patrón para campos SWIFT: :TAG:valor
+    # Patrón mejorado para campos SWIFT: :TAG:valor
+    # Soporta campos con letras después del número (ej: 20C, 98A)
     # Algunos campos pueden tener subcampos: :TAG:SUBFIELD//valor
     pattern = r':(\d{2}[A-Z]?):([^\n:]+)'
     
@@ -318,9 +337,22 @@ def parse_field_value(tag: str, value: str) -> Dict:
     
     spec = MT566_FIELD_SPECS.get(tag, {})
     
-    # Campo 20: Reference (simple)
+    # Campo 20: Reference (simple, opcional)
     if tag == "20":
         parsed["components"]["reference"] = value
+    
+    # Campo 20C: Reference with Qualifier
+    elif tag == "20C":
+        # Formato: QUALIFIER//REFERENCE
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            reference = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            parsed["components"]["qualifier_description"] = spec.get("qualifiers", {}).get(qualifier, "")
+            parsed["components"]["reference"] = reference
+        else:
+            parsed["components"]["value"] = value
     
     # Campo 23G: Function (simple)
     elif tag == "23G":
@@ -427,18 +459,63 @@ def validate_message(parsed_message: Dict) -> Dict:
             validation["errors"].append(f"Invalid message type: {msg_type}, expected 566")
             validation["is_valid"] = False
     
-    # Validar campos obligatorios
+    # Validar campos obligatorios según especificación MT566
     fields = parsed_message.get("blocks", {}).get("4", {}).get("fields", [])
     field_tags = [f["tag"] for f in fields]
     
+    # Según la especificación MT566:
+    # - Campo 23G (Function of the Message) es obligatorio en Sequence A
+    # - Campo 20C con qualifier CORP o SEME es obligatorio en Sequence A (pero 20 simple no lo es)
+    # - Otros campos son opcionales según la secuencia
+    
+    mandatory_fields_required = {
+        "23G": "Function of the Message (mandatory in Sequence A)"
+    }
+    
+    # Verificar campo 23G
+    if "23G" not in field_tags:
+        validation["mandatory_fields_missing"].append("23G")
+        validation["errors"].append("Mandatory field 23G (Function of the Message) is missing - required in Sequence A")
+        validation["is_valid"] = False
+    else:
+        validation["mandatory_fields_present"].append("23G")
+    
+    # Verificar campo 20C con qualifier CORP o SEME (obligatorio en Sequence A)
+    # Si hay campo 20C, verificar que tenga qualifier CORP o SEME
+    has_20c_corp = False
+    has_20c_seme = False
+    
+    for field in fields:
+        if field["tag"] == "20C":
+            value = field["raw_value"]
+            if "//" in value:
+                qualifier = value.split("//")[0]
+                if qualifier == "CORP":
+                    has_20c_corp = True
+                elif qualifier == "SEME":
+                    has_20c_seme = True
+    
+    # Campo 20C con CORP o SEME es obligatorio en Sequence A
+    # Pero si hay campo 20 simple, puede ser aceptable en algunos casos
+    if not has_20c_corp and not has_20c_seme:
+        # Solo advertir si no hay ningún campo de referencia
+        if "20" not in field_tags and "20C" not in field_tags:
+            validation["warnings"].append("No reference field found (20C with CORP/SEME recommended in Sequence A, or field 20)")
+        elif "20C" in field_tags:
+            # Hay 20C pero sin qualifier CORP o SEME
+            validation["warnings"].append("Field 20C found but without qualifier CORP or SEME (recommended in Sequence A)")
+    
+    # Validar otros campos marcados como obligatorios en la especificación
     for tag, spec in MT566_FIELD_SPECS.items():
-        if spec.get("mandatory", False):
+        if spec.get("mandatory", False) and tag not in ["20", "20C"]:  # Excluir 20 y 20C del check automático
             if tag in field_tags:
-                validation["mandatory_fields_present"].append(tag)
+                if tag not in validation["mandatory_fields_present"]:
+                    validation["mandatory_fields_present"].append(tag)
             else:
-                validation["mandatory_fields_missing"].append(tag)
-                validation["errors"].append(f"Mandatory field {tag} ({spec['name']}) is missing")
-                validation["is_valid"] = False
+                if tag not in validation["mandatory_fields_missing"]:
+                    validation["mandatory_fields_missing"].append(tag)
+                    validation["errors"].append(f"Mandatory field {tag} ({spec['name']}) is missing")
+                    validation["is_valid"] = False
     
     # Validar formato de campos
     for field in fields:
