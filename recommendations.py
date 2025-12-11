@@ -132,19 +132,23 @@ Classify this banking conversation into ONE of the following categories. Choose 
 - Select the SINGLE category that best describes this conversation
 - Consider the main topic and purpose of the conversation
 - Be specific and accurate
+- You MUST use the EXACT category name from the list above (copy it exactly)
 
 ## Response Format
 
-Your response must have TWO sections:
+Your response must have TWO sections in this EXACT order:
 
 ### Section 1: Priority Items
 List the top 3-5 high-priority items with brief explanations of why they're urgent.
 
 ### Section 2: Classification
-Provide your classification in this exact format:
-**Classification:** [exact category name from the list above]
+You MUST provide your classification in this EXACT format (copy this format exactly):
+
+**Classification:** [paste the EXACT category name from the list above]
 **Confidence:** [High/Medium/Low]
 **Reasoning:** [brief explanation of why this category was chosen]
+
+IMPORTANT: The classification section MUST appear at the end of your response. Use the EXACT category name from the list provided above.
 
 Please structure your response with proper markdown formatting:
 - Use ## for main section headings
@@ -192,14 +196,16 @@ Format your complete response in proper markdown.<|end|>
         # Buscar en diferentes formatos posibles
         import re
         
-        # Patrón 1: **Classification:** [label]
+        print(f"[OLLAMA_CLASSIFICATION] Attempting to extract classification from response (length: {len(full_response)})")
+        
+        # Estrategia 1: Buscar patrón exacto **Classification:** [label]
         classification_match = re.search(
             r'\*\*Classification:\*\*\s*([^\n*]+)',
             full_response,
             re.IGNORECASE
         )
         
-        # Si no se encuentra, buscar sin los asteriscos
+        # Estrategia 2: Buscar sin asteriscos
         if not classification_match:
             classification_match = re.search(
                 r'Classification:\s*([^\n]+)',
@@ -207,9 +213,18 @@ Format your complete response in proper markdown.<|end|>
                 re.IGNORECASE
             )
         
-        # Si aún no se encuentra, buscar en la sección "Classification"
+        # Estrategia 3: Buscar después de "Section 2: Classification" o "### Section 2"
         if not classification_match:
-            # Buscar después de "## Classification" o "### Classification"
+            section_match = re.search(
+                r'(?:Section\s*2|###\s*Section\s*2)[^\n]*Classification[^\n]*\n(?:[^\n]*\n)*?[:\-]\s*([^\n]+)',
+                full_response,
+                re.IGNORECASE | re.MULTILINE
+            )
+            if section_match:
+                classification_match = section_match
+        
+        # Estrategia 4: Buscar después de "## Classification" o "### Classification"
+        if not classification_match:
             section_match = re.search(
                 r'##?\s*Classification[^\n]*\n(?:[^\n]*\n)*?[:\-]\s*([^\n]+)',
                 full_response,
@@ -218,6 +233,39 @@ Format your complete response in proper markdown.<|end|>
             if section_match:
                 classification_match = section_match
         
+        # Estrategia 5: Buscar cualquier mención de una etiqueta válida cerca de "Classification"
+        if not classification_match:
+            # Buscar la palabra "Classification" y luego buscar etiquetas válidas cerca
+            classification_context = re.search(
+                r'Classification[^\n]{0,200}',
+                full_response,
+                re.IGNORECASE
+            )
+            if classification_context:
+                context_text = classification_context.group(0).lower()
+                # Buscar etiquetas válidas en el contexto
+                for label in classification_labels:
+                    label_lower = label.lower()
+                    # Buscar la etiqueta completa o palabras clave
+                    if label_lower in context_text:
+                        # Intentar extraer la etiqueta completa del contexto
+                        label_match = re.search(
+                            re.escape(label_lower),
+                            context_text,
+                            re.IGNORECASE
+                        )
+                        if label_match:
+                            # Crear un match artificial con la etiqueta encontrada
+                            class MatchObj:
+                                def __init__(self, label):
+                                    self._label = label
+                                def group(self, n):
+                                    return self._label if n == 1 else None
+                            classification_match = MatchObj(label)
+                            print(f"[OLLAMA_CLASSIFICATION] Found label '{label}' in classification context")
+                            break
+        
+        # Extraer confidence
         confidence_match = re.search(
             r'\*\*Confidence:\*\*\s*([^\n*]+)',
             full_response,
@@ -230,6 +278,7 @@ Format your complete response in proper markdown.<|end|>
                 re.IGNORECASE
             )
         
+        # Extraer reasoning
         reasoning_match = re.search(
             r'\*\*Reasoning:\*\*\s*([^\n]+(?:\n(?!\*\*)[^\n]+)*)',
             full_response,
@@ -244,27 +293,57 @@ Format your complete response in proper markdown.<|end|>
         
         if classification_match:
             classification_label = classification_match.group(1).strip()
-            # Limpiar el label (remover asteriscos, corchetes, etc.)
-            classification_label = re.sub(r'[*\[\]]', '', classification_label).strip()
+            # Limpiar el label (remover asteriscos, corchetes, comillas, etc.)
+            classification_label = re.sub(r'[*\[\]"\']', '', classification_label).strip()
+            
+            print(f"[OLLAMA_CLASSIFICATION] Extracted label: '{classification_label}'")
             
             # Verificar que la etiqueta esté en la lista de etiquetas válidas
-            # Buscar la etiqueta más cercana (case-insensitive)
+            # Buscar la etiqueta más cercana (case-insensitive y fuzzy matching)
             classification_label_lower = classification_label.lower()
             matched_label = None
             best_match_score = 0
             
+            # Normalizar etiquetas para comparación (remover guiones, espacios extra, etc.)
+            def normalize_label(label):
+                return re.sub(r'[-\s]+', ' ', label.lower().strip())
+            
+            normalized_extracted = normalize_label(classification_label)
+            
             for label in classification_labels:
                 label_lower = label.lower()
-                # Coincidencia exacta
+                normalized_label = normalize_label(label)
+                
+                # Coincidencia exacta (normalizada)
+                if normalized_label == normalized_extracted:
+                    matched_label = label
+                    print(f"[OLLAMA_CLASSIFICATION] Exact match found: {label}")
+                    break
+                
+                # Coincidencia exacta (sin normalizar)
                 if label_lower == classification_label_lower:
                     matched_label = label
+                    print(f"[OLLAMA_CLASSIFICATION] Exact match (case-insensitive) found: {label}")
                     break
+                
                 # Coincidencia parcial (una contiene a la otra)
                 if classification_label_lower in label_lower or label_lower in classification_label_lower:
                     # Calcular score de similitud (longitud de la coincidencia)
                     match_len = min(len(classification_label_lower), len(label_lower))
                     if match_len > best_match_score:
                         best_match_score = match_len
+                        matched_label = label
+                
+                # Buscar palabras clave importantes (account, loan, card, etc.)
+                key_words = ['account', 'loan', 'card', 'payment', 'transfer', 'balance', 
+                           'inquiry', 'service', 'complaint', 'fraud', 'regulatory', 
+                           'compliance', 'investment', 'mortgage', 'credit']
+                extracted_words = set(normalized_extracted.split())
+                label_words = set(normalized_label.split())
+                common_words = extracted_words.intersection(label_words)
+                if len(common_words) >= 2:  # Al menos 2 palabras en común
+                    if len(common_words) > best_match_score / 10:  # Mejor match
+                        best_match_score = len(common_words) * 10
                         matched_label = label
             
             if matched_label:
@@ -275,12 +354,13 @@ Format your complete response in proper markdown.<|end|>
                     'reasoning': reasoning_match.group(1).strip() if reasoning_match else 'No reasoning provided',
                     'model_type': 'ollama_llm'
                 }
-                print(f"[OLLAMA_CLASSIFICATION] Classified as: {matched_label}")
+                print(f"[OLLAMA_CLASSIFICATION] SUCCESS: Classified as: {matched_label}")
                 print(f"[OLLAMA_CLASSIFICATION] Original label from LLM: {classification_label}")
                 print(f"[OLLAMA_CLASSIFICATION] Confidence: {ollama_classification['confidence']}")
             else:
                 print(f"[OLLAMA_CLASSIFICATION] WARNING: Classification label '{classification_label}' not found in valid labels")
-                print(f"[OLLAMA_CLASSIFICATION] Available labels: {classification_labels[:3]}...")
+                print(f"[OLLAMA_CLASSIFICATION] Available labels: {', '.join(classification_labels[:5])}...")
+                # Aún así, guardar la clasificación con advertencia
                 ollama_classification = {
                     'label': classification_label,
                     'original_label': classification_label,
@@ -289,9 +369,27 @@ Format your complete response in proper markdown.<|end|>
                     'model_type': 'ollama_llm',
                     'warning': 'Label not in standard classification list'
                 }
+                print(f"[OLLAMA_CLASSIFICATION] Saved with warning (label not in standard list)")
         else:
             print("[OLLAMA_CLASSIFICATION] WARNING: Could not extract classification from Ollama response")
-            print("[OLLAMA_CLASSIFICATION] Response preview:", full_response[:500])
+            print(f"[OLLAMA_CLASSIFICATION] Response preview (first 800 chars):\n{full_response[:800]}")
+            print(f"[OLLAMA_CLASSIFICATION] Response preview (last 500 chars):\n...{full_response[-500:]}")
+            # Intentar buscar cualquier etiqueta válida en toda la respuesta como último recurso
+            response_lower = full_response.lower()
+            for label in classification_labels:
+                if label.lower() in response_lower:
+                    print(f"[OLLAMA_CLASSIFICATION] Found label '{label}' somewhere in response, but not in expected format")
+                    # Crear clasificación con la etiqueta encontrada
+                    ollama_classification = {
+                        'label': label,
+                        'original_label': label,
+                        'confidence': 'Unknown',
+                        'reasoning': 'Label found in response but not in expected format',
+                        'model_type': 'ollama_llm',
+                        'warning': 'Extracted from response context, not from structured format'
+                    }
+                    print(f"[OLLAMA_CLASSIFICATION] Created classification from context: {label}")
+                    break
         
         # Retornar diccionario con ambos resultados
         return {
