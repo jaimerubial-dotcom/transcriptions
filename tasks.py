@@ -861,6 +861,7 @@ def process_audio(self, audio_path, filename):
             transcription=text,  # Asegurar que se pasa el texto completo
             classification_result=classification_result,
             ollama_classification_result=ollama_classification_result,  # Nueva: clasificación de Ollama
+            sentiment_result=sentiment_result,  # Nueva: análisis de sentimiento (texto + audio)
             summary=minutes_of_meeting,
             recommendations=next_steps,
             priority_items=priority_items,
@@ -891,7 +892,7 @@ def process_audio(self, audio_path, filename):
     return result
 
 
-def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items, diarization_result=None, aligned_transcription=None, diarization_summary="", entities_result=None, ollama_classification_result=None):
+def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items, diarization_result=None, aligned_transcription=None, diarization_summary="", entities_result=None, ollama_classification_result=None, sentiment_result=None):
     """
     Guarda todos los resultados del procesamiento en un archivo Markdown.
     
@@ -908,6 +909,7 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         diarization_summary: Resumen de diarización (opcional)
         entities_result: Resultado de extracción de entidades (opcional)
         ollama_classification_result: Resultado de clasificación de Ollama (opcional, para comparación)
+        sentiment_result: Resultado de análisis de sentimiento (opcional, texto + audio)
     """
     try:
         from config import get_config
@@ -981,6 +983,77 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 
 """
         
+        # Preparar sección de sentimiento si está disponible
+        sentiment_section = ""
+        if sentiment_result:
+            sentiment_label = sentiment_result.get('label', 'unknown')
+            sentiment_score = sentiment_result.get('score', 0.0)
+            sentiment_confidence = sentiment_result.get('confidence', 'low')
+            sentiment_method = sentiment_result.get('method', 'unknown')
+            sentiment_all_scores = sentiment_result.get('all_scores', {})
+            
+            # Información de texto y audio si está disponible
+            text_sentiment_info = sentiment_result.get('text_sentiment')
+            audio_sentiment_info = sentiment_result.get('audio_sentiment')
+            weights = sentiment_result.get('weights', {})
+            
+            sentiment_section = f"""
+**Sentiment Result:**
+- **Label**: {sentiment_label}
+- **Score**: {sentiment_score:.4f} ({sentiment_score:.2%})
+- **Confidence**: {sentiment_confidence}
+- **Method**: {sentiment_method}
+
+**All Sentiment Scores:**
+{chr(10).join([f"- {label}: {score:.4f} ({score:.2%})" for label, score in sorted(sentiment_all_scores.items(), key=lambda x: x[1], reverse=True)])}
+"""
+            
+            # Agregar detalles de análisis por fuente si es híbrido
+            if sentiment_method == 'hybrid_text_audio' and (text_sentiment_info or audio_sentiment_info):
+                sentiment_section += "\n**Analysis by Source:**\n\n"
+                
+                if text_sentiment_info:
+                    text_label = text_sentiment_info.get('label', 'unknown')
+                    text_score = text_sentiment_info.get('score', 0.0)
+                    text_weight = weights.get('text', 0.5)
+                    sentiment_section += f"- **Text (FinBERT)**: {text_label} (score: {text_score:.4f}, weight: {text_weight:.2f})\n"
+                
+                if audio_sentiment_info:
+                    audio_label = audio_sentiment_info.get('label', 'unknown')
+                    audio_score = audio_sentiment_info.get('score', 0.0)
+                    audio_weight = weights.get('audio', 0.5)
+                    prosodic_features = audio_sentiment_info.get('prosodic_features', {})
+                    sentiment_section += f"- **Audio (Prosodic)**: {audio_label} (score: {audio_score:.4f}, weight: {audio_weight:.2f})\n"
+                    
+                    # Mostrar características prosódicas
+                    if prosodic_features:
+                        energy = prosodic_features.get('energy', 0.0)
+                        pitch = prosodic_features.get('pitch', 0.0)
+                        tempo = prosodic_features.get('tempo', 0.0)
+                        speech_ratio = prosodic_features.get('speech_ratio', 0.0)
+                        sentiment_section += f"\n  **Prosodic Features:**\n"
+                        sentiment_section += f"  - Energy: {energy:.4f}\n"
+                        sentiment_section += f"  - Pitch: {pitch:.2f} Hz\n"
+                        sentiment_section += f"  - Tempo: {tempo:.2f} words/sec\n"
+                        sentiment_section += f"  - Speech Ratio: {speech_ratio:.2%}\n"
+            elif sentiment_method == 'text_only' and text_sentiment_info:
+                sentiment_section += f"\n*Note: Only text analysis available (FinBERT)*\n"
+            elif sentiment_method == 'audio_only' and audio_sentiment_info:
+                sentiment_section += f"\n*Note: Only audio analysis available (Prosodic Features)*\n"
+                prosodic_features = audio_sentiment_info.get('prosodic_features', {})
+                if prosodic_features:
+                    energy = prosodic_features.get('energy', 0.0)
+                    pitch = prosodic_features.get('pitch', 0.0)
+                    tempo = prosodic_features.get('tempo', 0.0)
+                    speech_ratio = prosodic_features.get('speech_ratio', 0.0)
+                    sentiment_section += f"\n**Prosodic Features:**\n"
+                    sentiment_section += f"- Energy: {energy:.4f}\n"
+                    sentiment_section += f"- Pitch: {pitch:.2f} Hz\n"
+                    sentiment_section += f"- Tempo: {tempo:.2f} words/sec\n"
+                    sentiment_section += f"- Speech Ratio: {speech_ratio:.2%}\n"
+        else:
+            sentiment_section = "*No sentiment analysis available*"
+        
         # Preparar sección de clasificación de Ollama si está disponible
         ollama_classification_section = ""
         if ollama_classification_result:
@@ -1036,6 +1109,14 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 **All Category Scores:**
 {chr(10).join([f"- {label}: {score:.4f} ({score:.2%})" for label, score in sorted(classification_result.get('all_scores', {}).items(), key=lambda x: x[1], reverse=True)])}
 {ollama_classification_section}
+
+## Sentiment Analysis
+
+*Source: Hybrid (Text: FinBERT + Audio: Prosodic Features)*
+
+{sentiment_section}
+
+---
 
 ## Transcription
 

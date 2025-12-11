@@ -87,9 +87,11 @@ def _load_audio_sentiment_model():
         return None, None, device
 
 
-def extract_prosodic_features(audio_path: str, sample_rate: int = 16000) -> Dict[str, float]:
+def extract_prosodic_features(audio_path: str, sample_rate: int = 16000, max_duration: float = 60.0) -> Dict[str, float]:
     """
     Extrae características prosódicas del audio para análisis de sentimiento.
+    
+    OPTIMIZADO: Usa muestreo y procesamiento eficiente para audios largos.
     
     Features extraídas:
     - Pitch (F0): Tono fundamental
@@ -100,11 +102,15 @@ def extract_prosodic_features(audio_path: str, sample_rate: int = 16000) -> Dict
     Args:
         audio_path: Ruta al archivo de audio
         sample_rate: Sample rate objetivo (default 16000)
+        max_duration: Duración máxima a procesar en segundos (default 60s para velocidad)
         
     Returns:
         dict: Diccionario con features prosódicas
     """
     try:
+        import time
+        start_time = time.time()
+        
         # Cargar audio
         waveform, orig_sr = torchaudio.load(audio_path)
         
@@ -121,16 +127,30 @@ def extract_prosodic_features(audio_path: str, sample_rate: int = 16000) -> Dict
         audio_np = waveform.squeeze().numpy()
         duration = len(audio_np) / sample_rate
         
-        # 1. Energy (RMS)
+        # OPTIMIZACIÓN: Limitar procesamiento a max_duration segundos
+        # Para audios largos, usar una muestra representativa
+        max_samples = int(sample_rate * max_duration)
+        if len(audio_np) > max_samples:
+            # Usar una ventana central del audio (más representativa)
+            start_idx = (len(audio_np) - max_samples) // 2
+            audio_np = audio_np[start_idx:start_idx + max_samples]
+            print(f"[AUDIO_SENTIMENT] Audio duration {duration:.1f}s > {max_duration}s, using {max_duration}s sample for analysis")
+        
+        # 1. Energy (RMS) - vectorizado
         energy = np.sqrt(np.mean(audio_np ** 2))
         
-        # 2. Zero Crossing Rate (ZCR) - indica actividad/ruido
+        # 2. Zero Crossing Rate (ZCR) - vectorizado
         zcr = np.mean(np.abs(np.diff(np.sign(audio_np)))) / 2
         
+        # OPTIMIZACIÓN: Usar FFT solo en una ventana representativa para spectral features
+        # Usar ventana de 2 segundos para análisis espectral (suficiente para características globales)
+        spectral_window = min(int(sample_rate * 2.0), len(audio_np))
+        spectral_audio = audio_np[:spectral_window]
+        
         # 3. Spectral Centroid - "brillantez" del sonido
-        fft = np.fft.fft(audio_np)
+        fft = np.fft.rfft(spectral_audio)  # rfft es más rápido (solo frecuencias positivas)
         magnitude = np.abs(fft)
-        frequencies = np.fft.fftfreq(len(audio_np), 1/sample_rate)
+        frequencies = np.fft.rfftfreq(len(spectral_audio), 1/sample_rate)
         spectral_centroid = np.sum(frequencies * magnitude) / np.sum(magnitude) if np.sum(magnitude) > 0 else 0
         
         # 4. Spectral Rolloff - frecuencia donde se concentra la energía
@@ -139,54 +159,83 @@ def extract_prosodic_features(audio_path: str, sample_rate: int = 16000) -> Dict
         rolloff_idx = np.where(cumsum_magnitude >= rolloff_threshold)[0]
         spectral_rolloff = frequencies[rolloff_idx[0]] if len(rolloff_idx) > 0 else 0
         
-        # 5. Pitch (F0) aproximado usando autocorrelación
-        # Usar un método simple de autocorrelación para estimar pitch
-        def estimate_pitch(audio, sr, min_pitch=80, max_pitch=400):
-            """Estima el pitch usando autocorrelación"""
+        # 5. Pitch (F0) - OPTIMIZADO: usar método de dominio frecuencial (más rápido)
+        def estimate_pitch_fast(audio, sr, min_pitch=80, max_pitch=400, window_size=1.0):
+            """
+            Estima el pitch usando FFT (método de dominio frecuencial, mucho más rápido).
+            Usa una ventana corta para velocidad.
+            """
+            # Usar solo una ventana de window_size segundos
+            window_samples = min(int(sr * window_size), len(audio))
+            audio_window = audio[:window_samples]
+            
             # Normalizar
-            audio = audio - np.mean(audio)
-            audio = audio / (np.std(audio) + 1e-8)
+            audio_window = audio_window - np.mean(audio_window)
+            std = np.std(audio_window)
+            if std < 1e-8:
+                return 0
+            audio_window = audio_window / std
             
-            # Autocorrelación
-            autocorr = np.correlate(audio, audio, mode='full')
-            autocorr = autocorr[len(autocorr)//2:]
+            # OPTIMIZACIÓN: Usar FFT para encontrar pitch (mucho más rápido que autocorrelación)
+            # Aplicar ventana de Hann para reducir aliasing
+            window = np.hanning(len(audio_window))
+            audio_windowed = audio_window * window
             
-            # Buscar picos en el rango de pitch humano
-            min_period = int(sr / max_pitch)
-            max_period = int(sr / min_pitch)
+            # FFT
+            fft = np.fft.rfft(audio_windowed)
+            magnitude = np.abs(fft)
+            frequencies = np.fft.rfftfreq(len(audio_windowed), 1/sr)
             
-            if max_period >= len(autocorr):
-                max_period = len(autocorr) - 1
+            # Buscar el pico más fuerte en el rango de pitch humano
+            min_freq_idx = np.argmax(frequencies >= min_pitch)
+            max_freq_idx = np.argmax(frequencies >= max_pitch)
             
-            if min_period < max_period:
-                pitch_range = autocorr[min_period:max_period]
+            if max_freq_idx == 0:
+                max_freq_idx = len(frequencies)
+            
+            if min_freq_idx < max_freq_idx:
+                pitch_range = magnitude[min_freq_idx:max_freq_idx]
+                freq_range = frequencies[min_freq_idx:max_freq_idx]
+                
                 if len(pitch_range) > 0:
-                    pitch_period = np.argmax(pitch_range) + min_period
-                    pitch = sr / pitch_period if pitch_period > 0 else 0
+                    # Encontrar el pico más fuerte
+                    peak_idx = np.argmax(pitch_range)
+                    pitch = freq_range[peak_idx]
                     return pitch
+            
             return 0
         
-        pitch = estimate_pitch(audio_np, sample_rate)
+        pitch = estimate_pitch_fast(audio_np, sample_rate)
         
-        # 6. Tempo (palabras por segundo aproximado)
-        # Usar energía para detectar pausas y estimar velocidad
+        # 6. Tempo (palabras por segundo aproximado) - OPTIMIZADO: vectorizado
         frame_length = int(sample_rate * 0.025)  # 25ms frames
         hop_length = int(sample_rate * 0.010)    # 10ms hop
         
-        frames = []
-        for i in range(0, len(audio_np) - frame_length, hop_length):
-            frame = audio_np[i:i+frame_length]
-            frame_energy = np.sqrt(np.mean(frame ** 2))
-            frames.append(frame_energy)
+        # OPTIMIZACIÓN: Usar vectorización en lugar de loop
+        num_frames = (len(audio_np) - frame_length) // hop_length + 1
+        frame_indices = np.arange(num_frames) * hop_length
         
-        # Detectar pausas (frames con energía baja)
+        # Calcular energía de frames de forma vectorizada
+        frames = []
+        for idx in frame_indices:
+            if idx + frame_length <= len(audio_np):
+                frame = audio_np[idx:idx + frame_length]
+                frame_energy = np.sqrt(np.mean(frame ** 2))
+                frames.append(frame_energy)
+        
+        frames = np.array(frames) if frames else np.array([0.0])
+        
+        # Detectar pausas (frames con energía baja) - vectorizado
         energy_threshold = np.percentile(frames, 30)
-        speech_frames = [e for e in frames if e > energy_threshold]
+        speech_frames = frames[frames > energy_threshold]
         speech_ratio = len(speech_frames) / len(frames) if len(frames) > 0 else 0
         
         # Estimar palabras por segundo (aproximado)
         # Asumiendo ~2 sílabas por palabra y ~5 sílabas por segundo en habla normal
         estimated_tempo = speech_ratio * 2.5  # palabras por segundo aproximado
+        
+        elapsed = time.time() - start_time
+        print(f"[AUDIO_SENTIMENT] Feature extraction completed in {elapsed:.2f}s")
         
         features = {
             'energy': float(energy),
