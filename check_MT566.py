@@ -1,10 +1,679 @@
+"""
+Análisis riguroso de mensajes SWIFT MT566 (Corporate Action Notification).
+
+Este script parsea, valida y documenta todos los campos de un mensaje MT566,
+proporcionando un análisis completo y detallado.
+"""
+
 import requests
+import re
+from typing import Dict, List, Optional, Tuple
+from datetime import datetime
+import json
 
 # URL de tu API Ollama local
 OLLAMA_API_URL = "http://localhost:11434/v1/chat/completions"
 
-# Tu mensaje SWIFT MT566
-swift_message = """
+# Especificación de campos MT566 (Corporate Action Notification)
+MT566_FIELD_SPECS = {
+    "20": {
+        "name": "Reference",
+        "format": "16x",
+        "mandatory": True,
+        "description": "Transaction reference number assigned by the sender"
+    },
+    "23G": {
+        "name": "Function of the Message",
+        "format": "4!a",
+        "mandatory": True,
+        "description": "Function code: NEWM (new message), CANC (cancellation), REPL (replacement), etc.",
+        "values": {
+            "NEWM": "New message",
+            "CANC": "Cancellation",
+            "REPL": "Replacement",
+            "DUPL": "Duplicate"
+        }
+    },
+    "22F": {
+        "name": "Indicator",
+        "format": "4!a[/35x]",
+        "mandatory": False,
+        "description": "Type of corporate action or indicator",
+        "values": {
+            "CAEV": "Corporate Action Event",
+            "CAWU": "Cash Withdrawal",
+            "DRAW": "Drawing",
+            "REDM": "Redemption",
+            "EXER": "Exercise",
+            "ODLT": "Odd Lot Sale",
+            "SPLI": "Split",
+            "RHDI": "Rights Issue",
+            "DVCA": "Dividend",
+            "DVSE": "Dividend Election",
+            "CHAN": "Change",
+            "EXWA": "Exchange",
+            "INCR": "Increase",
+            "DECR": "Decrease",
+            "CONV": "Conversion",
+            "MERGE": "Merger",
+            "SPIN": "Spin-off",
+            "TEND": "Tender",
+            "BONU": "Bonus",
+            "RHDI": "Rights Issue",
+            "EXOF": "Exchange Offer",
+            "CAPG": "Capital Gains",
+            "CAPI": "Capitalisation",
+            "INTR": "Interest Payment",
+            "LIQU": "Liquidation",
+            "PRII": "Principal and Interest",
+            "REDO": "Redemption at Option of Issuer",
+            "REDM": "Redemption at Option of Holder",
+            "REDP": "Partial Redemption",
+            "REGR": "Regulatory",
+            "SHPR": "Shares Premium",
+            "SMAL": "Small Lots",
+            "SOFF": "Shares Offer",
+            "SPLF": "Split Final",
+            "TAXR": "Tax Reclaim",
+            "TEND": "Tender",
+            "TREC": "Tax Reclaim",
+            "WTRC": "Withholding Tax Relief Certification",
+            "OTHR": "Other"
+        }
+    },
+    "98A": {
+        "name": "Date/Time",
+        "format": "4!c//8!n",
+        "mandatory": False,
+        "description": "Date and time information",
+        "subfields": {
+            "STAT": "Status date",
+            "PAYD": "Payment date",
+            "EXPI": "Expiry date",
+            "RDTE": "Record date",
+            "EXCH": "Exchange date",
+            "EARL": "Early deadline",
+            "LATE": "Late deadline",
+            "ADMT": "Admission date",
+            "RDDT": "Record date",
+            "REGI": "Registration date",
+            "REQU": "Requested execution date",
+            "SETT": "Settlement date",
+            "TRAD": "Trade date",
+            "VALU": "Valuation date"
+        }
+    },
+    "98C": {
+        "name": "Date/Time/Period",
+        "format": "4!c//8!n[4!n][/[N]4!n[4!n]]",
+        "mandatory": False,
+        "description": "Date, time and period information"
+    },
+    "98E": {
+        "name": "Date/Time/Period",
+        "format": "4!c//8!n[4!n][/[N]4!n[4!n]]",
+        "mandatory": False,
+        "description": "Date, time and period information (extended format)"
+    },
+    "35B": {
+        "name": "Identification of the Financial Instrument",
+        "format": "[ISIN1!e12!c][4*35x]",
+        "mandatory": False,
+        "description": "ISIN and/or description of the financial instrument",
+        "subfields": {
+            "ISIN": "International Securities Identification Number"
+        }
+    },
+    "36": {
+        "name": "Quantity of Financial Instrument",
+        "format": "4!d[15d]",
+        "mandatory": False,
+        "description": "Quantity of the financial instrument"
+    },
+    "19A": {
+        "name": "Amount",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Amount in a specified currency",
+        "subfields": {
+            "NETT": "Net amount",
+            "GROS": "Gross amount",
+            "FAMT": "Final amount",
+            "PAMT": "Provisional amount",
+            "INTR": "Interest amount",
+            "DIVI": "Dividend amount",
+            "CAPG": "Capital gains amount",
+            "TAXR": "Tax reclaim amount",
+            "WHTX": "Withholding tax amount"
+        }
+    },
+    "70E": {
+        "name": "Narrative",
+        "format": "6*35x",
+        "mandatory": False,
+        "description": "Additional narrative information"
+    },
+    "16R": {
+        "name": "Start of Block",
+        "format": "16x",
+        "mandatory": False,
+        "description": "Start of a repeating block"
+    },
+    "16S": {
+        "name": "End of Block",
+        "format": "16x",
+        "mandatory": False,
+        "description": "End of a repeating block"
+    },
+    "13A": {
+        "name": "Number Identification",
+        "format": "4!c//4!n/8!n",
+        "mandatory": False,
+        "description": "Number identification"
+    },
+    "25D": {
+        "name": "Status",
+        "format": "4!c[/4!c][/35x]",
+        "mandatory": False,
+        "description": "Status of the message or transaction"
+    },
+    "11A": {
+        "name": "Currency",
+        "format": "3!a",
+        "mandatory": False,
+        "description": "Currency code (ISO 4217)"
+    },
+    "92A": {
+        "name": "Rate",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Rate information"
+    },
+    "90A": {
+        "name": "Price",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Price information"
+    }
+}
+
+
+def parse_swift_message(message: str) -> Dict:
+    """
+    Parsea un mensaje SWIFT completo y extrae todos los bloques y campos.
+    
+    Args:
+        message: Mensaje SWIFT completo
+        
+    Returns:
+        dict: Estructura parseada con bloques y campos
+    """
+    result = {
+        "raw_message": message.strip(),
+        "blocks": {},
+        "fields": {},
+        "errors": [],
+        "warnings": []
+    }
+    
+    # Parsear bloques SWIFT
+    # Bloque 1: Basic Header Block {1:...}
+    block1_match = re.search(r'\{1:([^}]+)\}', message)
+    if block1_match:
+        result["blocks"]["1"] = parse_block1(block1_match.group(1))
+    else:
+        result["errors"].append("Block 1 (Basic Header) not found")
+    
+    # Bloque 2: Application Header Block {2:...}
+    block2_match = re.search(r'\{2:([^}]+)\}', message)
+    if block2_match:
+        result["blocks"]["2"] = parse_block2(block2_match.group(1))
+    else:
+        result["errors"].append("Block 2 (Application Header) not found")
+    
+    # Bloque 4: User Header Block {4:...}
+    block4_match = re.search(r'\{4:([^}]+)\}', message, re.DOTALL)
+    if block4_match:
+        block4_content = block4_match.group(1)
+        result["blocks"]["4"] = {
+            "raw": block4_content,
+            "fields": parse_block4_fields(block4_content)
+        }
+    else:
+        result["warnings"].append("Block 4 (User Header) not found")
+    
+    return result
+
+
+def parse_block1(block1_content: str) -> Dict:
+    """Parsea el Block 1 (Basic Header Block)"""
+    # Formato: F01BANKBEBBAXXX0000000000
+    # F = Application ID, 01 = Service ID, BANKBEBBAXXX = LT Address, 0000000000 = Session Number, 0000 = Sequence Number
+    return {
+        "raw": block1_content,
+        "application_id": block1_content[0] if len(block1_content) > 0 else None,
+        "service_id": block1_content[1:3] if len(block1_content) > 2 else None,
+        "lt_address": block1_content[3:15] if len(block1_content) > 14 else None,
+        "session_number": block1_content[15:25] if len(block1_content) > 24 else None,
+        "sequence_number": block1_content[25:29] if len(block1_content) > 28 else None
+    }
+
+
+def parse_block2(block2_content: str) -> Dict:
+    """Parsea el Block 2 (Application Header Block)"""
+    # Formato: I566BANKUS33XXXXN
+    # I = Input, 566 = Message Type, BANKUS33XXXX = Receiver Address, N = Message Priority
+    return {
+        "raw": block2_content,
+        "direction": block2_content[0] if len(block2_content) > 0 else None,
+        "message_type": block2_content[1:4] if len(block2_content) > 3 else None,
+        "receiver_address": block2_content[4:15] if len(block2_content) > 14 else None,
+        "message_priority": block2_content[15] if len(block2_content) > 14 else None,
+        "delivery_monitoring": block2_content[16] if len(block2_content) > 15 else None,
+        "obsolescence_period": block2_content[17:19] if len(block2_content) > 18 else None
+    }
+
+
+def parse_block4_fields(block4_content: str) -> List[Dict]:
+    """Parsea los campos del Block 4 (User Header Block)"""
+    fields = []
+    
+    # Patrón para campos SWIFT: :TAG:valor
+    # Algunos campos pueden tener subcampos: :TAG:SUBFIELD//valor
+    pattern = r':(\d{2}[A-Z]?):([^\n:]+)'
+    
+    matches = re.finditer(pattern, block4_content)
+    
+    for match in matches:
+        tag = match.group(1)
+        value = match.group(2).strip()
+        
+        field_info = {
+            "tag": tag,
+            "raw_value": value,
+            "parsed_value": parse_field_value(tag, value),
+            "spec": MT566_FIELD_SPECS.get(tag, {})
+        }
+        
+        fields.append(field_info)
+    
+    return fields
+
+
+def parse_field_value(tag: str, value: str) -> Dict:
+    """
+    Parsea el valor de un campo según su formato.
+    
+    Args:
+        tag: Tag del campo (ej: "20", "23G", "98A")
+        value: Valor crudo del campo
+        
+    Returns:
+        dict: Valor parseado estructurado
+    """
+    parsed = {
+        "original": value,
+        "components": {}
+    }
+    
+    spec = MT566_FIELD_SPECS.get(tag, {})
+    
+    # Campo 20: Reference (simple)
+    if tag == "20":
+        parsed["components"]["reference"] = value
+    
+    # Campo 23G: Function (simple)
+    elif tag == "23G":
+        parsed["components"]["function_code"] = value
+        if value in spec.get("values", {}):
+            parsed["components"]["function_description"] = spec["values"][value]
+    
+    # Campo 22F: Indicator (puede tener subcampo)
+    elif tag == "22F":
+        if "//" in value:
+            parts = value.split("//", 1)
+            parsed["components"]["indicator_code"] = parts[0]
+            parsed["components"]["indicator_value"] = parts[1] if len(parts) > 1 else None
+        else:
+            parsed["components"]["indicator_code"] = value
+        if value.split("//")[0] in spec.get("values", {}):
+            parsed["components"]["indicator_description"] = spec["values"].get(value.split("//")[0])
+    
+    # Campo 98A: Date/Time (formato: SUBFIELD//YYYYMMDD)
+    elif tag == "98A":
+        if "//" in value:
+            parts = value.split("//", 1)
+            subfield = parts[0]
+            date_str = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["subfield"] = subfield
+            parsed["components"]["subfield_description"] = spec.get("subfields", {}).get(subfield, "")
+            if len(date_str) == 8:
+                try:
+                    date_obj = datetime.strptime(date_str, "%Y%m%d")
+                    parsed["components"]["date"] = date_obj.strftime("%Y-%m-%d")
+                    parsed["components"]["date_iso"] = date_obj.isoformat()
+                except ValueError:
+                    parsed["components"]["date_raw"] = date_str
+            else:
+                parsed["components"]["date_raw"] = date_str
+    
+    # Campo 35B: Identification (puede tener ISIN)
+    elif tag == "35B":
+        # Buscar ISIN (12 caracteres alfanuméricos)
+        isin_match = re.search(r'ISIN\s*([A-Z0-9]{12})', value)
+        if isin_match:
+            parsed["components"]["isin"] = isin_match.group(1)
+        # Resto del texto
+        description = re.sub(r'ISIN\s*[A-Z0-9]{12}\s*', '', value).strip()
+        if description:
+            parsed["components"]["description"] = description
+    
+    # Campo 36: Quantity (número con decimales opcionales)
+    elif tag == "36":
+        # Formato: número con coma como separador decimal
+        if "," in value:
+            parts = value.split(",")
+            parsed["components"]["quantity"] = float(f"{parts[0]}.{parts[1]}")
+        else:
+            parsed["components"]["quantity"] = float(value)
+    
+    # Campo 19A: Amount (formato: SUBFIELD//número,decimales)
+    elif tag == "19A":
+        if "//" in value:
+            parts = value.split("//", 1)
+            subfield = parts[0]
+            amount_str = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["subfield"] = subfield
+            parsed["components"]["subfield_description"] = spec.get("subfields", {}).get(subfield, "")
+            if "," in amount_str:
+                amount_parts = amount_str.split(",")
+                parsed["components"]["amount"] = float(f"{amount_parts[0]}.{amount_parts[1]}")
+            else:
+                parsed["components"]["amount"] = float(amount_str)
+    
+    # Campo 70E: Narrative (texto libre)
+    elif tag == "70E":
+        parsed["components"]["narrative"] = value
+    
+    # Por defecto, guardar el valor tal cual
+    else:
+        parsed["components"]["value"] = value
+    
+    return parsed
+
+
+def validate_message(parsed_message: Dict) -> Dict:
+    """
+    Valida el mensaje parseado según las especificaciones MT566.
+    
+    Args:
+        parsed_message: Mensaje parseado
+        
+    Returns:
+        dict: Resultado de validación con errores y advertencias
+    """
+    validation = {
+        "is_valid": True,
+        "errors": [],
+        "warnings": [],
+        "mandatory_fields_present": [],
+        "mandatory_fields_missing": []
+    }
+    
+    # Validar Block 2 (debe contener MT566)
+    if "2" in parsed_message["blocks"]:
+        msg_type = parsed_message["blocks"]["2"].get("message_type")
+        if msg_type != "566":
+            validation["errors"].append(f"Invalid message type: {msg_type}, expected 566")
+            validation["is_valid"] = False
+    
+    # Validar campos obligatorios
+    fields = parsed_message.get("blocks", {}).get("4", {}).get("fields", [])
+    field_tags = [f["tag"] for f in fields]
+    
+    for tag, spec in MT566_FIELD_SPECS.items():
+        if spec.get("mandatory", False):
+            if tag in field_tags:
+                validation["mandatory_fields_present"].append(tag)
+            else:
+                validation["mandatory_fields_missing"].append(tag)
+                validation["errors"].append(f"Mandatory field {tag} ({spec['name']}) is missing")
+                validation["is_valid"] = False
+    
+    # Validar formato de campos
+    for field in fields:
+        tag = field["tag"]
+        value = field["raw_value"]
+        spec = MT566_FIELD_SPECS.get(tag, {})
+        
+        if spec:
+            # Validaciones básicas según formato
+            format_spec = spec.get("format", "")
+            
+            # Validar campo 23G (debe ser código válido)
+            if tag == "23G" and value not in spec.get("values", {}):
+                validation["warnings"].append(f"Field {tag}: Unknown function code '{value}'")
+            
+            # Validar campo 22F (debe ser código válido si tiene valores conocidos)
+            if tag == "22F":
+                indicator_code = value.split("//")[0] if "//" in value else value
+                if indicator_code not in spec.get("values", {}):
+                    validation["warnings"].append(f"Field {tag}: Unknown indicator code '{indicator_code}'")
+    
+    return validation
+
+
+def generate_markdown_report(parsed_message: Dict, validation: Dict, llm_analysis: Optional[str] = None) -> str:
+    """
+    Genera un reporte completo en Markdown con todos los detalles del mensaje.
+    
+    Args:
+        parsed_message: Mensaje parseado
+        validation: Resultado de validación
+        llm_analysis: Análisis adicional del LLM (opcional)
+        
+    Returns:
+        str: Reporte en formato Markdown
+    """
+    report = []
+    
+    # Encabezado
+    report.append("# Análisis Completo de Mensaje SWIFT MT566\n")
+    report.append(f"**Fecha de análisis**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    report.append("---\n")
+    
+    # Estado de validación
+    report.append("## Estado de Validación\n")
+    if validation["is_valid"]:
+        report.append("✅ **Mensaje válido**\n")
+    else:
+        report.append("❌ **Mensaje inválido**\n")
+    
+    if validation["errors"]:
+        report.append("\n### Errores\n")
+        for error in validation["errors"]:
+            report.append(f"- ❌ {error}\n")
+    
+    if validation["warnings"]:
+        report.append("\n### Advertencias\n")
+        for warning in validation["warnings"]:
+            report.append(f"- ⚠️ {warning}\n")
+    
+    report.append("\n---\n")
+    
+    # Bloques SWIFT
+    report.append("## Bloques SWIFT\n")
+    
+    # Block 1: Basic Header
+    if "1" in parsed_message["blocks"]:
+        block1 = parsed_message["blocks"]["1"]
+        report.append("### Block 1: Basic Header Block\n")
+        report.append(f"- **Raw**: `{block1['raw']}`\n")
+        report.append(f"- **Application ID**: {block1.get('application_id', 'N/A')}\n")
+        report.append(f"- **Service ID**: {block1.get('service_id', 'N/A')}\n")
+        report.append(f"- **LT Address**: {block1.get('lt_address', 'N/A')}\n")
+        report.append(f"- **Session Number**: {block1.get('session_number', 'N/A')}\n")
+        report.append(f"- **Sequence Number**: {block1.get('sequence_number', 'N/A')}\n")
+        report.append("\n")
+    
+    # Block 2: Application Header
+    if "2" in parsed_message["blocks"]:
+        block2 = parsed_message["blocks"]["2"]
+        report.append("### Block 2: Application Header Block\n")
+        report.append(f"- **Raw**: `{block2['raw']}`\n")
+        report.append(f"- **Direction**: {block2.get('direction', 'N/A')}\n")
+        report.append(f"- **Message Type**: {block2.get('message_type', 'N/A')} (MT566 = Corporate Action Notification)\n")
+        report.append(f"- **Receiver Address**: {block2.get('receiver_address', 'N/A')}\n")
+        report.append(f"- **Message Priority**: {block2.get('message_priority', 'N/A')}\n")
+        report.append("\n")
+    
+    # Block 4: User Header (Campos)
+    if "4" in parsed_message["blocks"]:
+        report.append("### Block 4: User Header Block - Campos Detallados\n")
+        
+        fields = parsed_message["blocks"]["4"]["fields"]
+        
+        for field in fields:
+            tag = field["tag"]
+            spec = field.get("spec", {})
+            parsed = field.get("parsed_value", {})
+            
+            report.append(f"#### Campo {tag}: {spec.get('name', 'Unknown Field')}\n")
+            
+            if spec:
+                report.append(f"**Descripción**: {spec.get('description', 'N/A')}\n")
+                report.append(f"**Formato**: `{spec.get('format', 'N/A')}`\n")
+                report.append(f"**Obligatorio**: {'Sí' if spec.get('mandatory', False) else 'No'}\n")
+            
+            report.append(f"\n**Valor Original**: `{field['raw_value']}`\n")
+            
+            # Mostrar componentes parseados
+            components = parsed.get("components", {})
+            if components:
+                report.append("\n**Componentes Parseados**:\n")
+                for key, value in components.items():
+                    if value:
+                        report.append(f"- **{key.replace('_', ' ').title()}**: {value}\n")
+            
+            # Mostrar valores posibles si aplica
+            if spec.get("values"):
+                report.append("\n**Valores Posibles**:\n")
+                for code, desc in list(spec["values"].items())[:10]:  # Mostrar primeros 10
+                    report.append(f"- `{code}`: {desc}\n")
+                if len(spec["values"]) > 10:
+                    report.append(f"- ... y {len(spec['values']) - 10} más\n")
+            
+            report.append("\n---\n")
+    
+    # Campos obligatorios
+    if validation["mandatory_fields_present"] or validation["mandatory_fields_missing"]:
+        report.append("## Campos Obligatorios\n")
+        
+        if validation["mandatory_fields_present"]:
+            report.append("### ✅ Presentes\n")
+            for tag in validation["mandatory_fields_present"]:
+                spec = MT566_FIELD_SPECS.get(tag, {})
+                report.append(f"- **{tag}**: {spec.get('name', 'Unknown')}\n")
+        
+        if validation["mandatory_fields_missing"]:
+            report.append("\n### ❌ Faltantes\n")
+            for tag in validation["mandatory_fields_missing"]:
+                spec = MT566_FIELD_SPECS.get(tag, {})
+                report.append(f"- **{tag}**: {spec.get('name', 'Unknown')}\n")
+        
+        report.append("\n---\n")
+    
+    # Análisis del LLM (si está disponible)
+    if llm_analysis:
+        report.append("## Análisis Adicional (LLM)\n")
+        report.append(llm_analysis)
+        report.append("\n---\n")
+    
+    # Mensaje original
+    report.append("## Mensaje Original\n")
+    report.append("```\n")
+    report.append(parsed_message["raw_message"])
+    report.append("\n```\n")
+    
+    return "".join(report)
+
+
+def analyze_with_llm(swift_message: str, parsed_message: Dict) -> Optional[str]:
+    """
+    Usa Ollama LLM para generar un análisis adicional del mensaje.
+    
+    Args:
+        swift_message: Mensaje SWIFT original
+        parsed_message: Mensaje parseado (para contexto)
+        
+    Returns:
+        str: Análisis del LLM o None si falla
+    """
+    # Preparar contexto del mensaje parseado
+    context = {
+        "message_type": "MT566 - Corporate Action Notification",
+        "fields": []
+    }
+    
+    if "4" in parsed_message.get("blocks", {}):
+        for field in parsed_message["blocks"]["4"]["fields"]:
+            context["fields"].append({
+                "tag": field["tag"],
+                "name": field.get("spec", {}).get("name", ""),
+                "value": field["raw_value"],
+                "parsed": field.get("parsed_value", {})
+            })
+    
+    prompt = f"""Analiza este mensaje SWIFT MT566 (Corporate Action Notification) y proporciona:
+
+1. **Resumen ejecutivo**: ¿Qué tipo de acción corporativa se está notificando?
+2. **Análisis de campos críticos**: 
+   - Referencia de la transacción
+   - Tipo de función del mensaje
+   - Tipo de acción corporativa
+   - Fechas importantes
+   - Instrumento financiero involucrado
+   - Cantidades y montos
+3. **Implicaciones**: ¿Qué acciones debe tomar el receptor?
+4. **Validaciones adicionales**: ¿Hay algo inusual o que requiera atención?
+
+Mensaje SWIFT:
+```
+{swift_message}
+```
+
+Campos parseados:
+{json.dumps(context, indent=2, ensure_ascii=False)}
+
+Proporciona un análisis detallado y profesional en formato Markdown."""
+
+    try:
+        data = {
+            "model": "llama3.3",
+            "messages": [
+                {"role": "user", "content": prompt}
+            ],
+            "max_tokens": 2000,
+            "temperature": 0.3  # Más determinístico para análisis técnico
+        }
+        
+        response = requests.post(OLLAMA_API_URL, json=data, timeout=30)
+        
+        if response.status_code == 200:
+            result = response.json()
+            return result['choices'][0]['message']['content']
+        else:
+            print(f"[WARNING] LLM analysis failed: {response.status_code} - {response.text}")
+            return None
+    except Exception as e:
+        print(f"[WARNING] Error calling LLM: {e}")
+        return None
+
+
+def main():
+    """Función principal"""
+    # Tu mensaje SWIFT MT566
+    swift_message = """
 {1:F01BANKBEBBAXXX0000000000}{2:I566BANKUS33XXXXN}{4:
 :20:REFERENCE123
 :23G:NEWM
@@ -14,29 +683,61 @@ swift_message = """
 :36:100,50
 -}
 """
+    
+    print("=" * 80)
+    print("ANÁLISIS RIGUROSO DE MENSAJE SWIFT MT566")
+    print("=" * 80)
+    print()
+    
+    # Paso 1: Parsear mensaje
+    print("[1/4] Parseando mensaje SWIFT...")
+    parsed_message = parse_swift_message(swift_message)
+    print(f"   ✓ Bloques encontrados: {list(parsed_message['blocks'].keys())}")
+    print(f"   ✓ Campos encontrados: {len(parsed_message.get('blocks', {}).get('4', {}).get('fields', []))}")
+    
+    # Paso 2: Validar mensaje
+    print("\n[2/4] Validando mensaje...")
+    validation = validate_message(parsed_message)
+    if validation["is_valid"]:
+        print("   ✓ Mensaje válido")
+    else:
+        print(f"   ✗ Mensaje inválido ({len(validation['errors'])} errores)")
+    
+    if validation["warnings"]:
+        print(f"   ⚠ {len(validation['warnings'])} advertencias")
+    
+    # Paso 3: Análisis con LLM
+    print("\n[3/4] Generando análisis con LLM...")
+    llm_analysis = analyze_with_llm(swift_message, parsed_message)
+    if llm_analysis:
+        print("   ✓ Análisis LLM generado")
+    else:
+        print("   ⚠ Análisis LLM no disponible (continuando sin él)")
+    
+    # Paso 4: Generar reporte
+    print("\n[4/4] Generando reporte Markdown...")
+    report = generate_markdown_report(parsed_message, validation, llm_analysis)
+    
+    # Guardar reporte
+    output_file = f"MT566_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+    with open(output_file, 'w', encoding='utf-8') as f:
+        f.write(report)
+    
+    print(f"   ✓ Reporte guardado en: {output_file}")
+    
+    # Mostrar resumen en consola
+    print("\n" + "=" * 80)
+    print("RESUMEN")
+    print("=" * 80)
+    print(f"Estado: {'✅ VÁLIDO' if validation['is_valid'] else '❌ INVÁLIDO'}")
+    print(f"Campos encontrados: {len(parsed_message.get('blocks', {}).get('4', {}).get('fields', []))}")
+    print(f"Campos obligatorios presentes: {len(validation['mandatory_fields_present'])}")
+    print(f"Campos obligatorios faltantes: {len(validation['mandatory_fields_missing'])}")
+    print(f"Errores: {len(validation['errors'])}")
+    print(f"Advertencias: {len(validation['warnings'])}")
+    print(f"\nReporte completo disponible en: {output_file}")
+    print("=" * 80)
 
-# Prompt para que Llama3 interprete y genere Markdown
-prompt = f"""
-Interpreta este mensaje SWIFT MT566 y devuélvelo en una estructura legible en Markdown, con títulos y campos claros:
 
-{swift_message}
-"""
-
-# Configuración del request
-data = {
-    "model": "llama3.3",
-    "messages": [
-        {"role": "user", "content": prompt}
-    ],
-    "max_tokens": 500  # ajusta según necesidad
-}
-
-# Enviar request a Ollama API
-response = requests.post(OLLAMA_API_URL, json=data)
-
-# Extraer la respuesta
-if response.status_code == 200:
-    result = response.json()
-    print(result['choices'][0]['message']['content'])
-else:
-    print("Error:", response.status_code, response.text)
+if __name__ == "__main__":
+    main()
