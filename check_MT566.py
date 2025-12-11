@@ -841,25 +841,59 @@ def parse_field_value(tag: str, value: str) -> Dict:
     # Campo 36: Quantity (número con decimales opcionales)
     elif tag == "36":
         # Formato: número con coma como separador decimal
-        if "," in value:
-            parts = value.split(",")
-            parsed["components"]["quantity"] = float(f"{parts[0]}.{parts[1]}")
-        else:
-            parsed["components"]["quantity"] = float(value)
+        try:
+            if "," in value:
+                parts = value.split(",")
+                if len(parts) == 2:
+                    parsed["components"]["quantity"] = float(f"{parts[0]}.{parts[1]}")
+                else:
+                    parsed["components"]["quantity_raw"] = value
+            else:
+                parsed["components"]["quantity"] = float(value)
+        except (ValueError, TypeError) as e:
+            parsed["components"]["quantity_raw"] = value
+            parsed["components"]["parse_error"] = f"No se pudo convertir a número: {str(e)}"
+            print(f"[PARSE] WARNING: No se pudo convertir cantidad '{value}' a float en campo {tag}: {e}")
     
     # Campo 19A: Amount (formato: SUBFIELD//número,decimales)
+    # También puede tener formato: SUBFIELD/número (con un solo slash)
     elif tag == "19A":
+        # Intentar primero con "//" (formato estándar)
         if "//" in value:
             parts = value.split("//", 1)
             subfield = parts[0]
             amount_str = parts[1] if len(parts) > 1 else ""
+        # Si no, intentar con un solo "/" (formato alternativo)
+        elif "/" in value:
+            parts = value.split("/", 1)
+            subfield = parts[0]
+            amount_str = parts[1] if len(parts) > 1 else ""
+        else:
+            # Sin separador, asumir que todo el valor es numérico
+            subfield = None
+            amount_str = value
+        
+        if subfield:
             parsed["components"]["subfield"] = subfield
             parsed["components"]["subfield_description"] = spec.get("subfields", {}).get(subfield, "")
-            if "," in amount_str:
-                amount_parts = amount_str.split(",")
-                parsed["components"]["amount"] = float(f"{amount_parts[0]}.{amount_parts[1]}")
+        
+        # Intentar parsear el valor numérico de forma robusta
+        try:
+            if amount_str:
+                if "," in amount_str:
+                    amount_parts = amount_str.split(",")
+                    if len(amount_parts) == 2:
+                        parsed["components"]["amount"] = float(f"{amount_parts[0]}.{amount_parts[1]}")
+                    else:
+                        parsed["components"]["amount_raw"] = amount_str
+                else:
+                    parsed["components"]["amount"] = float(amount_str)
             else:
-                parsed["components"]["amount"] = float(amount_str)
+                parsed["components"]["amount"] = 0
+        except (ValueError, TypeError) as e:
+            parsed["components"]["amount_raw"] = amount_str
+            parsed["components"]["parse_error"] = f"No se pudo convertir a número: {str(e)}"
+            print(f"[PARSE] WARNING: No se pudo convertir amount '{amount_str}' a float en campo {tag}: {e}")
     
     # Campo 70E, 70C, 70D: Narrative (texto libre)
     elif tag in ["70E", "70C", "70D"]:
@@ -965,53 +999,123 @@ def parse_field_value(tag: str, value: str) -> Dict:
             parsed["components"]["status_description"] = spec.get("values", {}).get(value, "")
     
     # Campo 36B, 36D: Quantity with qualifier
+    # Formato puede ser: QUALIFIER//NUMBER o QUALIFIER/NUMBER (con uno o dos slashes)
     elif tag in ["36B", "36D"]:
+        # Intentar primero con "//" (formato estándar)
         if "//" in value:
             parts = value.split("//", 1)
             qualifier = parts[0]
             quantity_str = parts[1] if len(parts) > 1 else ""
-            parsed["components"]["qualifier"] = qualifier
-            if "," in quantity_str:
-                qty_parts = quantity_str.split(",")
-                parsed["components"]["quantity"] = float(f"{qty_parts[0]}.{qty_parts[1]}")
-            else:
-                parsed["components"]["quantity"] = float(quantity_str) if quantity_str else 0
+        # Si no, intentar con un solo "/" (formato alternativo)
+        elif "/" in value:
+            parts = value.split("/", 1)
+            qualifier = parts[0]
+            quantity_str = parts[1] if len(parts) > 1 else ""
         else:
-            if "," in value:
-                qty_parts = value.split(",")
-                parsed["components"]["quantity"] = float(f"{qty_parts[0]}.{qty_parts[1]}")
+            # Sin separador, asumir que todo el valor es numérico
+            qualifier = None
+            quantity_str = value
+        
+        if qualifier:
+            parsed["components"]["qualifier"] = qualifier
+        
+        # Intentar parsear el valor numérico de forma robusta
+        try:
+            if quantity_str:
+                # Manejar formato con coma como separador decimal
+                if "," in quantity_str:
+                    qty_parts = quantity_str.split(",")
+                    if len(qty_parts) == 2:
+                        parsed["components"]["quantity"] = float(f"{qty_parts[0]}.{qty_parts[1]}")
+                    else:
+                        # Formato inesperado, guardar como string
+                        parsed["components"]["quantity_raw"] = quantity_str
+                else:
+                    # Intentar convertir directamente
+                    parsed["components"]["quantity"] = float(quantity_str)
             else:
-                parsed["components"]["quantity"] = float(value) if value else 0
+                parsed["components"]["quantity"] = 0
+        except (ValueError, TypeError) as e:
+            # Si falla la conversión, guardar el valor original
+            parsed["components"]["quantity_raw"] = quantity_str
+            parsed["components"]["parse_error"] = f"No se pudo convertir a número: {str(e)}"
+            print(f"[PARSE] WARNING: No se pudo convertir cantidad '{quantity_str}' a float en campo {tag}: {e}")
     
     # Campo 92B, 92C, 92D: Rate (alternative formats)
+    # Formato puede ser: QUALIFIER//NUMBER o QUALIFIER/NUMBER (con uno o dos slashes)
     elif tag in ["92B", "92C", "92D"]:
+        # Intentar primero con "//" (formato estándar)
         if "//" in value:
             parts = value.split("//", 1)
             qualifier = parts[0]
             rate_str = parts[1] if len(parts) > 1 else ""
-            parsed["components"]["qualifier"] = qualifier
-            if "," in rate_str:
-                rate_parts = rate_str.split(",")
-                parsed["components"]["rate"] = float(f"{rate_parts[0]}.{rate_parts[1]}")
-            else:
-                parsed["components"]["rate"] = float(rate_str) if rate_str else 0
+        # Si no, intentar con un solo "/" (formato alternativo)
+        elif "/" in value:
+            parts = value.split("/", 1)
+            qualifier = parts[0]
+            rate_str = parts[1] if len(parts) > 1 else ""
         else:
+            # Sin separador, guardar como valor completo
+            qualifier = None
+            rate_str = None
             parsed["components"]["value"] = value
+        
+        if qualifier:
+            parsed["components"]["qualifier"] = qualifier
+        
+        # Intentar parsear el valor numérico de forma robusta
+        if rate_str:
+            try:
+                if "," in rate_str:
+                    rate_parts = rate_str.split(",")
+                    if len(rate_parts) == 2:
+                        parsed["components"]["rate"] = float(f"{rate_parts[0]}.{rate_parts[1]}")
+                    else:
+                        parsed["components"]["rate_raw"] = rate_str
+                else:
+                    parsed["components"]["rate"] = float(rate_str)
+            except (ValueError, TypeError) as e:
+                parsed["components"]["rate_raw"] = rate_str
+                parsed["components"]["parse_error"] = f"No se pudo convertir a número: {str(e)}"
+                print(f"[PARSE] WARNING: No se pudo convertir rate '{rate_str}' a float en campo {tag}: {e}")
     
     # Campo 90B, 90C: Price (alternative formats)
+    # Formato puede ser: QUALIFIER//NUMBER o QUALIFIER/NUMBER (con uno o dos slashes)
     elif tag in ["90B", "90C"]:
+        # Intentar primero con "//" (formato estándar)
         if "//" in value:
             parts = value.split("//", 1)
             qualifier = parts[0]
             price_str = parts[1] if len(parts) > 1 else ""
-            parsed["components"]["qualifier"] = qualifier
-            if "," in price_str:
-                price_parts = price_str.split(",")
-                parsed["components"]["price"] = float(f"{price_parts[0]}.{price_parts[1]}")
-            else:
-                parsed["components"]["price"] = float(price_str) if price_str else 0
+        # Si no, intentar con un solo "/" (formato alternativo)
+        elif "/" in value:
+            parts = value.split("/", 1)
+            qualifier = parts[0]
+            price_str = parts[1] if len(parts) > 1 else ""
         else:
+            # Sin separador, guardar como valor completo
+            qualifier = None
+            price_str = None
             parsed["components"]["value"] = value
+        
+        if qualifier:
+            parsed["components"]["qualifier"] = qualifier
+        
+        # Intentar parsear el valor numérico de forma robusta
+        if price_str:
+            try:
+                if "," in price_str:
+                    price_parts = price_str.split(",")
+                    if len(price_parts) == 2:
+                        parsed["components"]["price"] = float(f"{price_parts[0]}.{price_parts[1]}")
+                    else:
+                        parsed["components"]["price_raw"] = price_str
+                else:
+                    parsed["components"]["price"] = float(price_str)
+            except (ValueError, TypeError) as e:
+                parsed["components"]["price_raw"] = price_str
+                parsed["components"]["parse_error"] = f"No se pudo convertir a número: {str(e)}"
+                print(f"[PARSE] WARNING: No se pudo convertir price '{price_str}' a float en campo {tag}: {e}")
     
     # Campo 99A, 99B: Number Count
     elif tag in ["99A", "99B"]:
