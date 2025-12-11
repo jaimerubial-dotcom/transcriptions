@@ -171,18 +171,6 @@ MT566_FIELD_SPECS = {
         "mandatory": False,
         "description": "Additional narrative information"
     },
-    "16R": {
-        "name": "Start of Block",
-        "format": "16x",
-        "mandatory": False,
-        "description": "Start of a repeating block"
-    },
-    "16S": {
-        "name": "End of Block",
-        "format": "16x",
-        "mandatory": False,
-        "description": "End of a repeating block"
-    },
     "13A": {
         "name": "Number Identification",
         "format": "4!c//4!n/8!n",
@@ -212,6 +200,391 @@ MT566_FIELD_SPECS = {
         "format": "4!c//[N]15d,3d",
         "mandatory": False,
         "description": "Price information"
+    },
+    # Campos adicionales comunes en MT566
+    "12A": {
+        "name": "Type of Financial Instrument",
+        "format": "4!c[/4!c][/35x]",
+        "mandatory": False,
+        "description": "Type of financial instrument"
+    },
+    "12B": {
+        "name": "Type of Financial Instrument",
+        "format": "4!c[/4!c][/35x]",
+        "mandatory": False,
+        "description": "Type of financial instrument (alternative format)"
+    },
+    "12C": {
+        "name": "Type of Financial Instrument",
+        "format": "4!c[/4!c][/35x]",
+        "mandatory": False,
+        "description": "Type of financial instrument (alternative format)"
+    },
+    "13B": {
+        "name": "Number Identification",
+        "format": "4!c//4!n/8!n",
+        "mandatory": False,
+        "description": "Number identification (alternative format)"
+    },
+    "16R": {
+        "name": "Start of Block",
+        "format": "16x",
+        "mandatory": False,
+        "description": "Start of a repeating block",
+        "block_types": {
+            "GENL": "General Information",
+            "LINK": "Linkages",
+            "USECU": "Underlying Securities",
+            "FIA": "Financial Instrument Attributes",
+            "CADET": "Corporate Action Details",
+            "ADDINFO": "Additional Information",
+            "CAOPT": "Corporate Action Options",
+            "SECMOVE": "Securities Movement",
+            "CASHMOVE": "Cash Movement",
+            "TAX": "Tax Details",
+            "FULL": "Full Details"
+        }
+    },
+    "16S": {
+        "name": "End of Block",
+        "format": "16x",
+        "mandatory": False,
+        "description": "End of a repeating block"
+    },
+    "17B": {
+        "name": "Type of Tax",
+        "format": "4!c[/35x]",
+        "mandatory": False,
+        "description": "Type of tax applied"
+    },
+    "19B": {
+        "name": "Amount",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Amount in a specified currency (alternative format)"
+    },
+    "25D": {
+        "name": "Status",
+        "format": "4!c[/4!c][/35x]",
+        "mandatory": False,
+        "description": "Status of the message or transaction",
+        "values": {
+            "ACPT": "Accepted",
+            "RJCT": "Rejected",
+            "PEND": "Pending",
+            "REJT": "Rejected",
+            "REMD": "Removed",
+            "REPR": "Repaired"
+        }
+    },
+    "36B": {
+        "name": "Quantity of Financial Instrument",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Quantity of the financial instrument (with qualifier)"
+    },
+    "36D": {
+        "name": "Quantity of Financial Instrument",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Quantity of the financial instrument (alternative format)"
+    },
+    "70C": {
+        "name": "Narrative",
+        "format": "6*35x",
+        "mandatory": False,
+        "description": "Additional narrative information (alternative format)"
+    },
+    "70D": {
+        "name": "Narrative",
+        "format": "6*35x",
+        "mandatory": False,
+        "description": "Additional narrative information (alternative format)"
+    },
+    "92B": {
+        "name": "Rate",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Rate information (alternative format)"
+    },
+    "92C": {
+        "name": "Rate",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Rate information (alternative format)"
+    },
+    "92D": {
+        "name": "Rate",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Rate information (alternative format)"
+    },
+    "90B": {
+        "name": "Price",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Price information (alternative format)"
+    },
+    "90C": {
+        "name": "Price",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Price information (alternative format)"
+    },
+    "94B": {
+        "name": "Place",
+        "format": "4!c//[A-Z]{2,2}",
+        "mandatory": False,
+        "description": "Place of safekeeping or location",
+        "subfields": {
+            "PLIS": "Place of Listing",
+            "REGI": "Place of Registration",
+            "SAFE": "Place of Safekeeping",
+            "TRAD": "Place of Trade"
+        }
+    },
+    "94C": {
+        "name": "Place",
+        "format": "4!c//[A-Z]{2,2}",
+        "mandatory": False,
+        "description": "Place of safekeeping or location (alternative format)"
+    },
+    "94F": {
+        "name": "Place",
+        "format": "4!c//[A-Z]{2,2}",
+        "mandatory": False,
+        "description": "Place of safekeeping or location (alternative format)"
+    },
+    "95P": {
+        "name": "Party",
+        "format": "4!c//4!a2!a2!c[3!c]",
+        "mandatory": False,
+        "description": "Party identification (BIC format)",
+        "subfields": {
+            "ACOW": "Account Owner",
+            "ACQR": "Acquirer",
+            "AGNT": "Agent",
+            "BUYR": "Buyer",
+            "CASH": "Cash Party",
+            "CLTR": "Central Securities Depository",
+            "CONF": "Confirmation Party",
+            "CTAC": "Contact Party",
+            "DRAW": "Drawer",
+            "EXCH": "Exchange",
+            "ISSU": "Issuer",
+            "LEGI": "Legal Entity Identifier",
+            "PAYE": "Payee",
+            "PAYR": "Payer",
+            "REGI": "Registrar",
+            "REGI": "Registrar",
+            "REGT": "Registrar to the Register",
+            "REPO": "Repo Seller",
+            "REPU": "Repo Buyer",
+            "SELL": "Seller",
+            "TRAG": "Trade Agent",
+            "TRCA": "Trade Confirmation Agent",
+            "TRRE": "Trade Repository"
+        }
+    },
+    "95Q": {
+        "name": "Party",
+        "format": "4!c//[A-Z]{2,2}",
+        "mandatory": False,
+        "description": "Party identification (alternative format)"
+    },
+    "95R": {
+        "name": "Party",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Party identification (proprietary format)"
+    },
+    "97A": {
+        "name": "Account",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Account identification",
+        "subfields": {
+            "SAFE": "Safekeeping Account",
+            "CASH": "Cash Account",
+            "SETT": "Settlement Account",
+            "TRAD": "Trading Account"
+        }
+    },
+    "97B": {
+        "name": "Account",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Account identification (alternative format)"
+    },
+    "97C": {
+        "name": "Account",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Account identification (alternative format)"
+    },
+    "97D": {
+        "name": "Account",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Account identification (alternative format)"
+    },
+    "98B": {
+        "name": "Date/Time/Period",
+        "format": "4!c//8!n[4!n][/[N]4!n[4!n]]",
+        "mandatory": False,
+        "description": "Date, time and period information (alternative format)",
+        "subfields": {
+            "STAT": "Status date",
+            "PAYD": "Payment date",
+            "EXPI": "Expiry date",
+            "RDTE": "Record date",
+            "EXCH": "Exchange date",
+            "EARL": "Early deadline",
+            "LATE": "Late deadline",
+            "ADMT": "Admission date",
+            "RDDT": "Record date",
+            "REGI": "Registration date",
+            "REQU": "Requested execution date",
+            "SETT": "Settlement date",
+            "TRAD": "Trade date",
+            "VALU": "Valuation date",
+            "PREP": "Preparation date",
+            "EXEC": "Execution date",
+            "MATU": "Maturity date"
+        }
+    },
+    "99A": {
+        "name": "Number Count",
+        "format": "4!c//[N]5!n",
+        "mandatory": False,
+        "description": "Number count"
+    },
+    "99B": {
+        "name": "Number Count",
+        "format": "4!c//[N]5!n",
+        "mandatory": False,
+        "description": "Number count (alternative format)"
+    },
+    # Campos adicionales comunes en MT566 (continuación)
+    "17A": {
+        "name": "Type of Tax",
+        "format": "4!c[/35x]",
+        "mandatory": False,
+        "description": "Type of tax applied"
+    },
+    "17B": {
+        "name": "Type of Tax",
+        "format": "4!c[/35x]",
+        "mandatory": False,
+        "description": "Type of tax applied (alternative format)"
+    },
+    "19B": {
+        "name": "Amount",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Amount in a specified currency (alternative format)"
+    },
+    "19C": {
+        "name": "Amount",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Amount in a specified currency (alternative format)"
+    },
+    "93A": {
+        "name": "Balance",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Balance information"
+    },
+    "93B": {
+        "name": "Balance",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Balance information (alternative format)"
+    },
+    "93C": {
+        "name": "Balance",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Balance information (alternative format)"
+    },
+    "93D": {
+        "name": "Balance",
+        "format": "4!c//[N]15d,3d",
+        "mandatory": False,
+        "description": "Balance information (alternative format)"
+    },
+    "94A": {
+        "name": "Place",
+        "format": "4!c//[A-Z]{2,2}",
+        "mandatory": False,
+        "description": "Place of safekeeping or location (alternative format)"
+    },
+    "94D": {
+        "name": "Place",
+        "format": "4!c//[A-Z]{2,2}",
+        "mandatory": False,
+        "description": "Place of safekeeping or location (alternative format)"
+    },
+    "94E": {
+        "name": "Place",
+        "format": "4!c//[A-Z]{2,2}",
+        "mandatory": False,
+        "description": "Place of safekeeping or location (alternative format)"
+    },
+    "95A": {
+        "name": "Party",
+        "format": "4!c//4!a2!a2!c[3!c]",
+        "mandatory": False,
+        "description": "Party identification (BIC format, alternative)"
+    },
+    "95C": {
+        "name": "Party",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Party identification (proprietary format)"
+    },
+    "95S": {
+        "name": "Party",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Party identification (alternative format)"
+    },
+    "96A": {
+        "name": "Contact Details",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Contact details"
+    },
+    "96B": {
+        "name": "Contact Details",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Contact details (alternative format)"
+    },
+    "96C": {
+        "name": "Contact Details",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Contact details (alternative format)"
+    },
+    "97E": {
+        "name": "Account",
+        "format": "4!c//35x",
+        "mandatory": False,
+        "description": "Account identification (alternative format)"
+    },
+    "98D": {
+        "name": "Date/Time/Period",
+        "format": "4!c//8!n[4!n][/[N]4!n[4!n]]",
+        "mandatory": False,
+        "description": "Date, time and period information (alternative format)"
+    },
+    "99C": {
+        "name": "Number Count",
+        "format": "4!c//[N]5!n",
+        "mandatory": False,
+        "description": "Number count (alternative format)"
     }
 }
 
@@ -297,9 +670,10 @@ def parse_block4_fields(block4_content: str) -> List[Dict]:
     fields = []
     
     # Patrón mejorado para campos SWIFT: :TAG:valor
-    # Soporta campos con letras después del número (ej: 20C, 98A)
+    # Soporta campos con múltiples letras después del número (ej: 20C, 98A, 20C, etc.)
     # Algunos campos pueden tener subcampos: :TAG:SUBFIELD//valor
-    pattern = r':(\d{2}[A-Z]?):([^\n:]+)'
+    # El patrón captura: :NN: o :NNA: o :NNAA: etc. (donde N=digito, A=letra)
+    pattern = r':(\d{2}[A-Z]*):([^\n:]+)'
     
     matches = re.finditer(pattern, block4_content)
     
@@ -423,9 +797,168 @@ def parse_field_value(tag: str, value: str) -> Dict:
             else:
                 parsed["components"]["amount"] = float(amount_str)
     
-    # Campo 70E: Narrative (texto libre)
-    elif tag == "70E":
+    # Campo 70E, 70C, 70D: Narrative (texto libre)
+    elif tag in ["70E", "70C", "70D"]:
         parsed["components"]["narrative"] = value
+    
+    # Campo 16R: Start of Block
+    elif tag == "16R":
+        parsed["components"]["block_type"] = value
+        block_types = spec.get("block_types", {})
+        if value in block_types:
+            parsed["components"]["block_description"] = block_types[value]
+    
+    # Campo 16S: End of Block
+    elif tag == "16S":
+        parsed["components"]["block_type"] = value
+    
+    # Campo 95P, 95Q, 95R: Party
+    elif tag in ["95P", "95Q", "95R"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            party_id = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            parsed["components"]["qualifier_description"] = spec.get("subfields", {}).get(qualifier, "")
+            parsed["components"]["party_identifier"] = party_id
+        else:
+            parsed["components"]["value"] = value
+    
+    # Campo 97A, 97B, 97C, 97D: Account
+    elif tag in ["97A", "97B", "97C", "97D"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            account = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            parsed["components"]["qualifier_description"] = spec.get("subfields", {}).get(qualifier, "")
+            parsed["components"]["account"] = account
+        else:
+            parsed["components"]["value"] = value
+    
+    # Campo 94B, 94C, 94F: Place
+    elif tag in ["94B", "94C", "94F"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            place = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            parsed["components"]["qualifier_description"] = spec.get("subfields", {}).get(qualifier, "")
+            parsed["components"]["place"] = place
+        else:
+            parsed["components"]["value"] = value
+    
+    # Campo 98B: Date/Time/Period (similar a 98A pero con más opciones)
+    elif tag == "98B":
+        if "//" in value:
+            parts = value.split("//", 1)
+            subfield = parts[0]
+            date_str = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["subfield"] = subfield
+            parsed["components"]["subfield_description"] = spec.get("subfields", {}).get(subfield, "")
+            # Intentar parsear fecha si está presente
+            if len(date_str) >= 8:
+                try:
+                    date_obj = datetime.strptime(date_str[:8], "%Y%m%d")
+                    parsed["components"]["date"] = date_obj.strftime("%Y-%m-%d")
+                    parsed["components"]["date_iso"] = date_obj.isoformat()
+                except ValueError:
+                    parsed["components"]["date_raw"] = date_str
+            else:
+                parsed["components"]["date_raw"] = date_str
+    
+    # Campo 12A, 12B, 12C: Type of Financial Instrument
+    elif tag in ["12A", "12B", "12C"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            parsed["components"]["type_code"] = parts[0]
+            parsed["components"]["type_description"] = parts[1] if len(parts) > 1 else None
+        else:
+            parsed["components"]["type_code"] = value
+    
+    # Campo 13B: Number Identification (alternative format)
+    elif tag == "13B":
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            number = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            parsed["components"]["number"] = number
+        else:
+            parsed["components"]["value"] = value
+    
+    # Campo 25D: Status
+    elif tag == "25D":
+        if "//" in value:
+            parts = value.split("//", 1)
+            status_code = parts[0]
+            status_desc = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["status_code"] = status_code
+            parsed["components"]["status_description"] = spec.get("values", {}).get(status_code, "")
+            parsed["components"]["status_text"] = status_desc
+        else:
+            parsed["components"]["status_code"] = value
+            parsed["components"]["status_description"] = spec.get("values", {}).get(value, "")
+    
+    # Campo 36B, 36D: Quantity with qualifier
+    elif tag in ["36B", "36D"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            quantity_str = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            if "," in quantity_str:
+                qty_parts = quantity_str.split(",")
+                parsed["components"]["quantity"] = float(f"{qty_parts[0]}.{qty_parts[1]}")
+            else:
+                parsed["components"]["quantity"] = float(quantity_str) if quantity_str else 0
+        else:
+            if "," in value:
+                qty_parts = value.split(",")
+                parsed["components"]["quantity"] = float(f"{qty_parts[0]}.{qty_parts[1]}")
+            else:
+                parsed["components"]["quantity"] = float(value) if value else 0
+    
+    # Campo 92B, 92C, 92D: Rate (alternative formats)
+    elif tag in ["92B", "92C", "92D"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            rate_str = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            if "," in rate_str:
+                rate_parts = rate_str.split(",")
+                parsed["components"]["rate"] = float(f"{rate_parts[0]}.{rate_parts[1]}")
+            else:
+                parsed["components"]["rate"] = float(rate_str) if rate_str else 0
+        else:
+            parsed["components"]["value"] = value
+    
+    # Campo 90B, 90C: Price (alternative formats)
+    elif tag in ["90B", "90C"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            price_str = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            if "," in price_str:
+                price_parts = price_str.split(",")
+                parsed["components"]["price"] = float(f"{price_parts[0]}.{price_parts[1]}")
+            else:
+                parsed["components"]["price"] = float(price_str) if price_str else 0
+        else:
+            parsed["components"]["value"] = value
+    
+    # Campo 99A, 99B: Number Count
+    elif tag in ["99A", "99B"]:
+        if "//" in value:
+            parts = value.split("//", 1)
+            qualifier = parts[0]
+            count = parts[1] if len(parts) > 1 else ""
+            parsed["components"]["qualifier"] = qualifier
+            parsed["components"]["count"] = int(count) if count.isdigit() else count
+        else:
+            parsed["components"]["value"] = value
     
     # Por defecto, guardar el valor tal cual
     else:
@@ -610,7 +1143,12 @@ def generate_markdown_report(parsed_message: Dict, validation: Dict, llm_analysi
         
         fields = parsed_message["blocks"]["4"]["fields"]
         
-        for field in fields:
+        # Separar campos conocidos y desconocidos
+        known_fields = [f for f in fields if f.get("spec")]
+        unknown_fields = [f for f in fields if not f.get("spec")]
+        
+        # Mostrar campos conocidos
+        for field in known_fields:
             tag = field["tag"]
             spec = field.get("spec", {})
             parsed = field.get("parsed_value", {})
@@ -641,6 +1179,23 @@ def generate_markdown_report(parsed_message: Dict, validation: Dict, llm_analysi
                     report.append(f"- ... y {len(spec['values']) - 10} más\n")
             
             report.append("\n---\n")
+        
+        # Mostrar campos desconocidos (no en especificación)
+        if unknown_fields:
+            report.append("### Campos Adicionales (No en Especificación)\n")
+            report.append("*Nota: Estos campos fueron encontrados en el mensaje pero no están documentados en la especificación base.*\n\n")
+            for field in unknown_fields:
+                tag = field["tag"]
+                report.append(f"#### Campo {tag}: Campo No Documentado\n")
+                report.append(f"**Valor Original**: `{field['raw_value']}`\n")
+                parsed = field.get("parsed_value", {})
+                components = parsed.get("components", {})
+                if components:
+                    report.append("\n**Componentes Parseados**:\n")
+                    for key, value in components.items():
+                        if value:
+                            report.append(f"- **{key.replace('_', ' ').title()}**: {value}\n")
+                report.append("\n---\n")
     
     # Campos obligatorios
     if validation["mandatory_fields_present"] or validation["mandatory_fields_missing"]:
