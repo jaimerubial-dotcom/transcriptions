@@ -623,15 +623,20 @@ def parse_swift_message(message: str) -> Dict:
         result["errors"].append("Block 2 (Application Header) not found")
     
     # Bloque 4: User Header Block {4:...}
-    block4_match = re.search(r'\{4:([^}]+)\}', message, re.DOTALL)
+    # Usar DOTALL para capturar contenido multilínea
+    block4_match = re.search(r'\{4:(.*?)(?:-\}|$)', message, re.DOTALL)
     if block4_match:
-        block4_content = block4_match.group(1)
+        block4_content = block4_match.group(1).strip()
+        parsed_fields = parse_block4_fields(block4_content)
         result["blocks"]["4"] = {
             "raw": block4_content,
-            "fields": parse_block4_fields(block4_content)
+            "fields": parsed_fields,
+            "field_count": len(parsed_fields)
         }
+        print(f"[PARSE] Block 4 parseado: {len(parsed_fields)} campos encontrados")
     else:
         result["warnings"].append("Block 4 (User Header) not found")
+        print("[PARSE] WARNING: Block 4 no encontrado")
     
     return result
 
@@ -666,21 +671,50 @@ def parse_block2(block2_content: str) -> Dict:
 
 
 def parse_block4_fields(block4_content: str) -> List[Dict]:
-    """Parsea los campos del Block 4 (User Header Block)"""
+    """
+    Parsea los campos del Block 4 (User Header Block).
+    
+    MEJORADO: Usa método robusto que captura TODOS los campos, incluso los no documentados.
+    Maneja campos multilínea correctamente.
+    """
     fields = []
     
-    # Patrón mejorado para campos SWIFT: :TAG:valor
-    # Soporta campos con múltiples letras después del número (ej: 20C, 98A, 20C, etc.)
-    # Algunos campos pueden tener subcampos: :TAG:SUBFIELD//valor
-    # El patrón captura: :NN: o :NNA: o :NNAA: etc. (donde N=digito, A=letra)
-    pattern = r':(\d{2}[A-Z]*):([^\n:]+)'
+    # Limpiar el contenido del bloque (remover el marcador de fin -} si está presente)
+    block4_clean = block4_content.rstrip('-}').strip()
     
-    matches = re.finditer(pattern, block4_content)
+    # MÉTODO PRINCIPAL: Buscar todos los tags :TAG: y extraer sus valores
+    # Patrón para encontrar todos los tags: :NN[A-Z]*:
+    tag_pattern = r':(\d{2}[A-Z]*):'
+    tag_matches = list(re.finditer(tag_pattern, block4_clean))
     
-    for match in matches:
+    if not tag_matches:
+        print("[PARSE] WARNING: No se encontraron tags en Block 4")
+        return fields
+    
+    print(f"[PARSE] Encontrados {len(tag_matches)} tags en Block 4")
+    
+    # Para cada tag, extraer su valor hasta el siguiente tag o fin del bloque
+    for i, match in enumerate(tag_matches):
         tag = match.group(1)
-        value = match.group(2).strip()
+        tag_start = match.end()  # Posición después de :
         
+        # Determinar dónde termina el valor de este campo
+        if i + 1 < len(tag_matches):
+            # Hay otro tag después, el valor termina antes del siguiente tag
+            next_tag_start = tag_matches[i + 1].start()
+            value_raw = block4_clean[tag_start:next_tag_start]
+        else:
+            # Es el último tag, el valor va hasta el final
+            value_raw = block4_clean[tag_start:]
+        
+        # Limpiar el valor
+        value = value_raw.strip()
+        # Remover el marcador de fin de bloque si está presente
+        value = value.rstrip('-}').strip()
+        # Remover saltos de línea al inicio y final, pero mantenerlos en el medio
+        value = value.strip('\n\r')
+        
+        # Crear información del campo
         field_info = {
             "tag": tag,
             "raw_value": value,
@@ -689,8 +723,38 @@ def parse_block4_fields(block4_content: str) -> List[Dict]:
         }
         
         fields.append(field_info)
+        print(f"[PARSE] Campo {tag}: {value[:50]}{'...' if len(value) > 50 else ''}")
     
-    return fields
+    # Eliminar duplicados (si hay múltiples ocurrencias del mismo tag, mantener todas pero marcarlas)
+    # En SWIFT, algunos tags pueden aparecer múltiples veces (ej: 20C con diferentes qualifiers)
+    seen_tags = {}
+    unique_fields = []
+    
+    for field in fields:
+        tag = field["tag"]
+        if tag not in seen_tags:
+            seen_tags[tag] = 1
+            unique_fields.append(field)
+        else:
+            # Tag duplicado - puede ser válido (ej: múltiples 20C con diferentes qualifiers)
+            seen_tags[tag] += 1
+            # Agregar con sufijo para identificar
+            field["occurrence"] = seen_tags[tag]
+            unique_fields.append(field)
+            print(f"[PARSE] Campo {tag} aparece {seen_tags[tag]} veces (puede ser válido)")
+    
+    # Logging final
+    print(f"[PARSE] Total campos únicos detectados: {len(unique_fields)}")
+    tags_found = [f['tag'] for f in unique_fields]
+    print(f"[PARSE] Tags encontrados: {', '.join(tags_found)}")
+    
+    # Verificar si hay tags no documentados
+    unknown_tags = [f['tag'] for f in unique_fields if not f.get('spec')]
+    if unknown_tags:
+        print(f"[PARSE] Tags no documentados encontrados: {', '.join(unknown_tags)}")
+        print(f"[PARSE] Estos tags serán mostrados en la sección 'Campos Adicionales'")
+    
+    return unique_fields
 
 
 def parse_field_value(tag: str, value: str) -> Dict:
