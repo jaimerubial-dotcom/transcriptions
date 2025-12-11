@@ -670,19 +670,40 @@ def process_audio(self, audio_path, filename):
         print("[TASKS] Recommendations disabled in workflow configuration")
         next_steps = "[Recommendations disabled]"
     
+    # Variable para almacenar clasificación de Ollama
+    ollama_classification_result = None
+    
     if config.is_workflow_step_enabled('priority_items'):
         try:
-            print("Generating priority recommendations...")
-            priority_items = get_priority_recommendations(minutes_of_meeting)
+            print("Generating priority recommendations and Ollama classification...")
+            priority_result = get_priority_recommendations(minutes_of_meeting)
+            
+            # Manejar respuesta nueva (dict) o antigua (str) para backward compatibility
+            if isinstance(priority_result, dict):
+                priority_items = priority_result.get('priority_items', '')
+                ollama_classification_result = priority_result.get('ollama_classification')
+                
+                if ollama_classification_result:
+                    print(f"[TASKS] Ollama classification: {ollama_classification_result.get('label', 'unknown')} (confidence: {ollama_classification_result.get('confidence', 'unknown')})")
+                    print(f"[TASKS] Ollama reasoning: {ollama_classification_result.get('reasoning', 'N/A')[:100]}...")
+                else:
+                    print("[TASKS] WARNING: Ollama did not return classification")
+            else:
+                # Formato antiguo (solo string)
+                priority_items = priority_result
+                print("[TASKS] WARNING: Priority result is in old format (string), classification not available")
+            
             print(f"Priority items generated successfully. Length: {len(priority_items)}")
         except Exception as e:
             print(f"[TASKS] ERROR generating priority items: {e}")
             import traceback
             traceback.print_exc()
             priority_items = "[Error generating priority items]"
+            ollama_classification_result = None
     else:
         print("[TASKS] Priority items disabled in workflow configuration")
         priority_items = "[Priority items disabled]"
+        ollama_classification_result = None
     
     print("All recommendations generated successfully!")
     
@@ -727,6 +748,7 @@ def process_audio(self, audio_path, filename):
     print("Preparing final return...")
     result = {
         'classification': classification_result,
+        'ollama_classification': ollama_classification_result,  # Nueva: clasificación de Ollama
         'summary': minutes_of_meeting,
         'recommendations': next_steps,
         'priority_items': priority_items,
@@ -758,6 +780,7 @@ def process_audio(self, audio_path, filename):
             filename=filename,
             transcription=text,  # Asegurar que se pasa el texto completo
             classification_result=classification_result,
+            ollama_classification_result=ollama_classification_result,  # Nueva: clasificación de Ollama
             summary=minutes_of_meeting,
             recommendations=next_steps,
             priority_items=priority_items,
@@ -788,7 +811,7 @@ def process_audio(self, audio_path, filename):
     return result
 
 
-def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items, diarization_result=None, aligned_transcription=None, diarization_summary="", entities_result=None):
+def save_results_to_disk(audio_path, filename, transcription, classification_result, summary, recommendations, priority_items, diarization_result=None, aligned_transcription=None, diarization_summary="", entities_result=None, ollama_classification_result=None):
     """
     Guarda todos los resultados del procesamiento en un archivo Markdown.
     
@@ -804,6 +827,7 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
         aligned_transcription: Transcripción alineada con diarización (opcional)
         diarization_summary: Resumen de diarización (opcional)
         entities_result: Resultado de extracción de entidades (opcional)
+        ollama_classification_result: Resultado de clasificación de Ollama (opcional, para comparación)
     """
     try:
         from config import get_config
@@ -877,6 +901,38 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 
 """
         
+        # Preparar sección de clasificación de Ollama si está disponible
+        ollama_classification_section = ""
+        if ollama_classification_result:
+            ollama_label = ollama_classification_result.get('label', 'unknown')
+            ollama_confidence = ollama_classification_result.get('confidence', 'Unknown')
+            ollama_reasoning = ollama_classification_result.get('reasoning', 'No reasoning provided')
+            ollama_original_label = ollama_classification_result.get('original_label', ollama_label)
+            
+            ollama_classification_section = f"""
+
+---
+
+## Classification (Ollama LLM) - For Comparison
+
+*Source: Ollama LLM (recommendations.py)*  
+*This classification is generated by the LLM for comparison with zero-shot classification above.*
+
+**Classification Result:**
+- **Category**: {ollama_label}
+- **Confidence**: {ollama_confidence}
+- **Original Label**: {ollama_original_label}
+- **Reasoning**: {ollama_reasoning}
+
+**Comparison:**
+- **Zero-shot (BART-MNLI)**: {classification_label} (score: {classification_score:.4f}, confidence: {classification_confidence})
+- **Ollama LLM**: {ollama_label} (confidence: {ollama_confidence})
+
+---
+"""
+        else:
+            ollama_classification_section = ""
+        
         markdown_content = f"""# Meeting Transcription and Analysis
 
 ## Metadata
@@ -899,8 +955,7 @@ def save_results_to_disk(audio_path, filename, transcription, classification_res
 
 **All Category Scores:**
 {chr(10).join([f"- {label}: {score:.4f} ({score:.2%})" for label, score in sorted(classification_result.get('all_scores', {}).items(), key=lambda x: x[1], reverse=True)])}
-
----
+{ollama_classification_section}
 
 ## Transcription
 

@@ -158,3 +158,4 @@ Para verificar las mejoras:
 - Las validaciones **advierten** pero no fallan el procesamiento (excepto validaciones críticas)
 - Las mejoras se aplican **automáticamente** sin configuración adicional
 - Los logs muestran **detalles** de las mejoras aplicadas para debugging
+

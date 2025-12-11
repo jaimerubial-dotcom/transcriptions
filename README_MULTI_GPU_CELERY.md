@@ -141,3 +141,4 @@ Los logs mostrarán información de memoria:
 - Verifica con `nvidia-smi` qué GPU está usando cada worker
 
 
+

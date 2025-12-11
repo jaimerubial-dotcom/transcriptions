@@ -207,3 +207,4 @@ print(result)
 - El filtrado de "private personal conversation" es automático y transparente
 - FinBERT mejorado solo ajusta cuando detecta textos cortos con sentimiento ambiguo
 - Los logs muestran cuando se aplican las mejoras para debugging
+

@@ -119,3 +119,4 @@
 3. ✅ Evaluar mejoras en clasificación con nuevas descripciones
 4. ⏳ Considerar agregar categoría "app support" si es necesario
 5. ⏳ Implementar filtrado de speakers con < 5% tiempo total
+

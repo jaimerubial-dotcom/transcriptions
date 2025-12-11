@@ -70,3 +70,4 @@ Para verificar que Ollama está usando GPU:
 Las opciones en `config.json` bajo `ollama.options` solo afectan el comportamiento de generación (como `num_predict`, `temperature`, etc.), **NO** la selección de dispositivo (CPU vs GPU). La selección de dispositivo se hace a nivel del servidor Ollama.
 
 
+

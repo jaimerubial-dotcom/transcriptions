@@ -111,3 +111,4 @@ El directorio del modelo debe contener:
 - Verifica que el modelo fine-tuneado tiene las 10 categorías bancarias
 
 
+

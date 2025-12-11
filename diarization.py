@@ -582,3 +582,4 @@ def get_diarization_summary(diarization_result: Dict, *args, **kwargs) -> str:
     
     return "\n".join(summary_parts)
 
+
