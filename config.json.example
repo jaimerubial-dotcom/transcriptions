@@ -187,7 +187,14 @@
       },
       "sentiment_analysis": {
         "enabled": true,
-        "_description": "Análisis de sentimiento usando FinBERT sobre la transcripción completa"
+        "method": "hybrid",
+        "text_weight": 0.5,
+        "audio_weight": 0.5,
+        "_description": "Análisis de sentimiento. Métodos: 'text' (solo FinBERT sobre transcripción), 'audio' (solo análisis prosódico del audio), 'hybrid' (combina ambos).",
+        "_note_text": "Análisis desde texto: FinBERT analiza el contenido semántico de la transcripción.",
+        "_note_audio": "Análisis desde audio: Extrae características prosódicas (pitch, tempo, energy) que capturan tono, velocidad y énfasis no presentes en el texto.",
+        "_note_hybrid": "Método híbrido: Combina sentimiento del texto (text_weight) y del audio (audio_weight) para un análisis más completo. text_weight + audio_weight deben sumar 1.0.",
+        "_note_weights": "text_weight y audio_weight determinan la importancia relativa de cada fuente. Por defecto: 0.5 cada uno (igual importancia)."
       },
       "summary": {
         "enabled": true,

@@ -408,39 +408,119 @@ def process_audio(self, audio_path, filename):
     self.update_state(state='PROGRESS', meta={'info': 'Entity extraction completed, Analyzing sentiment...', 'audio_path': audio_path, 'audio_filename': filename})
     time.sleep(2)
     
-    # PASO 1: Aplicar FinBERT para análisis de sentimiento sobre la transcripción
+    # PASO 1: Análisis de sentimiento (texto + audio)
     sentiment_result = None
     if config.is_workflow_step_enabled('sentiment_analysis'):
-        print("[TASKS] Step 1: Analyzing sentiment from transcription...")
-        print(f"[TASKS] Transcription text length: {len(text)} characters")
-        print(f"[TASKS] Transcription preview: {text[:200]}...")
+        print("[TASKS] Step 1: Analyzing sentiment (text + audio)...")
         
-        try:
-            # Importar FinBERT para análisis de sentimiento
-            import importlib.util
-            _module_dir = os.path.dirname(os.path.abspath(__file__))
-            finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
+        # Obtener configuración de sentimiento
+        sentiment_config = config._config.get('workflow', {}).get('steps', {}).get('sentiment_analysis', {})
+        sentiment_method = sentiment_config.get('method', 'hybrid')  # 'text', 'audio', 'hybrid'
+        text_weight = sentiment_config.get('text_weight', 0.5)
+        audio_weight = sentiment_config.get('audio_weight', 0.5)
+        
+        text_sentiment = None
+        audio_sentiment = None
+        
+        # Análisis de sentimiento desde texto (FinBERT)
+        if sentiment_method in ['text', 'hybrid']:
+            print("[TASKS] Analyzing sentiment from transcription...")
+            print(f"[TASKS] Transcription text length: {len(text)} characters")
+            print(f"[TASKS] Transcription preview: {text[:200]}...")
             
-            if os.path.exists(finbert_file):
-                spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
-                if spec and spec.loader:
-                    classify_finbert_module = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(classify_finbert_module)
-                    finbert_classify = classify_finbert_module.classify_transcription
-                    
-                    finbert_result = finbert_classify(text)
-                    if finbert_result and finbert_result.get('sentiment'):
-                        sentiment_result = finbert_result.get('sentiment')
-                        print(f"[TASKS] Sentiment analysis completed: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
-                    else:
-                        print("[TASKS] WARNING: FinBERT did not return sentiment information")
-            else:
-                print("[TASKS] WARNING: classify_finbert.py not found, skipping sentiment analysis")
-        except Exception as e:
-            print(f"[TASKS] ERROR in sentiment analysis: {e}")
-            import traceback
-            traceback.print_exc()
-            # Continuar sin sentimiento si falla
+            try:
+                # Importar FinBERT para análisis de sentimiento
+                import importlib.util
+                _module_dir = os.path.dirname(os.path.abspath(__file__))
+                finbert_file = os.path.join(_module_dir, 'classify_finbert.py')
+                
+                if os.path.exists(finbert_file):
+                    spec = importlib.util.spec_from_file_location("classify_finbert", finbert_file)
+                    if spec and spec.loader:
+                        classify_finbert_module = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(classify_finbert_module)
+                        finbert_classify = classify_finbert_module.classify_transcription
+                        
+                        finbert_result = finbert_classify(text)
+                        if finbert_result and finbert_result.get('sentiment'):
+                            text_sentiment = finbert_result.get('sentiment')
+                            print(f"[TASKS] Text sentiment: {text_sentiment.get('label', 'unknown')} (score: {text_sentiment.get('score', 0.0):.4f})")
+                        else:
+                            print("[TASKS] WARNING: FinBERT did not return sentiment information")
+                else:
+                    print("[TASKS] WARNING: classify_finbert.py not found, skipping text sentiment analysis")
+            except Exception as e:
+                print(f"[TASKS] ERROR in text sentiment analysis: {e}")
+                import traceback
+                traceback.print_exc()
+                text_sentiment = None
+        
+        # Análisis de sentimiento desde audio (prosodia)
+        if sentiment_method in ['audio', 'hybrid']:
+            print("[TASKS] Analyzing sentiment from audio (prosodic features)...")
+            print(f"[TASKS] Audio path: {audio_path}")
+            
+            try:
+                # Importar módulo de análisis de audio
+                import importlib.util
+                _module_dir = os.path.dirname(os.path.abspath(__file__))
+                audio_sentiment_file = os.path.join(_module_dir, 'audio_sentiment.py')
+                
+                if os.path.exists(audio_sentiment_file):
+                    spec = importlib.util.spec_from_file_location("audio_sentiment", audio_sentiment_file)
+                    if spec and spec.loader:
+                        audio_sentiment_module = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(audio_sentiment_module)
+                        analyze_audio = audio_sentiment_module.analyze_audio_sentiment
+                        
+                        audio_sentiment = analyze_audio(audio_path)
+                        if audio_sentiment:
+                            print(f"[TASKS] Audio sentiment: {audio_sentiment.get('label', 'unknown')} (score: {audio_sentiment.get('score', 0.0):.4f})")
+                        else:
+                            print("[TASKS] WARNING: Audio sentiment analysis did not return results")
+                else:
+                    print("[TASKS] WARNING: audio_sentiment.py not found, skipping audio sentiment analysis")
+            except Exception as e:
+                print(f"[TASKS] ERROR in audio sentiment analysis: {e}")
+                import traceback
+                traceback.print_exc()
+                audio_sentiment = None
+        
+        # Combinar resultados según el método
+        if sentiment_method == 'hybrid' and text_sentiment and audio_sentiment:
+            try:
+                import importlib.util
+                _module_dir = os.path.dirname(os.path.abspath(__file__))
+                audio_sentiment_file = os.path.join(_module_dir, 'audio_sentiment.py')
+                
+                if os.path.exists(audio_sentiment_file):
+                    spec = importlib.util.spec_from_file_location("audio_sentiment", audio_sentiment_file)
+                    if spec and spec.loader:
+                        audio_sentiment_module = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(audio_sentiment_module)
+                        combine_sentiment = audio_sentiment_module.combine_text_and_audio_sentiment
+                        
+                        sentiment_result = combine_sentiment(
+                            text_sentiment=text_sentiment,
+                            audio_sentiment=audio_sentiment,
+                            text_weight=text_weight,
+                            audio_weight=audio_weight
+                        )
+                        print(f"[TASKS] Combined sentiment: {sentiment_result.get('label', 'unknown')} (score: {sentiment_result.get('score', 0.0):.4f})")
+            except Exception as e:
+                print(f"[TASKS] ERROR combining sentiment: {e}")
+                # Fallback a texto si falla la combinación
+                sentiment_result = text_sentiment
+        elif sentiment_method == 'text' and text_sentiment:
+            sentiment_result = text_sentiment
+        elif sentiment_method == 'audio' and audio_sentiment:
+            sentiment_result = audio_sentiment
+        elif text_sentiment:  # Fallback a texto si está disponible
+            sentiment_result = text_sentiment
+        elif audio_sentiment:  # Fallback a audio si está disponible
+            sentiment_result = audio_sentiment
+        else:
+            print("[TASKS] WARNING: No sentiment analysis results available")
             sentiment_result = None
     else:
         print("[TASKS] Sentiment analysis disabled in workflow configuration")
