@@ -195,9 +195,26 @@ def process_audio(self, audio_path, filename):
     
     # Debug: Verificar configuración de vLLM al inicio de la tarea
     print(f"[TASKS] ===== vLLM Configuration Check (at task start) =====")
+    print(f"[TASKS] Config file path: {config.config_path}")
+    print(f"[TASKS] Config file exists: {config.config_path.exists()}")
+    print(f"[TASKS] Full _config keys: {list(config._config.keys())}")
     vllm_config_raw = config._config.get('vllm', {})
     print(f"[TASKS] Raw vllm config from JSON: {vllm_config_raw}")
-    print(f"[TASKS] vllm.enabled value: {vllm_config_raw.get('enabled', 'NOT SET')} (type: {type(vllm_config_raw.get('enabled'))})")
+    if vllm_config_raw:
+        print(f"[TASKS] vllm.enabled value: {vllm_config_raw.get('enabled', 'NOT SET')} (type: {type(vllm_config_raw.get('enabled'))})")
+    else:
+        print(f"[TASKS] WARNING: vllm section is empty or not found!")
+        # Intentar leer directamente del archivo para debug
+        import json
+        try:
+            with open(config.config_path, 'r', encoding='utf-8') as f:
+                direct_config = json.load(f)
+                if 'vllm' in direct_config:
+                    print(f"[TASKS] vllm found in direct file read: {direct_config.get('vllm')}")
+                else:
+                    print(f"[TASKS] vllm NOT found in direct file read. Available keys: {list(direct_config.keys())}")
+        except Exception as e:
+            print(f"[TASKS] Error reading config file directly: {e}")
     print(f"[TASKS] config.use_vllm computed: {config.use_vllm} (type: {type(config.use_vllm)})")
     print(f"[TASKS] VLLM_AVAILABLE: {VLLM_AVAILABLE}")
     print(f"[TASKS] get_minutes_of_meeting_vllm available: {get_minutes_of_meeting_vllm is not None}")
@@ -628,11 +645,14 @@ def process_audio(self, audio_path, filename):
         # Elegir entre vLLM y Ollama según configuración
         use_vllm = config.use_vllm
         vllm_config_raw = config._config.get('vllm', {})
-        print(f"[TASKS] vLLM configuration check:")
-        print(f"[TASKS]   - vllm.enabled in config.json: {vllm_config_raw.get('enabled', 'NOT SET')}")
+        print(f"[TASKS] ===== vLLM Configuration Check (summary) =====")
+        print(f"[TASKS]   - vllm section exists in config.json: {bool(vllm_config_raw)}")
+        print(f"[TASKS]   - vllm section content: {vllm_config_raw}")
+        print(f"[TASKS]   - vllm.enabled in config.json: {vllm_config_raw.get('enabled', 'NOT SET')} (type: {type(vllm_config_raw.get('enabled')) if 'enabled' in vllm_config_raw else 'N/A'})")
         print(f"[TASKS]   - config.use_vllm (computed): {use_vllm} (type: {type(use_vllm)})")
         print(f"[TASKS]   - VLLM_AVAILABLE: {VLLM_AVAILABLE}")
         print(f"[TASKS]   - get_minutes_of_meeting_vllm available: {get_minutes_of_meeting_vllm is not None}")
+        print(f"[TASKS] ===============================================")
         
         if use_vllm and VLLM_AVAILABLE and get_minutes_of_meeting_vllm:
             print("[TASKS] Using vLLM for summary generation")

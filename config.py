@@ -60,8 +60,16 @@ class Config:
                 f"Por favor, crea el archivo 'config.json' en el directorio raíz del proyecto."
             )
         
+        print(f"[CONFIG] Loading config from: {self.config_path}")
         with open(self.config_path, 'r', encoding='utf-8') as f:
             config = json.load(f)
+        
+        # Debug: Verificar si vllm está en el JSON cargado
+        if 'vllm' in config:
+            print(f"[CONFIG] vllm section found in loaded JSON: {config.get('vllm', {})}")
+        else:
+            print(f"[CONFIG] WARNING: vllm section NOT found in loaded JSON")
+            print(f"[CONFIG] Available top-level keys: {list(config.keys())}")
         
         # Desencriptar valores sensibles automáticamente
         if _CRYPTO_AVAILABLE:

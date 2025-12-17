@@ -163,6 +163,13 @@
       "stop": ["<|end|>"]
     }
   },
+  "vllm": {
+    "enabled": true,
+    "url": "http://localhost:8000/v1/chat/completions",
+    "model": "Llama-3.3-70B-Instruct-FP8",
+    "timeout": 300,
+    "_comment": "vLLM configuration. Set enabled=true to use vLLM instead of Ollama. URL can be through Nginx: https://localhost/vllm/v1/chat/completions"
+  },
   "diarization": {
     "_comment": "Configuración de diarización de hablantes. Solo 'resemblyzer' está soportado (completamente offline, modelos incluidos en el paquete).",
     "method": "resemblyzer",
