@@ -1,6 +1,7 @@
 # IMPORTANTE: Configurar Celery ANTES de importar current_app
 # Esto asegura que la configuración se establezca antes de que Celery use valores por defecto
 import os
+import sys
 
 # Cargar .env ANTES de importar config para que las variables estén disponibles
 try:
@@ -242,8 +243,21 @@ def process_audio(self, audio_path, filename):
     print(f"[TASKS] Config file path: {config.config_path}")
     print(f"[TASKS] Config file exists: {config.config_path.exists()}")
     print(f"[TASKS] Full _config keys: {list(config._config.keys())}")
+    
+    # Leer directamente del archivo para comparar
+    import json
+    try:
+        with open(config.config_path, 'r', encoding='utf-8') as f:
+            direct_file_config = json.load(f)
+            print(f"[TASKS] Direct file read - vllm section: {direct_file_config.get('vllm', 'NOT FOUND')}")
+            print(f"[TASKS] Direct file read - all keys: {list(direct_file_config.keys())}")
+    except Exception as e:
+        print(f"[TASKS] Error reading config file directly: {e}")
+    
     vllm_config_raw = config._config.get('vllm', {})
-    print(f"[TASKS] Raw vllm config from JSON: {vllm_config_raw}")
+    print(f"[TASKS] Raw vllm config from _config: {vllm_config_raw}")
+    print(f"[TASKS] vllm_config_raw type: {type(vllm_config_raw)}")
+    print(f"[TASKS] vllm_config_raw is empty: {not bool(vllm_config_raw)}")
     if vllm_config_raw:
         print(f"[TASKS] vllm.enabled value: {vllm_config_raw.get('enabled', 'NOT SET')} (type: {type(vllm_config_raw.get('enabled'))})")
     else:
