@@ -132,25 +132,57 @@ Generate comprehensive recommendations and next steps based on the meeting summa
         vllm_url = vllm_url.rstrip('/') + '/v1/chat/completions'
     
     # --- Model Availability Check and Selection ---
+    # Verificar que el modelo configurado existe antes de usarlo
+    logger.info(f"Verificando que el modelo '{vllm_model}' esté disponible...")
+    print(f"[vLLM] Verificando disponibilidad del modelo '{vllm_model}'...")
     available_models = _get_available_vllm_models(vllm_url, bearer_token)
     if available_models:
-        logger.info(f"Modelos disponibles en vLLM: {available_models}")
-        if vllm_model not in available_models:
-            normalized_requested = _normalize_model_name(vllm_model)
-            matched_model = None
-            for am in available_models:
-                if _normalize_model_name(am) == normalized_requested:
-                    matched_model = am
+        print(f"[vLLM] Modelos disponibles en vLLM: {available_models}")
+        logger.info(f"Modelos disponibles: {available_models}")
+        
+        # Comparación flexible (case-insensitive, sin espacios extra)
+        normalized_requested = _normalize_model_name(vllm_model)
+        normalized_available = [_normalize_model_name(m) for m in available_models]
+        
+        # Buscar coincidencia exacta primero
+        if vllm_model in available_models:
+            logger.info(f"Modelo '{vllm_model}' encontrado (coincidencia exacta)")
+            print(f"[vLLM] ✓ Modelo '{vllm_model}' confirmado como disponible")
+        # Buscar coincidencia normalizada
+        elif normalized_requested in normalized_available:
+            # Encontrar el modelo original que coincide
+            matching_model = None
+            for orig_model, norm_model in zip(available_models, normalized_available):
+                if norm_model == normalized_requested:
+                    matching_model = orig_model
                     break
-            
-            if matched_model:
-                logger.warning(f"Modelo '{vllm_model}' no encontrado exactamente. Usando el modelo coincidente: '{matched_model}'")
-                vllm_model = matched_model
+            if matching_model:
+                logger.info(f"Modelo '{vllm_model}' coincide con '{matching_model}' (después de normalización)")
+                print(f"[vLLM] ✓ Modelo '{vllm_model}' coincide con '{matching_model}' en vLLM")
+                vllm_model = matching_model  # Usar el nombre exacto de vLLM
             else:
-                logger.warning(f"El modelo '{vllm_model}' no existe en vLLM. Intentando con el primer modelo disponible: '{available_models[0]}'")
+                logger.warning(f"El modelo '{vllm_model}' no coincide exactamente. Modelos disponibles: {available_models}")
+                print(f"[vLLM] WARNING: El modelo '{vllm_model}' no coincide exactamente")
+                print(f"[vLLM] Modelos disponibles: {', '.join(available_models)}")
+                # Usar el primer modelo disponible
                 vllm_model = available_models[0]
+                logger.info(f"Usando modelo disponible: {vllm_model}")
+                print(f"[vLLM] Usando modelo disponible: {vllm_model}")
+        else:
+            logger.warning(f"El modelo '{vllm_model}' no está disponible. Modelos disponibles: {available_models}")
+            print(f"[vLLM] WARNING: El modelo '{vllm_model}' no está disponible en vLLM")
+            print(f"[vLLM] Modelos disponibles en vLLM:")
+            for model_id in available_models:
+                print(f"  • '{model_id}' (normalizado: '{_normalize_model_name(model_id)}')")
+            print(f"[vLLM] Modelo solicitado normalizado: '{normalized_requested}'")
+            # Usar el primer modelo disponible
+            vllm_model = available_models[0]
+            logger.info(f"Usando modelo alternativo disponible: {vllm_model}")
+            print(f"[vLLM] Usando modelo alternativo: {vllm_model}")
     else:
-        logger.warning("No se pudieron obtener modelos disponibles de vLLM. Continuando con el modelo configurado.")
+        logger.warning("No se pudieron verificar modelos disponibles. Continuando con modelo configurado.")
+        print(f"[vLLM] WARNING: No se pudieron obtener modelos disponibles. Usando modelo configurado: '{vllm_model}'")
+        print(f"[vLLM] INFO: Esto puede causar un error 404 si el modelo no existe")
     
     # Determine API endpoint and data format
     use_chat_completions = '/v1/chat/completions' in vllm_url
@@ -329,25 +361,57 @@ def get_priority_recommendations_vllm(summary: str, bearer_token: Optional[str] 
         vllm_url = vllm_url.rstrip('/') + '/v1/chat/completions'
     
     # --- Model Availability Check and Selection ---
+    # Verificar que el modelo configurado existe antes de usarlo
+    logger.info(f"Verificando que el modelo '{vllm_model}' esté disponible...")
+    print(f"[vLLM] Verificando disponibilidad del modelo '{vllm_model}'...")
     available_models = _get_available_vllm_models(vllm_url, bearer_token)
     if available_models:
-        logger.info(f"Modelos disponibles en vLLM: {available_models}")
-        if vllm_model not in available_models:
-            normalized_requested = _normalize_model_name(vllm_model)
-            matched_model = None
-            for am in available_models:
-                if _normalize_model_name(am) == normalized_requested:
-                    matched_model = am
+        print(f"[vLLM] Modelos disponibles en vLLM: {available_models}")
+        logger.info(f"Modelos disponibles: {available_models}")
+        
+        # Comparación flexible (case-insensitive, sin espacios extra)
+        normalized_requested = _normalize_model_name(vllm_model)
+        normalized_available = [_normalize_model_name(m) for m in available_models]
+        
+        # Buscar coincidencia exacta primero
+        if vllm_model in available_models:
+            logger.info(f"Modelo '{vllm_model}' encontrado (coincidencia exacta)")
+            print(f"[vLLM] ✓ Modelo '{vllm_model}' confirmado como disponible")
+        # Buscar coincidencia normalizada
+        elif normalized_requested in normalized_available:
+            # Encontrar el modelo original que coincide
+            matching_model = None
+            for orig_model, norm_model in zip(available_models, normalized_available):
+                if norm_model == normalized_requested:
+                    matching_model = orig_model
                     break
-            
-            if matched_model:
-                logger.warning(f"Modelo '{vllm_model}' no encontrado exactamente. Usando el modelo coincidente: '{matched_model}'")
-                vllm_model = matched_model
+            if matching_model:
+                logger.info(f"Modelo '{vllm_model}' coincide con '{matching_model}' (después de normalización)")
+                print(f"[vLLM] ✓ Modelo '{vllm_model}' coincide con '{matching_model}' en vLLM")
+                vllm_model = matching_model  # Usar el nombre exacto de vLLM
             else:
-                logger.warning(f"El modelo '{vllm_model}' no existe en vLLM. Intentando con el primer modelo disponible: '{available_models[0]}'")
+                logger.warning(f"El modelo '{vllm_model}' no coincide exactamente. Modelos disponibles: {available_models}")
+                print(f"[vLLM] WARNING: El modelo '{vllm_model}' no coincide exactamente")
+                print(f"[vLLM] Modelos disponibles: {', '.join(available_models)}")
+                # Usar el primer modelo disponible
                 vllm_model = available_models[0]
+                logger.info(f"Usando modelo disponible: {vllm_model}")
+                print(f"[vLLM] Usando modelo disponible: {vllm_model}")
+        else:
+            logger.warning(f"El modelo '{vllm_model}' no está disponible. Modelos disponibles: {available_models}")
+            print(f"[vLLM] WARNING: El modelo '{vllm_model}' no está disponible en vLLM")
+            print(f"[vLLM] Modelos disponibles en vLLM:")
+            for model_id in available_models:
+                print(f"  • '{model_id}' (normalizado: '{_normalize_model_name(model_id)}')")
+            print(f"[vLLM] Modelo solicitado normalizado: '{normalized_requested}'")
+            # Usar el primer modelo disponible
+            vllm_model = available_models[0]
+            logger.info(f"Usando modelo alternativo disponible: {vllm_model}")
+            print(f"[vLLM] Usando modelo alternativo: {vllm_model}")
     else:
-        logger.warning("No se pudieron obtener modelos disponibles de vLLM. Continuando con el modelo configurado.")
+        logger.warning("No se pudieron verificar modelos disponibles. Continuando con modelo configurado.")
+        print(f"[vLLM] WARNING: No se pudieron obtener modelos disponibles. Usando modelo configurado: '{vllm_model}'")
+        print(f"[vLLM] INFO: Esto puede causar un error 404 si el modelo no existe")
     
     labels_text = "\n".join([
         f"- **{label}**: {label_descriptions.get(label, label)}"

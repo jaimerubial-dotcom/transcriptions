@@ -47,7 +47,7 @@ def stop_workers_from_pid_file():
                     gpu_id, pid = line.split(':', 1)
                     pid = int(pid.strip())
                     
-                    # Verificar que el proceso existe
+                    # Verificar que el proceso existe y es realmente un worker de Celery
                     try:
                         if sys.platform == 'win32':
                             # Windows: verificar proceso
@@ -58,7 +58,31 @@ def stop_workers_from_pid_file():
                                 timeout=5
                             )
                             if str(pid) in result.stdout:
-                                # Proceso existe, detenerlo
+                                # Verificar que el proceso es realmente un worker de Celery (no vLLM)
+                                try:
+                                    cmd_result = subprocess.run(
+                                        ['wmic', 'process', 'where', f'ProcessId={pid}', 'get', 'CommandLine'],
+                                        capture_output=True,
+                                        text=True,
+                                        timeout=5
+                                    )
+                                    cmd_line = cmd_result.stdout.lower()
+                                    # Verificar que es Celery y no vLLM
+                                    is_celery = 'celery' in cmd_line and ('worker' in cmd_line or 'tasks' in cmd_line)
+                                    is_vllm = any(kw in cmd_line for kw in ['vllm', 'vllm.engine', 'vllm.worker', 'vllm.serve'])
+                                    
+                                    if is_vllm:
+                                        print(f"  [WARNING] PID {pid} es un proceso de vLLM, NO se detendrá")
+                                        continue
+                                    elif not is_celery:
+                                        print(f"  [WARNING] PID {pid} no parece ser un worker de Celery, NO se detendrá")
+                                        continue
+                                except Exception as e:
+                                    print(f"  [WARNING] No se pudo verificar el proceso {pid}: {e}")
+                                    # Continuar con precaución, pero advertir
+                                    print(f"  [WARNING] Continuando con la detención, pero verifica que no sea vLLM")
+                                
+                                # Proceso existe y es Celery, detenerlo
                                 subprocess.run(
                                     ['taskkill', '/PID', str(pid), '/F'],
                                     capture_output=True,
@@ -69,7 +93,29 @@ def stop_workers_from_pid_file():
                             else:
                                 print(f"  [INFO] Worker GPU {gpu_id} (PID {pid}) ya no existe")
                         else:
-                            # Linux/Unix: usar kill
+                            # Linux/Unix: verificar que es realmente un worker de Celery
+                            try:
+                                # Leer /proc/<pid>/cmdline para verificar el comando
+                                cmdline_file = Path(f'/proc/{pid}/cmdline')
+                                if cmdline_file.exists():
+                                    with open(cmdline_file, 'r') as f:
+                                        cmd_line = f.read().lower()
+                                    # Verificar que es Celery y no vLLM
+                                    is_celery = 'celery' in cmd_line and ('worker' in cmd_line or 'tasks' in cmd_line)
+                                    is_vllm = any(kw in cmd_line for kw in ['vllm', 'vllm.engine', 'vllm.worker', 'vllm.serve'])
+                                    
+                                    if is_vllm:
+                                        print(f"  [WARNING] PID {pid} es un proceso de vLLM, NO se detendrá")
+                                        continue
+                                    elif not is_celery:
+                                        print(f"  [WARNING] PID {pid} no parece ser un worker de Celery, NO se detendrá")
+                                        continue
+                            except Exception as e:
+                                print(f"  [WARNING] No se pudo verificar el proceso {pid}: {e}")
+                                # Continuar con precaución, pero advertir
+                                print(f"  [WARNING] Continuando con la detención, pero verifica que no sea vLLM")
+                            
+                            # Proceso existe y es Celery, usar kill
                             os.kill(pid, signal.SIGTERM)
                             print(f"  [OK] Enviado SIGTERM a worker GPU {gpu_id} (PID {pid})")
                             stopped_count += 1
@@ -170,27 +216,54 @@ def stop_celery_workers():
         print(f"[INFO] No se pudieron listar workers: {e}")
     
     # Metodo 4: Buscar procesos de celery manualmente (solo si es necesario)
+    # IMPORTANTE: Excluir procesos de vLLM para no matarlos accidentalmente
     print()
-    print("Metodo 4: Buscando procesos de celery restantes...")
+    print("Metodo 4: Buscando procesos de celery restantes (excluyendo vLLM)...")
     try:
         if sys.platform == 'win32':
             # Windows: buscar procesos celery
             result = subprocess.run(
-                ['tasklist', '/FI', 'IMAGENAME eq celery.exe', '/FI', 'IMAGENAME eq python.exe'],
+                ['tasklist', '/FI', 'IMAGENAME eq celery.exe'],
                 capture_output=True,
                 text=True,
                 timeout=5
             )
-            # Buscar procesos python que contengan "celery" o "tasks"
+            if 'celery.exe' in result.stdout:
+                print("[INFO] Se encontraron procesos celery.exe")
+                print("       Puedes detenerlos manualmente con taskkill")
+            
+            # Buscar procesos python que sean específicamente workers de Celery
+            # IMPORTANTE: Excluir procesos de vLLM
             result2 = subprocess.run(
                 ['wmic', 'process', 'where', "name='python.exe'", 'get', 'processid,commandline'],
                 capture_output=True,
                 text=True,
                 timeout=5
             )
-            if 'celery' in result2.stdout.lower() or 'tasks' in result2.stdout.lower():
-                print("[INFO] Se encontraron procesos de celery/python que podrian ser workers")
-                print("       Puedes detenerlos manualmente con taskkill")
+            # Filtrar solo procesos que sean workers de Celery, excluyendo vLLM
+            celery_keywords = ['celery', '-A', 'tasks', 'worker']
+            vllm_keywords = ['vllm', 'vllm.engine', 'vllm.worker', 'vllm.serve']
+            
+            celery_processes = []
+            for line in result2.stdout.split('\n'):
+                line_lower = line.lower()
+                # Debe contener keywords de Celery
+                has_celery_keywords = any(kw in line_lower for kw in celery_keywords)
+                # NO debe contener keywords de vLLM
+                has_vllm_keywords = any(kw in line_lower for kw in vllm_keywords)
+                
+                if has_celery_keywords and not has_vllm_keywords and 'worker' in line_lower:
+                    celery_processes.append(line)
+            
+            if celery_processes:
+                print("[INFO] Se encontraron procesos de celery/python que podrian ser workers:")
+                for proc in celery_processes[:5]:  # Mostrar máximo 5
+                    print(f"       {proc.strip()}")
+                if len(celery_processes) > 5:
+                    print(f"       ... y {len(celery_processes) - 5} más")
+                print()
+                print("       NOTA: Procesos de vLLM fueron excluidos de esta búsqueda")
+                print("       Puedes detenerlos manualmente con taskkill /PID <PID> /F")
         else:
             # Linux/Unix: buscar procesos celery
             result = subprocess.run(
@@ -199,8 +272,21 @@ def stop_celery_workers():
                 text=True,
                 timeout=5
             )
-            celery_processes = [line for line in result.stdout.split('\n') 
-                              if 'celery' in line.lower() and 'worker' in line.lower()]
+            # Filtrar solo procesos que sean workers de Celery, excluyendo vLLM
+            celery_keywords = ['celery', '-A', 'tasks', 'worker']
+            vllm_keywords = ['vllm', 'vllm.engine', 'vllm.worker', 'vllm.serve']
+            
+            celery_processes = []
+            for line in result.stdout.split('\n'):
+                line_lower = line.lower()
+                # Debe contener keywords de Celery
+                has_celery_keywords = any(kw in line_lower for kw in celery_keywords)
+                # NO debe contener keywords de vLLM
+                has_vllm_keywords = any(kw in line_lower for kw in vllm_keywords)
+                
+                if has_celery_keywords and not has_vllm_keywords and 'worker' in line_lower:
+                    celery_processes.append(line)
+            
             if celery_processes:
                 print("[INFO] Se encontraron procesos de celery:")
                 for proc in celery_processes[:5]:  # Mostrar máximo 5
@@ -208,9 +294,10 @@ def stop_celery_workers():
                 if len(celery_processes) > 5:
                     print(f"       ... y {len(celery_processes) - 5} más")
                 print()
+                print("       NOTA: Procesos de vLLM fueron excluidos de esta búsqueda")
                 print("       Puedes detenerlos manualmente con: kill <PID>")
             else:
-                print("[OK] No se encontraron procesos de celery")
+                print("[OK] No se encontraron procesos de celery (vLLM excluido)")
     except Exception as e:
         print(f"[INFO] No se pudieron buscar procesos: {e}")
     
