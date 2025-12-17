@@ -608,18 +608,50 @@ Format your complete response in proper markdown.<|end|>
                         )
                     
                     # Remover la sección de clasificación del texto de prioridades
+                    # Remover desde "Section 2: Classification" hasta el final, incluyendo todo el contenido
                     priority_items_text = re.sub(
                         r'###\s*Section\s*2:\s*Classification.*$',
                         '',
                         full_response,
                         flags=re.IGNORECASE | re.DOTALL
                     )
+                    # Remover también si aparece como "## Section 2: Classification"
+                    priority_items_text = re.sub(
+                        r'##\s*Section\s*2:\s*Classification.*$',
+                        '',
+                        priority_items_text,
+                        flags=re.IGNORECASE | re.DOTALL
+                    )
+                    # Remover "**Classification:**" y todo lo que sigue
                     priority_items_text = re.sub(
                         r'\*\*Classification:\*\*.*$',
                         '',
                         priority_items_text,
                         flags=re.IGNORECASE | re.DOTALL
-                    ).strip()
+                    )
+                    # Remover "Classification:" sin asteriscos y todo lo que sigue
+                    priority_items_text = re.sub(
+                        r'Classification:\s*.*$',
+                        '',
+                        priority_items_text,
+                        flags=re.IGNORECASE | re.DOTALL
+                    )
+                    # Remover "**Confidence:**" y "**Reasoning:**" si quedaron
+                    priority_items_text = re.sub(
+                        r'\*\*Confidence:\*\*.*$',
+                        '',
+                        priority_items_text,
+                        flags=re.IGNORECASE | re.DOTALL
+                    )
+                    priority_items_text = re.sub(
+                        r'\*\*Reasoning:\*\*.*$',
+                        '',
+                        priority_items_text,
+                        flags=re.IGNORECASE | re.DOTALL
+                    )
+                    # Limpiar líneas vacías múltiples y espacios al final
+                    priority_items_text = re.sub(r'\n{3,}', '\n\n', priority_items_text)
+                    priority_items_text = priority_items_text.strip()
                     
                     # Buscar coincidencia exacta o fuzzy con las etiquetas válidas
                     matched_label = None

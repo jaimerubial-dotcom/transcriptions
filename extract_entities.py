@@ -325,10 +325,10 @@ def format_entities_summary(entities_result: Dict[str, Any]) -> str:
         for label, entities in sorted(by_type.items()):
             label_desc = entities[0].get('label_description', label) if entities else label
             summary.append(f"- **{label}** ({label_desc}): {len(entities)} found")
-            # Mostrar algunos ejemplos
+            # Mostrar algunos resultados
             examples = [e['text'] for e in entities[:5]]
             if examples:
-                summary.append(f"  - Examples: {', '.join(examples)}")
+                summary.append(f"  - Results: {', '.join(examples)}")
             summary.append("")
     
     # Montos de dinero
