@@ -3,26 +3,73 @@ import requests
 import json
 import logging
 import re
-from typing import Optional, Dict
+from typing import Dict, Any, Optional, List
 from config import get_config
 
 logger = logging.getLogger(__name__)
 
+def _normalize_model_name(name: str) -> str:
+    """Normaliza el nombre de un modelo para comparación (case-insensitive, sin guiones/espacios extra)."""
+    if not name:
+        return ""
+    return name.strip().lower().replace('_', '-').replace(' ', '-')
+
+def _get_available_vllm_models(vllm_url: str, bearer_token: Optional[str] = None) -> Optional[List[str]]:
+    """
+    Obtiene la lista de modelos disponibles en vLLM.
+    
+    Args:
+        vllm_url: URL base de vLLM (con /v1/chat/completions)
+        bearer_token: Token Bearer para autenticación (opcional)
+        
+    Returns:
+        List[str]: Lista de IDs de modelos disponibles, o None si falla
+    """
+    try:
+        models_url = vllm_url.replace('/v1/chat/completions', '/v1/models')
+        if '/v1/completions' in models_url:
+            models_url = models_url.replace('/v1/completions', '/v1/models')
+        
+        headers = {'Content-Type': 'application/json'}
+        if bearer_token and ('/vllm/' in vllm_url or vllm_url.startswith('https://')):
+            headers['Authorization'] = f'Bearer {bearer_token}'
+        
+        verify_ssl = True
+        if models_url.startswith('https://127.0.0.1') or models_url.startswith('https://localhost'):
+            verify_ssl = False
+        
+        response = requests.get(models_url, headers=headers, timeout=10, verify=verify_ssl)
+        
+        if response.status_code == 200:
+            result = response.json()
+            models = result.get('data', [])
+            model_ids = [m.get('id') for m in models if m.get('id')]
+            logger.info(f"Modelos obtenidos de vLLM: {model_ids}")
+            return model_ids
+        else:
+            logger.warning(f"No se pudieron obtener modelos de vLLM: HTTP {response.status_code}")
+            return None
+    except Exception as e:
+        logger.warning(f"Error obteniendo modelos de vLLM: {e}")
+        return None
+
 def get_next_steps_recommendations_vllm(summary: str, bearer_token: Optional[str] = None) -> str:
     """
-    Generate actionable recommendations and next steps using vLLM.
+    Generate actionable recommendations and next steps based on the meeting summary using vLLM.
     
     Args:
         summary (str): The meeting summary text
-        bearer_token (str, optional): Token Bearer para autenticación OAuth2
+        bearer_token: Token Bearer para autenticación OAuth2 (opcional)
         
     Returns:
         str: Formatted recommendations and next steps
     """
-    logger.info(f"Generating Recommendations using vLLM")
+    logger.info("Generating Recommendations using vLLM")
     logger.info(f"Summary length: {len(summary)}")
     
-    prompt = """<|user|>Based on the following meeting summary, provide actionable recommendations and next steps:
+    config = get_config()
+    
+    prompt = f"""<|user|>Based on the following meeting summary, provide actionable recommendations and next steps:
 
 ======
 {summary}
@@ -48,106 +95,266 @@ Please structure your response in clear sections with proper markdown formatting
 Generate comprehensive recommendations and next steps based on the meeting summary above. Format your response in proper markdown.<|end|>
 <|assistant|>"""
     
-    # Obtener configuración de vLLM
+    # Prioridad 1: Variable de entorno VLLM_API_URL
     vllm_url = os.getenv('VLLM_API_URL', None)
+    
+    # Prioridad 2: Configuración desde config.json
     if not vllm_url:
         try:
-            config = get_config()
-            vllm_url = getattr(config, 'vllm_url', None)
+            vllm_url = config.vllm_url
+            vllm_model = config.vllm_model
+            vllm_timeout = config.vllm_timeout
+        except:
+            vllm_url = 'http://localhost:8000/v1/chat/completions'
+            vllm_model = 'Llama-3.3-70B-Instruct-FP8'
+            vllm_timeout = 300
+    else:
+        # Si usamos VLLM_API_URL de entorno, obtener modelo y timeout desde config o env
+        vllm_model = os.getenv('VLLM_MODEL', None)
+        if not vllm_model:
+            try:
+                vllm_model = config.vllm_model
+            except:
+                vllm_model = 'Llama-3.3-70B-Instruct-FP8'
+        
+        vllm_timeout = int(os.getenv('VLLM_TIMEOUT', '300'))
+        try:
+            vllm_timeout = config.vllm_timeout
         except:
             pass
     
     if not vllm_url:
-        vllm_url = os.getenv('VLLM_API_URL', 'http://localhost:8000/v1/chat/completions')
-    
-    vllm_model = os.getenv('VLLM_MODEL', getattr(config, 'vllm_model', 'Llama-3.3-70B-Instruct-FP8') if hasattr(config, 'vllm_model') else 'Llama-3.3-70B-Instruct-FP8')
-    vllm_timeout = int(os.getenv('VLLM_TIMEOUT', getattr(config, 'vllm_timeout', 300) if hasattr(config, 'vllm_timeout') else 300))
+        logger.error("VLLM_API_URL no está configurada. No se pueden generar recomendaciones con vLLM.")
+        return "Error: VLLM API URL not configured."
     
     # Asegurar que la URL tenga el endpoint correcto
-    if '/v1/chat/completions' not in vllm_url:
+    if '/v1/chat/completions' not in vllm_url and '/v1/completions' not in vllm_url:
         vllm_url = vllm_url.rstrip('/') + '/v1/chat/completions'
     
-    data = {
+    # --- Model Availability Check and Selection ---
+    available_models = _get_available_vllm_models(vllm_url, bearer_token)
+    if available_models:
+        logger.info(f"Modelos disponibles en vLLM: {available_models}")
+        if vllm_model not in available_models:
+            normalized_requested = _normalize_model_name(vllm_model)
+            matched_model = None
+            for am in available_models:
+                if _normalize_model_name(am) == normalized_requested:
+                    matched_model = am
+                    break
+            
+            if matched_model:
+                logger.warning(f"Modelo '{vllm_model}' no encontrado exactamente. Usando el modelo coincidente: '{matched_model}'")
+                vllm_model = matched_model
+            else:
+                logger.warning(f"El modelo '{vllm_model}' no existe en vLLM. Intentando con el primer modelo disponible: '{available_models[0]}'")
+                vllm_model = available_models[0]
+    else:
+        logger.warning("No se pudieron obtener modelos disponibles de vLLM. Continuando con el modelo configurado.")
+    
+    # Determine API endpoint and data format
+    use_chat_completions = '/v1/chat/completions' in vllm_url
+    
+    data: Dict[str, Any] = {
         "model": vllm_model,
-        "messages": [
-            {"role": "user", "content": prompt.format(summary=summary)}
-        ],
         "max_tokens": 1000,  # Menor que summary para recommendations
         "temperature": 0.2,
         "stream": False
     }
     
+    if use_chat_completions:
+        data["messages"] = [{"role": "user", "content": prompt}]
+        logger.info(f"Usando endpoint /v1/chat/completions con formato 'messages'.")
+    else:
+        data["prompt"] = prompt
+        logger.info(f"Usando endpoint /v1/completions con formato 'prompt'.")
+    
     headers = {'Content-Type': 'application/json'}
     if bearer_token and ('/vllm/' in vllm_url or vllm_url.startswith('https://')):
         headers['Authorization'] = f'Bearer {bearer_token}'
+        logger.info(f"Llamando a vLLM a través de Nginx con Bearer Token")
+    else:
+        logger.info(f"Llamando a vLLM directamente")
     
     verify_ssl = True
     if vllm_url.startswith('https://127.0.0.1') or vllm_url.startswith('https://localhost'):
         verify_ssl = False
-    
-    logger.info(f"Making request to vLLM at: {vllm_url}")
-    logger.info(f"Model: {vllm_model}")
+        logger.info(f"SSL verification disabled for local HTTPS connection")
     
     try:
+        logger.info(f"Realizando petición POST a: {vllm_url}")
+        logger.debug(f"Headers: {headers}")
+        logger.debug(f"Data keys: {list(data.keys())}")
+        logger.debug(f"Model: {vllm_model}")
+        logger.debug(f"Prompt length: {len(prompt)} caracteres")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(f"Prompt preview (primeros 500 caracteres): {prompt[:500]}")
+        
         response = requests.post(vllm_url, json=data, headers=headers, timeout=vllm_timeout, verify=verify_ssl)
-        logger.info(f"Response status: {response.status_code}")
-        response.raise_for_status()
-        result = response.json()
         
-        content = None
-        if 'choices' in result and len(result['choices']) > 0:
-            choice = result['choices'][0]
-            if 'message' in choice:
-                content = choice['message'].get('content', '')
-            elif 'text' in choice:
-                content = choice.get('text', '')
+        logger.info(f"Response Status: {response.status_code}")
+        logger.debug(f"Response Headers: {dict(response.headers)}")
         
-        if content:
-            logger.info(f"Finished Generating Recommendations with vLLM")
-            logger.info(f"Response length: {len(content)}")
-            return content
-        else:
-            logger.warning("vLLM returned empty response")
-            return "Error: Empty response from vLLM"
+        if response.status_code == 200:
+            result = response.json()
+            logger.debug(f"Response JSON keys: {list(result.keys())}")
             
+            content = None
+            if use_chat_completions:
+                content = result.get('choices', [{}])[0].get('message', {}).get('content', '')
+            else: # /v1/completions
+                content = result.get('choices', [{}])[0].get('text', '')
+            
+            if content and content.strip():
+                logger.info(f"Análisis recibido exitosamente: {len(content)} caracteres")
+                if logger.isEnabledFor(logging.DEBUG):
+                    logger.debug(f"Content preview (primeros 200 caracteres): {content[:200]}")
+                return content.strip()
+            else:
+                logger.warning(f"vLLM returned empty response")
+                logger.debug(f"Response structure: {json.dumps(result, indent=2)[:500]}")
+                return "Error: vLLM returned empty response."
+        else:
+            logger.error(f"vLLM analysis failed: HTTP {response.status_code}")
+            logger.error(f"URL: {vllm_url}")
+            logger.error(f"Modelo intentado: {vllm_model}")
+            logger.error(f"Response headers: {dict(response.headers)}")
+            
+            # Intentar parsear respuesta como JSON para obtener detalles del error
+            try:
+                error_json = response.json()
+                error_detail = error_json.get('error', {})
+                if isinstance(error_detail, dict):
+                    error_msg = error_detail.get('message', 'Unknown error')
+                    error_type = error_detail.get('type', 'Unknown type')
+                    logger.error(f"Error type: {error_type}, message: {error_msg}")
+                else:
+                    logger.error(f"Error: {error_detail}")
+            except:
+                logger.error(f"Response body: {response.text[:500]}")
+            
+            if response.status_code == 400:
+                error_detail = response.text[:500]
+                logger.error(f"Error 400 Bad Request: {error_detail}")
+                return f"Error 400: Bad Request. Detalles: {error_detail}"
+            elif response.status_code == 401:
+                logger.error(f"Error 401: Token inválido o expirado. Verifica que el Bearer Token sea válido y no haya expirado.")
+                return "Error: Unauthorized - Invalid or expired token."
+            elif response.status_code == 404:
+                error_info = response.json().get('error', {}) if response.headers.get('content-type', '').startswith('application/json') else {}
+                error_message = error_info.get('message', 'Model not found') if isinstance(error_info, dict) else 'Model not found'
+                logger.error(f"Error 404: {error_message}")
+                return f"Error 404: {error_message}"
+            elif response.status_code == 429:
+                logger.error(f"Error 429: Too Many Requests. Se ha excedido el límite de peticiones a vLLM.")
+                return "Error: Too Many Requests to vLLM."
+            elif response.status_code == 502:
+                logger.error(f"Error 502: Bad Gateway. Nginx no puede conectar con vLLM.")
+                logger.error(f"Verifica que: 1. vLLM esté corriendo en 127.0.0.1:8000. 2. El modelo '{vllm_model}' esté disponible. 3. Nginx esté configurado correctamente para /vllm/.")
+                return "Error: Bad Gateway - vLLM or Nginx issue."
+            elif response.status_code == 503:
+                logger.error(f"Error 503: Service Unavailable. vLLM puede estar sobrecargado o no disponible.")
+                return "Error: Service Unavailable - vLLM overloaded or down."
+            else:
+                logger.error(f"Error inesperado de vLLM: HTTP {response.status_code}. Detalles: {response.text[:200]}")
+                return f"Error: Unexpected vLLM error (HTTP {response.status_code})."
     except requests.exceptions.Timeout:
-        logger.error(f"Error: Request to vLLM timed out after {vllm_timeout} seconds")
-        return "Error: Request timed out"
+        logger.error(f"vLLM timeout after {vllm_timeout}s. URL intentada: {vllm_url}")
+        return "Error: vLLM request timed out."
+    except requests.exceptions.ConnectionError as e:
+        logger.error(f"Error de conexión con vLLM: {e}. URL intentada: {vllm_url}")
+        return f"Error: Connection to vLLM failed: {e}"
+    except requests.exceptions.SSLError as e:
+        logger.error(f"Error SSL con vLLM: {e}. URL intentada: {vllm_url}")
+        return f"Error: SSL connection to vLLM failed: {e}"
     except Exception as e:
-        logger.error(f"Error generating recommendations with vLLM: {e}")
-        logger.error(f"Full error details: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        return "Error generating recommendations"
-
+        logger.error(f"Error inesperado con vLLM: {e}", exc_info=True)
+        return f"Error: Unexpected error during vLLM call: {e}"
 
 def get_priority_recommendations_vllm(summary: str, bearer_token: Optional[str] = None) -> Dict:
     """
-    Generate high-priority recommendations using vLLM.
-    Also includes classification using the same labels as zero-shot for comparison.
+    Generate high-priority recommendations and classification using vLLM.
     
     Args:
         summary (str): The meeting summary text
-        bearer_token (str, optional): Token Bearer para autenticación OAuth2
+        bearer_token: Token Bearer para autenticación OAuth2 (opcional)
         
     Returns:
-        dict: Dictionary with 'priority_items' and 'ollama_classification' keys
+        dict: Dictionary with 'priority_items' and 'vllm_classification' keys
     """
-    logger.info(f"Generating Priority Recommendations and Classification using vLLM")
+    logger.info("Generating Priority Recommendations and Classification using vLLM")
     logger.info(f"Summary length: {len(summary)}")
     
-    # Obtener etiquetas de clasificación desde config
     config = get_config()
     classification_labels = config.classification_labels
     label_descriptions = config.classification_label_descriptions
     
-    # Crear lista de etiquetas con descripciones para el prompt
+    # Prioridad 1: Variable de entorno VLLM_API_URL
+    vllm_url = os.getenv('VLLM_API_URL', None)
+    
+    # Prioridad 2: Configuración desde config.json
+    if not vllm_url:
+        try:
+            vllm_url = config.vllm_url
+            vllm_model = config.vllm_model
+            vllm_timeout = config.vllm_timeout
+        except:
+            vllm_url = 'http://localhost:8000/v1/chat/completions'
+            vllm_model = 'Llama-3.3-70B-Instruct-FP8'
+            vllm_timeout = 300
+    else:
+        # Si usamos VLLM_API_URL de entorno, obtener modelo y timeout desde config o env
+        vllm_model = os.getenv('VLLM_MODEL', None)
+        if not vllm_model:
+            try:
+                vllm_model = config.vllm_model
+            except:
+                vllm_model = 'Llama-3.3-70B-Instruct-FP8'
+        
+        vllm_timeout = int(os.getenv('VLLM_TIMEOUT', '300'))
+        try:
+            vllm_timeout = config.vllm_timeout
+        except:
+            pass
+    
+    if not vllm_url:
+        logger.error("VLLM_API_URL no está configurada. No se pueden generar recomendaciones con vLLM.")
+        return {
+            'priority_items': "Error: VLLM API URL not configured.",
+            'vllm_classification': None
+        }
+    
+    # Asegurar que la URL tenga el endpoint correcto
+    if '/v1/chat/completions' not in vllm_url and '/v1/completions' not in vllm_url:
+        vllm_url = vllm_url.rstrip('/') + '/v1/chat/completions'
+    
+    # --- Model Availability Check and Selection ---
+    available_models = _get_available_vllm_models(vllm_url, bearer_token)
+    if available_models:
+        logger.info(f"Modelos disponibles en vLLM: {available_models}")
+        if vllm_model not in available_models:
+            normalized_requested = _normalize_model_name(vllm_model)
+            matched_model = None
+            for am in available_models:
+                if _normalize_model_name(am) == normalized_requested:
+                    matched_model = am
+                    break
+            
+            if matched_model:
+                logger.warning(f"Modelo '{vllm_model}' no encontrado exactamente. Usando el modelo coincidente: '{matched_model}'")
+                vllm_model = matched_model
+            else:
+                logger.warning(f"El modelo '{vllm_model}' no existe en vLLM. Intentando con el primer modelo disponible: '{available_models[0]}'")
+                vllm_model = available_models[0]
+    else:
+        logger.warning("No se pudieron obtener modelos disponibles de vLLM. Continuando con el modelo configurado.")
+    
     labels_text = "\n".join([
         f"- **{label}**: {label_descriptions.get(label, label)}"
         for label in classification_labels
     ])
     
-    prompt = """<|user|>Based on the following meeting summary, perform TWO tasks:
+    prompt = f"""<|user|>Based on the following meeting summary, perform TWO tasks:
 
 ======
 {summary}
@@ -204,178 +411,192 @@ Please structure your response with proper markdown formatting:
 Format your complete response in proper markdown.<|end|>
 <|assistant|>"""
     
-    # Obtener configuración de vLLM
-    vllm_url = os.getenv('VLLM_API_URL', None)
-    if not vllm_url:
-        try:
-            vllm_url = getattr(config, 'vllm_url', None)
-        except:
-            pass
+    # Determine API endpoint and data format
+    use_chat_completions = '/v1/chat/completions' in vllm_url
     
-    if not vllm_url:
-        vllm_url = os.getenv('VLLM_API_URL', 'http://localhost:8000/v1/chat/completions')
-    
-    vllm_model = os.getenv('VLLM_MODEL', getattr(config, 'vllm_model', 'Llama-3.3-70B-Instruct-FP8') if hasattr(config, 'vllm_model') else 'Llama-3.3-70B-Instruct-FP8')
-    vllm_timeout = int(os.getenv('VLLM_TIMEOUT', getattr(config, 'vllm_timeout', 300) if hasattr(config, 'vllm_timeout') else 300))
-    
-    # Asegurar que la URL tenga el endpoint correcto
-    if '/v1/chat/completions' not in vllm_url:
-        vllm_url = vllm_url.rstrip('/') + '/v1/chat/completions'
-    
-    data = {
+    data: Dict[str, Any] = {
         "model": vllm_model,
-        "messages": [
-            {"role": "user", "content": prompt.format(summary=summary, labels_text=labels_text)}
-        ],
-        "max_tokens": 1500,  # Más tokens para priority + classification
+        "max_tokens": 300,  # Para classification + recommendations
         "temperature": 0.2,
         "stream": False
     }
     
+    if use_chat_completions:
+        data["messages"] = [{"role": "user", "content": prompt}]
+        logger.info(f"Usando endpoint /v1/chat/completions con formato 'messages'.")
+    else:
+        data["prompt"] = prompt
+        logger.info(f"Usando endpoint /v1/completions con formato 'prompt'.")
+    
     headers = {'Content-Type': 'application/json'}
     if bearer_token and ('/vllm/' in vllm_url or vllm_url.startswith('https://')):
         headers['Authorization'] = f'Bearer {bearer_token}'
+        logger.info(f"Llamando a vLLM a través de Nginx con Bearer Token")
+    else:
+        logger.info(f"Llamando a vLLM directamente")
     
     verify_ssl = True
     if vllm_url.startswith('https://127.0.0.1') or vllm_url.startswith('https://localhost'):
         verify_ssl = False
-    
-    logger.info(f"Making request to vLLM at: {vllm_url}")
-    logger.info(f"Model: {vllm_model}")
+        logger.info(f"SSL verification disabled for local HTTPS connection")
     
     try:
+        logger.info(f"Realizando petición POST a: {vllm_url}")
+        logger.debug(f"Headers: {headers}")
+        logger.debug(f"Data keys: {list(data.keys())}")
+        logger.debug(f"Model: {vllm_model}")
+        logger.debug(f"Prompt length: {len(prompt)} caracteres")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(f"Prompt preview (primeros 500 caracteres): {prompt[:500]}")
+        
         response = requests.post(vllm_url, json=data, headers=headers, timeout=vllm_timeout, verify=verify_ssl)
-        logger.info(f"Response status: {response.status_code}")
-        response.raise_for_status()
-        result = response.json()
         
-        content = None
-        if 'choices' in result and len(result['choices']) > 0:
-            choice = result['choices'][0]
-            if 'message' in choice:
-                content = choice['message'].get('content', '')
-            elif 'text' in choice:
-                content = choice.get('text', '')
+        logger.info(f"Response Status: {response.status_code}")
+        logger.debug(f"Response Headers: {dict(response.headers)}")
         
-        if not content:
-            logger.warning("vLLM returned empty response")
-            return {
-                'priority_items': "Error: Empty response from vLLM",
-                'ollama_classification': None
-            }
-        
-        logger.info(f"Finished Generating Priority Recommendations and Classification with vLLM")
-        logger.info(f"Response length: {len(content)}")
-        
-        # Parsear la respuesta (mismo código que recommendations.py)
-        priority_items_text = content
-        ollama_classification = None
-        
-        # Intentar extraer la clasificación de la respuesta
-        # (Usar el mismo código de parsing que recommendations.py)
-        classification_match = re.search(
-            r'\*\*Classification:\*\*\s*([^\n*]+)',
-            content,
-            re.IGNORECASE
-        )
-        
-        if not classification_match:
-            classification_match = re.search(
-                r'Classification:\s*([^\n]+)',
-                content,
-                re.IGNORECASE
-            )
-        
-        confidence_match = re.search(
-            r'\*\*Confidence:\*\*\s*([^\n*]+)',
-            content,
-            re.IGNORECASE
-        )
-        if not confidence_match:
-            confidence_match = re.search(
-                r'Confidence:\s*([^\n]+)',
-                content,
-                re.IGNORECASE
-            )
-        
-        reasoning_match = re.search(
-            r'\*\*Reasoning:\*\*\s*([^\n]+(?:\n(?!\*\*)[^\n]+)*)',
-            content,
-            re.IGNORECASE | re.MULTILINE
-        )
-        if not reasoning_match:
-            reasoning_match = re.search(
-                r'Reasoning:\s*([^\n]+(?:\n(?!\*\*)[^\n]+)*)',
-                content,
-                re.IGNORECASE | re.MULTILINE
-            )
-        
-        if classification_match:
-            classification_label = classification_match.group(1).strip()
-            classification_label = re.sub(r'[*\[\]"\']', '', classification_label).strip()
+        if response.status_code == 200:
+            result = response.json()
+            logger.debug(f"Response JSON keys: {list(result.keys())}")
             
-            logger.info(f"Extracted label: '{classification_label}'")
+            full_response = None
+            if use_chat_completions:
+                full_response = result.get('choices', [{}])[0].get('message', {}).get('content', '')
+            else: # /v1/completions
+                full_response = result.get('choices', [{}])[0].get('text', '')
             
-            # Verificar que la etiqueta esté en la lista de etiquetas válidas
-            classification_label_lower = classification_label.lower()
-            matched_label = None
-            
-            def normalize_label(label):
-                return re.sub(r'[-\s]+', ' ', label.lower().strip())
-            
-            normalized_extracted = normalize_label(classification_label)
-            
-            for label in classification_labels:
-                label_lower = label.lower()
-                normalized_label = normalize_label(label)
+            if full_response and full_response.strip():
+                logger.info(f"Análisis recibido exitosamente: {len(full_response)} caracteres")
+                if logger.isEnabledFor(logging.DEBUG):
+                    logger.debug(f"Content preview (primeros 200 caracteres): {full_response[:200]}")
                 
-                if normalized_label == normalized_extracted or label_lower == classification_label_lower:
-                    matched_label = label
-                    logger.info(f"Match found: {label}")
-                    break
+                # Parsear la respuesta para extraer clasificación y prioridades
+                priority_items_text = full_response
+                vllm_classification = None
                 
-                if classification_label_lower in label_lower or label_lower in classification_label_lower:
-                    matched_label = label
-                    break
-            
-            if matched_label:
-                ollama_classification = {
-                    'label': matched_label,
-                    'original_label': classification_label,
-                    'confidence': confidence_match.group(1).strip() if confidence_match else 'Unknown',
-                    'reasoning': reasoning_match.group(1).strip() if reasoning_match else 'No reasoning provided',
-                    'model_type': 'vllm_llm'
+                # Buscar la sección de clasificación al final
+                classification_pattern = r'\*\*Classification:\*\*\s*([^\n]+)'
+                match = re.search(classification_pattern, full_response, re.IGNORECASE)
+                if match:
+                    vllm_classification = match.group(1).strip()
+                    # Remover la sección de clasificación del texto de prioridades
+                    priority_items_text = re.sub(
+                        r'###\s*Section\s*2:\s*Classification.*$',
+                        '',
+                        full_response,
+                        flags=re.IGNORECASE | re.DOTALL
+                    )
+                    priority_items_text = re.sub(
+                        r'\*\*Classification:\*\*.*$',
+                        '',
+                        priority_items_text,
+                        flags=re.IGNORECASE | re.DOTALL
+                    ).strip()
+                
+                # Si no se encontró, buscar en cualquier parte del texto
+                if not vllm_classification:
+                    # Buscar cualquier mención de las etiquetas de clasificación
+                    for label in classification_labels:
+                        if label.lower() in full_response.lower():
+                            vllm_classification = label
+                            break
+                
+                return {
+                    'priority_items': priority_items_text,
+                    'vllm_classification': vllm_classification
                 }
-                logger.info(f"SUCCESS: Classified as: {matched_label}")
             else:
-                logger.warning(f"Classification label '{classification_label}' not found in valid labels")
-                ollama_classification = {
-                    'label': classification_label,
-                    'original_label': classification_label,
-                    'confidence': confidence_match.group(1).strip() if confidence_match else 'Unknown',
-                    'reasoning': reasoning_match.group(1).strip() if reasoning_match else 'No reasoning provided',
-                    'model_type': 'vllm_llm',
-                    'warning': 'Label not in standard classification list'
+                logger.warning(f"vLLM returned empty response")
+                logger.debug(f"Response structure: {json.dumps(result, indent=2)[:500]}")
+                return {
+                    'priority_items': "Error: vLLM returned empty response.",
+                    'vllm_classification': None
                 }
-        
-        return {
-            'priority_items': priority_items_text,
-            'ollama_classification': ollama_classification
-        }
-        
+        else:
+            logger.error(f"vLLM analysis failed: HTTP {response.status_code}")
+            logger.error(f"URL: {vllm_url}")
+            logger.error(f"Modelo intentado: {vllm_model}")
+            logger.error(f"Response headers: {dict(response.headers)}")
+            
+            # Intentar parsear respuesta como JSON para obtener detalles del error
+            try:
+                error_json = response.json()
+                error_detail = error_json.get('error', {})
+                if isinstance(error_detail, dict):
+                    error_msg = error_detail.get('message', 'Unknown error')
+                    error_type = error_detail.get('type', 'Unknown type')
+                    logger.error(f"Error type: {error_type}, message: {error_msg}")
+                else:
+                    logger.error(f"Error: {error_detail}")
+            except:
+                logger.error(f"Response body: {response.text[:500]}")
+            
+            if response.status_code == 400:
+                error_detail = response.text[:500]
+                logger.error(f"Error 400 Bad Request: {error_detail}")
+                return {
+                    'priority_items': f"Error 400: Bad Request. Detalles: {error_detail}",
+                    'vllm_classification': None
+                }
+            elif response.status_code == 401:
+                logger.error(f"Error 401: Token inválido o expirado. Verifica que el Bearer Token sea válido y no haya expirado.")
+                return {
+                    'priority_items': "Error: Unauthorized - Invalid or expired token.",
+                    'vllm_classification': None
+                }
+            elif response.status_code == 404:
+                error_info = response.json().get('error', {}) if response.headers.get('content-type', '').startswith('application/json') else {}
+                error_message = error_info.get('message', 'Model not found') if isinstance(error_info, dict) else 'Model not found'
+                logger.error(f"Error 404: {error_message}")
+                return {
+                    'priority_items': f"Error 404: {error_message}",
+                    'vllm_classification': None
+                }
+            elif response.status_code == 429:
+                logger.error(f"Error 429: Too Many Requests. Se ha excedido el límite de peticiones a vLLM.")
+                return {
+                    'priority_items': "Error: Too Many Requests to vLLM.",
+                    'vllm_classification': None
+                }
+            elif response.status_code == 502:
+                logger.error(f"Error 502: Bad Gateway. Nginx no puede conectar con vLLM.")
+                logger.error(f"Verifica que: 1. vLLM esté corriendo en 127.0.0.1:8000. 2. El modelo '{vllm_model}' esté disponible. 3. Nginx esté configurado correctamente para /vllm/.")
+                return {
+                    'priority_items': "Error: Bad Gateway - vLLM or Nginx issue.",
+                    'vllm_classification': None
+                }
+            elif response.status_code == 503:
+                logger.error(f"Error 503: Service Unavailable. vLLM puede estar sobrecargado o no disponible.")
+                return {
+                    'priority_items': "Error: Service Unavailable - vLLM overloaded or down.",
+                    'vllm_classification': None
+                }
+            else:
+                logger.error(f"Error inesperado de vLLM: HTTP {response.status_code}. Detalles: {response.text[:200]}")
+                return {
+                    'priority_items': f"Error: Unexpected vLLM error (HTTP {response.status_code}).",
+                    'vllm_classification': None
+                }
     except requests.exceptions.Timeout:
-        logger.error(f"Error: Request to vLLM timed out after {vllm_timeout} seconds")
+        logger.error(f"vLLM timeout after {vllm_timeout}s. URL intentada: {vllm_url}")
         return {
-            'priority_items': "Error: Request timed out",
-            'ollama_classification': None
+            'priority_items': "Error: vLLM request timed out.",
+            'vllm_classification': None
+        }
+    except requests.exceptions.ConnectionError as e:
+        logger.error(f"Error de conexión con vLLM: {e}. URL intentada: {vllm_url}")
+        return {
+            'priority_items': f"Error: Connection to vLLM failed: {e}",
+            'vllm_classification': None
+        }
+    except requests.exceptions.SSLError as e:
+        logger.error(f"Error SSL con vLLM: {e}. URL intentada: {vllm_url}")
+        return {
+            'priority_items': f"Error: SSL connection to vLLM failed: {e}",
+            'vllm_classification': None
         }
     except Exception as e:
-        logger.error(f"Error generating priority recommendations with vLLM: {e}")
-        logger.error(f"Full error details: {str(e)}")
-        import traceback
-        traceback.print_exc()
+        logger.error(f"Error inesperado con vLLM: {e}", exc_info=True)
         return {
-            'priority_items': "Error generating priority recommendations",
-            'ollama_classification': None
+            'priority_items': f"Error: Unexpected error during vLLM call: {e}",
+            'vllm_classification': None
         }
-
