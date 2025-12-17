@@ -691,6 +691,9 @@ def process_audio(self, audio_path, filename):
                         print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
         
         # Elegir entre vLLM y Ollama según configuración
+        # Declarar variables globales al inicio para evitar errores
+        global VLLM_AVAILABLE, get_minutes_of_meeting_vllm, get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
+        
         use_vllm = config.use_vllm
         vllm_config_raw = config._config.get('vllm', {})
         print(f"[TASKS] ===== vLLM Configuration Check (summary) =====")
@@ -715,7 +718,6 @@ def process_audio(self, audio_path, filename):
                 from recommendations_vllm import get_priority_recommendations_vllm as _get_priority_vllm
                 
                 # Actualizar las variables globales
-                global VLLM_AVAILABLE, get_minutes_of_meeting_vllm, get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
                 VLLM_AVAILABLE = True
                 get_minutes_of_meeting_vllm = _get_minutes_vllm
                 get_next_steps_recommendations_vllm = _get_next_steps_vllm
