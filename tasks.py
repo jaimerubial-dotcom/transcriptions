@@ -59,24 +59,35 @@ from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
 
 # Importar funciones vLLM si están disponibles
+# IMPORTANTE: Intentar importar en el nivel del módulo para que esté disponible en todos los workers
+VLLM_AVAILABLE = False
+get_minutes_of_meeting_vllm = None
+get_next_steps_recommendations_vllm = None
+get_priority_recommendations_vllm = None
+
 try:
+    print("[TASKS] Attempting to import vLLM modules...")
     from summary_vllm import get_minutes_of_meeting_vllm
+    print("[TASKS] ✓ summary_vllm imported successfully")
     from recommendations_vllm import get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
+    print("[TASKS] ✓ recommendations_vllm imported successfully")
     VLLM_AVAILABLE = True
-    print("[TASKS] vLLM modules imported successfully")
+    print("[TASKS] ✓ All vLLM modules imported successfully")
 except ImportError as e:
     VLLM_AVAILABLE = False
     get_minutes_of_meeting_vllm = None
     get_next_steps_recommendations_vllm = None
     get_priority_recommendations_vllm = None
-    print(f"[TASKS] WARNING: vLLM modules not available: {e}")
+    print(f"[TASKS] ✗ ImportError importing vLLM modules: {e}")
     print(f"[TASKS] Make sure summary_vllm.py and recommendations_vllm.py exist in the meetings directory")
+    import traceback
+    traceback.print_exc()
 except Exception as e:
     VLLM_AVAILABLE = False
     get_minutes_of_meeting_vllm = None
     get_next_steps_recommendations_vllm = None
     get_priority_recommendations_vllm = None
-    print(f"[TASKS] ERROR importing vLLM modules: {e}")
+    print(f"[TASKS] ✗ ERROR importing vLLM modules: {e}")
     import traceback
     traceback.print_exc()
 from workflow_utils import (
@@ -687,13 +698,44 @@ def process_audio(self, audio_path, filename):
         print(f"[TASKS]   - vllm section content: {vllm_config_raw}")
         print(f"[TASKS]   - vllm.enabled in config.json: {vllm_config_raw.get('enabled', 'NOT SET')} (type: {type(vllm_config_raw.get('enabled')) if 'enabled' in vllm_config_raw else 'N/A'})")
         print(f"[TASKS]   - config.use_vllm (computed): {use_vllm} (type: {type(use_vllm)})")
-        print(f"[TASKS]   - VLLM_AVAILABLE: {VLLM_AVAILABLE}")
-        print(f"[TASKS]   - get_minutes_of_meeting_vllm available: {get_minutes_of_meeting_vllm is not None}")
+        print(f"[TASKS]   - VLLM_AVAILABLE (module level): {VLLM_AVAILABLE}")
+        print(f"[TASKS]   - get_minutes_of_meeting_vllm available (module level): {get_minutes_of_meeting_vllm is not None}")
+        
+        # Si VLLM no está disponible pero use_vllm=True, intentar importar de nuevo
+        # (puede ser que el worker no haya cargado los módulos correctamente)
+        current_vllm_available = VLLM_AVAILABLE
+        current_get_minutes = get_minutes_of_meeting_vllm
+        
+        if use_vllm and not current_vllm_available:
+            print(f"[TASKS] WARNING: use_vllm=True but VLLM_AVAILABLE=False. Attempting to re-import vLLM modules...")
+            try:
+                # Intentar importar de nuevo dentro del worker
+                from summary_vllm import get_minutes_of_meeting_vllm as _get_minutes_vllm
+                from recommendations_vllm import get_next_steps_recommendations_vllm as _get_next_steps_vllm
+                from recommendations_vllm import get_priority_recommendations_vllm as _get_priority_vllm
+                
+                # Actualizar las variables globales
+                global VLLM_AVAILABLE, get_minutes_of_meeting_vllm, get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
+                VLLM_AVAILABLE = True
+                get_minutes_of_meeting_vllm = _get_minutes_vllm
+                get_next_steps_recommendations_vllm = _get_next_steps_vllm
+                get_priority_recommendations_vllm = _get_priority_vllm
+                
+                current_vllm_available = True
+                current_get_minutes = get_minutes_of_meeting_vllm
+                print(f"[TASKS] ✓ Successfully imported vLLM modules on retry")
+            except Exception as e:
+                print(f"[TASKS] ✗ Failed to import vLLM modules on retry: {e}")
+                import traceback
+                traceback.print_exc()
+        
+        print(f"[TASKS]   - VLLM_AVAILABLE (after retry): {current_vllm_available}")
+        print(f"[TASKS]   - get_minutes_of_meeting_vllm available (after retry): {current_get_minutes is not None}")
         print(f"[TASKS] ===============================================")
         
-        if use_vllm and VLLM_AVAILABLE and get_minutes_of_meeting_vllm:
+        if use_vllm and current_vllm_available and current_get_minutes:
             print("[TASKS] Using vLLM for summary generation")
-            minutes_of_meeting = get_minutes_of_meeting_vllm(summary_text, speaker_note=speaker_note)
+            minutes_of_meeting = current_get_minutes(summary_text, speaker_note=speaker_note)
         else:
             print("[TASKS] Using Ollama for summary generation")
             if not use_vllm:
