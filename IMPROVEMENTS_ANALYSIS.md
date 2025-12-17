@@ -120,3 +120,4 @@
 4. ⏳ Considerar agregar categoría "app support" si es necesario
 5. ⏳ Implementar filtrado de speakers con < 5% tiempo total
 
+

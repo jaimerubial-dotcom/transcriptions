@@ -32,6 +32,17 @@ from diarization import perform_diarization, align_transcription_with_diarizatio
 from classify_transcription import classify_transcription, get_classification_summary
 from summary import get_minutes_of_meeting
 from recommendations import get_next_steps_recommendations, get_priority_recommendations
+
+# Importar funciones vLLM si están disponibles
+try:
+    from summary_vllm import get_minutes_of_meeting_vllm
+    from recommendations_vllm import get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
+    VLLM_AVAILABLE = True
+except ImportError:
+    VLLM_AVAILABLE = False
+    get_minutes_of_meeting_vllm = None
+    get_next_steps_recommendations_vllm = None
+    get_priority_recommendations_vllm = None
 from workflow_utils import (
     ProcessingMetrics, validate_audio_file, validate_transcription,
     validate_diarization, validate_classification_result, retry_on_failure,
@@ -593,7 +604,13 @@ def process_audio(self, audio_path, filename):
                         speaker_note = f"The conversation includes {len(speakers_list)} speakers identified as {', '.join(speakers_list)}. "
                         print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
         
-        minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
+        # Elegir entre vLLM y Ollama según configuración
+        if config.use_vllm and VLLM_AVAILABLE and get_minutes_of_meeting_vllm:
+            print("[TASKS] Using vLLM for summary generation")
+            minutes_of_meeting = get_minutes_of_meeting_vllm(summary_text, speaker_note=speaker_note)
+        else:
+            print("[TASKS] Using Ollama for summary generation")
+            minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
         print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
         print(f"Summary preview: {minutes_of_meeting[:200]}...")
         
@@ -727,7 +744,13 @@ def process_audio(self, audio_path, filename):
     if config.is_workflow_step_enabled('recommendations'):
         try:
             print("Generating next steps recommendations...")
-            next_steps = get_next_steps_recommendations(minutes_of_meeting)
+            # Elegir entre vLLM y Ollama según configuración
+            if config.use_vllm and VLLM_AVAILABLE and get_next_steps_recommendations_vllm:
+                print("[TASKS] Using vLLM for recommendations")
+                next_steps = get_next_steps_recommendations_vllm(minutes_of_meeting)
+            else:
+                print("[TASKS] Using Ollama for recommendations")
+                next_steps = get_next_steps_recommendations(minutes_of_meeting)
             print(f"Next steps generated successfully. Length: {len(next_steps)}")
             
             # MEJORA DE CALIDAD: Validar calidad de recomendaciones
@@ -755,8 +778,14 @@ def process_audio(self, audio_path, filename):
     
     if config.is_workflow_step_enabled('priority_items'):
         try:
-            print("Generating priority recommendations and Ollama classification...")
-            priority_result = get_priority_recommendations(minutes_of_meeting)
+            print("Generating priority recommendations and LLM classification...")
+            # Elegir entre vLLM y Ollama según configuración
+            if config.use_vllm and VLLM_AVAILABLE and get_priority_recommendations_vllm:
+                print("[TASKS] Using vLLM for priority recommendations and classification")
+                priority_result = get_priority_recommendations_vllm(minutes_of_meeting)
+            else:
+                print("[TASKS] Using Ollama for priority recommendations and classification")
+                priority_result = get_priority_recommendations(minutes_of_meeting)
             
             # Manejar respuesta nueva (dict) o antigua (str) para backward compatibility
             if isinstance(priority_result, dict):

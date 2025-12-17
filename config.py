@@ -557,10 +557,52 @@ class Config:
             'num_predict': 4096,
             'stop': ['<|end|>']
         }
+    
+    # Propiedades de vLLM
+    @property
+    def vllm_url(self) -> str:
+        """URL del endpoint de vLLM (OpenAI-compatible)"""
+        return self._config.get('vllm', {}).get('url', os.getenv('VLLM_API_URL', 'http://localhost:8000/v1/chat/completions'))
+    
+    @property
+    def vllm_model(self) -> str:
+        """Modelo de vLLM a usar"""
+        return self._config.get('vllm', {}).get('model', os.getenv('VLLM_MODEL', 'Llama-3.3-70B-Instruct-FP8'))
+    
+    @property
+    def vllm_timeout(self) -> int:
+        """Timeout para las peticiones a vLLM en segundos"""
+        return self._config.get('vllm', {}).get('timeout', int(os.getenv('VLLM_TIMEOUT', '300')))
+    
+    @property
+    def use_vllm(self) -> bool:
+        """Si True, usar vLLM en lugar de Ollama"""
+        return self._config.get('vllm', {}).get('enabled', os.getenv('USE_VLLM', 'false').lower() == 'true')
         # Si hay opciones personalizadas en config.json, combinarlas con las por defecto
         user_options = self._config.get('ollama', {}).get('options', {})
         default_options.update(user_options)
         return default_options
+    
+    # Propiedades de vLLM
+    @property
+    def vllm_url(self) -> str:
+        """URL del endpoint de vLLM (OpenAI-compatible)"""
+        return self._config.get('vllm', {}).get('url', os.getenv('VLLM_API_URL', 'http://localhost:8000/v1/chat/completions'))
+    
+    @property
+    def vllm_model(self) -> str:
+        """Modelo de vLLM a usar"""
+        return self._config.get('vllm', {}).get('model', os.getenv('VLLM_MODEL', 'Llama-3.3-70B-Instruct-FP8'))
+    
+    @property
+    def vllm_timeout(self) -> int:
+        """Timeout para las peticiones a vLLM en segundos"""
+        return self._config.get('vllm', {}).get('timeout', int(os.getenv('VLLM_TIMEOUT', '300')))
+    
+    @property
+    def use_vllm(self) -> bool:
+        """Si True, usar vLLM en lugar de Ollama"""
+        return self._config.get('vllm', {}).get('enabled', os.getenv('USE_VLLM', 'false').lower() == 'true')
     
     # ========================================================================
     # Propiedades de Diarización (resemblyzer - completamente offline)

@@ -185,3 +185,4 @@ Las reglas heurísticas están basadas en investigación en:
 - **Prosodia y emociones**: Relación entre características acústicas y emociones
 - **Análisis de voz**: Patrones de pitch, tempo y energía en diferentes emociones
 - **Reconocimiento de emociones**: Estudios sobre detección de emociones desde audio
+
