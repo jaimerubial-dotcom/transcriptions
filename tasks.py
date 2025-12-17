@@ -713,14 +713,35 @@ def process_audio(self, audio_path, filename):
         
         # Si VLLM no está disponible pero use_vllm=True, intentar importar de nuevo
         # (puede ser que el worker no haya cargado los módulos correctamente)
+        current_get_next_steps = get_next_steps_recommendations_vllm
+        current_get_priority = get_priority_recommendations_vllm
+        
+        print(f"[TASKS] Current state before retry: VLLM_AVAILABLE={current_vllm_available}, get_minutes={current_get_minutes is not None}")
         
         if use_vllm and not current_vllm_available:
             print(f"[TASKS] WARNING: use_vllm=True but VLLM_AVAILABLE=False. Attempting to re-import vLLM modules...")
+            print(f"[TASKS] Current working directory: {os.getcwd()}")
+            print(f"[TASKS] Python path (first 3): {sys.path[:3]}")
+            
             try:
+                # Verificar que los archivos existan
+                current_dir = os.path.dirname(os.path.abspath(__file__))
+                summary_vllm_path = os.path.join(current_dir, 'summary_vllm.py')
+                recommendations_vllm_path = os.path.join(current_dir, 'recommendations_vllm.py')
+                
+                print(f"[TASKS] Checking files:")
+                print(f"[TASKS]   - summary_vllm.py exists: {os.path.exists(summary_vllm_path)} at {summary_vllm_path}")
+                print(f"[TASKS]   - recommendations_vllm.py exists: {os.path.exists(recommendations_vllm_path)} at {recommendations_vllm_path}")
+                
                 # Intentar importar de nuevo dentro del worker
+                print(f"[TASKS] Attempting to import summary_vllm...")
                 from summary_vllm import get_minutes_of_meeting_vllm as _get_minutes_vllm
+                print(f"[TASKS] ✓ summary_vllm imported successfully")
+                
+                print(f"[TASKS] Attempting to import recommendations_vllm...")
                 from recommendations_vllm import get_next_steps_recommendations_vllm as _get_next_steps_vllm
                 from recommendations_vllm import get_priority_recommendations_vllm as _get_priority_vllm
+                print(f"[TASKS] ✓ recommendations_vllm imported successfully")
                 
                 # Actualizar las variables globales
                 VLLM_AVAILABLE = True
@@ -730,7 +751,15 @@ def process_audio(self, audio_path, filename):
                 
                 current_vllm_available = True
                 current_get_minutes = get_minutes_of_meeting_vllm
+                current_get_next_steps = get_next_steps_recommendations_vllm
+                current_get_priority = get_priority_recommendations_vllm
+                
                 print(f"[TASKS] ✓ Successfully imported vLLM modules on retry")
+                print(f"[TASKS] Updated state: VLLM_AVAILABLE={VLLM_AVAILABLE}, get_minutes={current_get_minutes is not None}")
+            except ImportError as e:
+                print(f"[TASKS] ✗ ImportError importing vLLM modules on retry: {e}")
+                import traceback
+                traceback.print_exc()
             except Exception as e:
                 print(f"[TASKS] ✗ Failed to import vLLM modules on retry: {e}")
                 import traceback
