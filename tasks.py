@@ -217,7 +217,10 @@ def process_audio(self, audio_path, filename):
     diarization_summary = ""
     
     # Forzar recarga del config para asegurar que tenga la última versión
+    # IMPORTANTE: Hacer force_reload para que recargue el config.json actualizado
+    print(f"[TASKS] Requesting config with force_reload=True")
     config = get_config(force_reload=True)
+    print(f"[TASKS] Config reloaded, checking vllm section...")
     
     # Debug: Verificar configuración de vLLM al inicio de la tarea
     print(f"[TASKS] ===== vLLM Configuration Check (at task start) =====")

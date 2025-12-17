@@ -46,9 +46,11 @@ class Config:
     _instance = None
     _config = None
     
-    def __new__(cls, config_path: Optional[str] = None):
+    def __new__(cls, config_path: Optional[str] = None, force_reload: bool = False):
         """Singleton pattern para asegurar una única instancia de configuración"""
-        if cls._instance is None:
+        if force_reload or cls._instance is None:
+            if force_reload and cls._instance is not None:
+                print(f"[CONFIG] Force reload requested, resetting singleton instance")
             cls._instance = super(Config, cls).__new__(cls)
             cls._instance._initialize(config_path)
         return cls._instance
@@ -64,7 +66,16 @@ class Config:
                 config_path = Path.cwd() / "config.json"
         
         self.config_path = Path(config_path)
+        print(f"[CONFIG] Initializing config from: {self.config_path}")
+        print(f"[CONFIG] Config file exists: {self.config_path.exists()}")
         self._config = self._load_config()
+        
+        # Debug: Verificar inmediatamente después de cargar
+        print(f"[CONFIG] After _load_config, _config keys: {list(self._config.keys())}")
+        if 'vllm' in self._config:
+            print(f"[CONFIG] vllm found in _config after load: {self._config.get('vllm')}")
+        else:
+            print(f"[CONFIG] WARNING: vllm NOT found in _config after load!")
         
         # Calcular rutas absolutas basadas en root_directory
         self._calculate_paths()
@@ -611,17 +622,44 @@ class Config:
         """Si True, usar vLLM en lugar de Ollama"""
         print(f"[CONFIG] ===== use_vllm property called =====")
         
-        # Verificar primero en config.json
+        # PRIORIDAD 1: Verificar variable de entorno primero (tiene mayor prioridad)
+        use_vllm_env_raw = os.getenv('USE_VLLM', None)
+        print(f"[CONFIG] USE_VLLM environment variable: {use_vllm_env_raw} (type: {type(use_vllm_env_raw)})")
+        
+        if use_vllm_env_raw is not None:
+            use_vllm_env = str(use_vllm_env_raw).lower().strip()
+            result = use_vllm_env in ('true', '1', 'yes', 'on')
+            print(f"[CONFIG] use_vllm from environment variable (PRIORITY): {result} (USE_VLLM={use_vllm_env_raw} -> {use_vllm_env})")
+            print(f"[CONFIG] ==========================================")
+            return result
+        
+        # PRIORIDAD 2: Si no hay variable de entorno, verificar config.json
+        print(f"[CONFIG] USE_VLLM not set in environment, checking config.json...")
         vllm_config = self._config.get('vllm', {})
         print(f"[CONFIG] vllm_config from _config: {vllm_config}")
         print(f"[CONFIG] vllm_config type: {type(vllm_config)}")
         print(f"[CONFIG] vllm_config is empty: {not bool(vllm_config)}")
+        print(f"[CONFIG] Full _config keys: {list(self._config.keys())}")
         
         # Debug: mostrar qué hay en la configuración
         if vllm_config:
             print(f"[CONFIG] vllm config found: {vllm_config}")
             print(f"[CONFIG] vllm.enabled value: {vllm_config.get('enabled')} (type: {type(vllm_config.get('enabled'))})")
             print(f"[CONFIG] 'enabled' in vllm_config: {'enabled' in vllm_config}")
+        else:
+            print(f"[CONFIG] WARNING: vllm_config is empty or None!")
+            # Intentar leer directamente del archivo para debug
+            try:
+                import json
+                with open(self.config_path, 'r', encoding='utf-8') as f:
+                    direct_config = json.load(f)
+                    print(f"[CONFIG] Direct file read - all keys: {list(direct_config.keys())}")
+                    if 'vllm' in direct_config:
+                        print(f"[CONFIG] vllm found in direct file read: {direct_config.get('vllm')}")
+                    else:
+                        print(f"[CONFIG] vllm NOT found in direct file read!")
+            except Exception as e:
+                print(f"[CONFIG] Error reading config file directly: {e}")
         
         if 'enabled' in vllm_config:
             enabled = vllm_config.get('enabled', False)
@@ -640,21 +678,10 @@ class Config:
             print(f"[CONFIG] ==========================================")
             return result
         
-        # Si no está en config.json, verificar variable de entorno
-        print(f"[CONFIG] vllm.enabled not found in config.json, checking environment variable...")
-        use_vllm_env_raw = os.getenv('USE_VLLM', None)
-        print(f"[CONFIG] USE_VLLM environment variable: {use_vllm_env_raw} (type: {type(use_vllm_env_raw)})")
-        
-        if use_vllm_env_raw is None:
-            print(f"[CONFIG] USE_VLLM not set in environment")
-            result = False
-        else:
-            use_vllm_env = str(use_vllm_env_raw).lower().strip()
-            result = use_vllm_env in ('true', '1', 'yes', 'on')
-            print(f"[CONFIG] use_vllm from environment variable: {result} (USE_VLLM={use_vllm_env_raw} -> {use_vllm_env})")
-        
+        # Si no está en ningún lado, por defecto False
+        print(f"[CONFIG] vllm.enabled not found in config.json either, defaulting to False")
         print(f"[CONFIG] ==========================================")
-        return result
+        return False
     
     # ========================================================================
     # Propiedades de Diarización (resemblyzer - completamente offline)
@@ -803,10 +830,14 @@ def get_config(config_path: Optional[str] = None, force_reload: bool = False) ->
         Config: Instancia de configuración
     """
     global _config_instance
-    if _config_instance is None or force_reload:
-        _config_instance = Config(config_path)
-        # Si forzamos recarga, también resetear el singleton de la clase
+    if force_reload:
+        print(f"[CONFIG] Force reload requested, resetting singleton")
+        # Resetear tanto la instancia global como la de la clase
+        _config_instance = None
         Config._instance = None
         Config._config = None
+    
+    if _config_instance is None:
+        _config_instance = Config(config_path, force_reload=force_reload)
     return _config_instance
 
