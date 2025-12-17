@@ -691,8 +691,12 @@ def process_audio(self, audio_path, filename):
                         print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
         
         # Elegir entre vLLM y Ollama según configuración
-        # Declarar variables globales al inicio para evitar errores
+        # IMPORTANTE: Declarar variables globales ANTES de cualquier uso
         global VLLM_AVAILABLE, get_minutes_of_meeting_vllm, get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
+        
+        # Guardar valores actuales en variables locales para evitar problemas
+        current_vllm_available = VLLM_AVAILABLE
+        current_get_minutes = get_minutes_of_meeting_vllm
         
         use_vllm = config.use_vllm
         vllm_config_raw = config._config.get('vllm', {})
@@ -701,13 +705,11 @@ def process_audio(self, audio_path, filename):
         print(f"[TASKS]   - vllm section content: {vllm_config_raw}")
         print(f"[TASKS]   - vllm.enabled in config.json: {vllm_config_raw.get('enabled', 'NOT SET')} (type: {type(vllm_config_raw.get('enabled')) if 'enabled' in vllm_config_raw else 'N/A'})")
         print(f"[TASKS]   - config.use_vllm (computed): {use_vllm} (type: {type(use_vllm)})")
-        print(f"[TASKS]   - VLLM_AVAILABLE (module level): {VLLM_AVAILABLE}")
-        print(f"[TASKS]   - get_minutes_of_meeting_vllm available (module level): {get_minutes_of_meeting_vllm is not None}")
+        print(f"[TASKS]   - VLLM_AVAILABLE (module level): {current_vllm_available}")
+        print(f"[TASKS]   - get_minutes_of_meeting_vllm available (module level): {current_get_minutes is not None}")
         
         # Si VLLM no está disponible pero use_vllm=True, intentar importar de nuevo
         # (puede ser que el worker no haya cargado los módulos correctamente)
-        current_vllm_available = VLLM_AVAILABLE
-        current_get_minutes = get_minutes_of_meeting_vllm
         
         if use_vllm and not current_vllm_available:
             print(f"[TASKS] WARNING: use_vllm=True but VLLM_AVAILABLE=False. Attempting to re-import vLLM modules...")
