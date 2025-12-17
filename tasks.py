@@ -191,7 +191,8 @@ def process_audio(self, audio_path, filename):
     aligned_transcription = None
     diarization_summary = ""
     
-    config = get_config()
+    # Forzar recarga del config para asegurar que tenga la última versión
+    config = get_config(force_reload=True)
     
     # Debug: Verificar configuración de vLLM al inicio de la tarea
     print(f"[TASKS] ===== vLLM Configuration Check (at task start) =====")
@@ -209,12 +210,20 @@ def process_audio(self, audio_path, filename):
         try:
             with open(config.config_path, 'r', encoding='utf-8') as f:
                 direct_config = json.load(f)
+                print(f"[TASKS] Direct file read - all keys: {list(direct_config.keys())}")
                 if 'vllm' in direct_config:
                     print(f"[TASKS] vllm found in direct file read: {direct_config.get('vllm')}")
+                    print(f"[TASKS] vllm keys: {list(direct_config.get('vllm', {}).keys())}")
                 else:
                     print(f"[TASKS] vllm NOT found in direct file read. Available keys: {list(direct_config.keys())}")
+                    # Buscar si hay alguna variación del nombre
+                    for key in direct_config.keys():
+                        if 'vllm' in key.lower() or 'llm' in key.lower():
+                            print(f"[TASKS] Found similar key: {key} = {direct_config[key]}")
         except Exception as e:
             print(f"[TASKS] Error reading config file directly: {e}")
+            import traceback
+            traceback.print_exc()
     print(f"[TASKS] config.use_vllm computed: {config.use_vllm} (type: {type(config.use_vllm)})")
     print(f"[TASKS] VLLM_AVAILABLE: {VLLM_AVAILABLE}")
     print(f"[TASKS] get_minutes_of_meeting_vllm available: {get_minutes_of_meeting_vllm is not None}")

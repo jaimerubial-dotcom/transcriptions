@@ -753,18 +753,22 @@ class Config:
 _config_instance: Optional[Config] = None
 
 
-def get_config(config_path: Optional[str] = None) -> Config:
+def get_config(config_path: Optional[str] = None, force_reload: bool = False) -> Config:
     """
     Obtiene la instancia singleton de configuración
     
     Args:
         config_path: Ruta al archivo de configuración (opcional)
+        force_reload: Si True, fuerza la recarga del config incluso si ya existe una instancia
         
     Returns:
         Config: Instancia de configuración
     """
     global _config_instance
-    if _config_instance is None:
+    if _config_instance is None or force_reload:
         _config_instance = Config(config_path)
+        # Si forzamos recarga, también resetear el singleton de la clase
+        Config._instance = None
+        Config._config = None
     return _config_instance
 
