@@ -203,6 +203,10 @@ except (AttributeError, RuntimeError):
 
 @celery_app.task(bind=True)
 def process_audio(self, audio_path, filename):
+    # IMPORTANTE: Declarar variables globales al inicio de la función
+    # para evitar errores de "used prior to global declaration"
+    global VLLM_AVAILABLE, get_minutes_of_meeting_vllm, get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
+    
     print("[TASKS] Starting audio processing...")
     self.update_state(state='STARTED', meta={'info': 'Processing Audio File.', 'audio_path': audio_path, 'audio_filename': filename})
     
@@ -691,8 +695,7 @@ def process_audio(self, audio_path, filename):
                         print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
         
         # Elegir entre vLLM y Ollama según configuración
-        # IMPORTANTE: Declarar variables globales ANTES de cualquier uso
-        global VLLM_AVAILABLE, get_minutes_of_meeting_vllm, get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
+        # (Las variables globales ya están declaradas al inicio de la función)
         
         # Guardar valores actuales en variables locales para evitar problemas
         current_vllm_available = VLLM_AVAILABLE
