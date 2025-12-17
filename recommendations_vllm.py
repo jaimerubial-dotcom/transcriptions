@@ -312,7 +312,8 @@ def get_priority_recommendations_vllm(summary: str, bearer_token: Optional[str] 
         bearer_token: Token Bearer para autenticación OAuth2 (opcional)
         
     Returns:
-        dict: Dictionary with 'priority_items' and 'vllm_classification' keys
+        dict: Dictionary with 'priority_items' and 'ollama_classification' keys
+        (uses 'ollama_classification' key for compatibility with existing code)
     """
     logger.info("Generating Priority Recommendations and Classification using vLLM")
     logger.info(f"Summary length: {len(summary)}")
@@ -353,7 +354,7 @@ def get_priority_recommendations_vllm(summary: str, bearer_token: Optional[str] 
         logger.error("VLLM_API_URL no está configurada. No se pueden generar recomendaciones con vLLM.")
         return {
             'priority_items': "Error: VLLM API URL not configured.",
-            'vllm_classification': None
+            'ollama_classification': None
         }
     
     # Asegurar que la URL tenga el endpoint correcto
@@ -534,14 +535,78 @@ Format your complete response in proper markdown.<|end|>
                     logger.debug(f"Content preview (primeros 200 caracteres): {full_response[:200]}")
                 
                 # Parsear la respuesta para extraer clasificación y prioridades
+                # Usar el mismo formato que Ollama para mantener compatibilidad
                 priority_items_text = full_response
                 vllm_classification = None
                 
-                # Buscar la sección de clasificación al final
-                classification_pattern = r'\*\*Classification:\*\*\s*([^\n]+)'
-                match = re.search(classification_pattern, full_response, re.IGNORECASE)
-                if match:
-                    vllm_classification = match.group(1).strip()
+                # Importar re para regex
+                import re
+                
+                logger.info(f"[VLLM_CLASSIFICATION] Attempting to extract classification from response (length: {len(full_response)})")
+                
+                # Estrategia 1: Buscar patrón exacto **Classification:** [label]
+                classification_match = re.search(
+                    r'\*\*Classification:\*\*\s*([^\n*]+)',
+                    full_response,
+                    re.IGNORECASE
+                )
+                
+                # Estrategia 2: Buscar sin asteriscos
+                if not classification_match:
+                    classification_match = re.search(
+                        r'Classification:\s*([^\n]+)',
+                        full_response,
+                        re.IGNORECASE
+                    )
+                
+                # Estrategia 3: Buscar después de "Section 2: Classification" o "### Section 2"
+                if not classification_match:
+                    section_match = re.search(
+                        r'(?:Section\s*2|###\s*Section\s*2)[^\n]*Classification[^\n]*\n(?:[^\n]*\n)*?[:\-]\s*([^\n]+)',
+                        full_response,
+                        re.IGNORECASE | re.MULTILINE
+                    )
+                    if section_match:
+                        classification_match = section_match
+                
+                # Estrategia 4: Buscar después de "## Classification" o "### Classification"
+                if not classification_match:
+                    classification_match = re.search(
+                        r'(?:##|###)\s*Classification[^\n]*\n[:\-]?\s*([^\n]+)',
+                        full_response,
+                        re.IGNORECASE | re.MULTILINE
+                    )
+                
+                if classification_match:
+                    classification_label = classification_match.group(1).strip()
+                    logger.info(f"[VLLM_CLASSIFICATION] Found label: '{classification_label}'")
+                    
+                    # Buscar Confidence
+                    confidence_match = re.search(
+                        r'\*\*Confidence:\*\*\s*([^\n]+)',
+                        full_response,
+                        re.IGNORECASE
+                    )
+                    if not confidence_match:
+                        confidence_match = re.search(
+                            r'Confidence:\s*([^\n]+)',
+                            full_response,
+                            re.IGNORECASE
+                        )
+                    
+                    # Buscar Reasoning
+                    reasoning_match = re.search(
+                        r'\*\*Reasoning:\*\*\s*([^\n]+(?:\n[^\n]+)*?)(?=\n\n|\n\*\*|$)',
+                        full_response,
+                        re.IGNORECASE | re.MULTILINE
+                    )
+                    if not reasoning_match:
+                        reasoning_match = re.search(
+                            r'Reasoning:\s*([^\n]+(?:\n[^\n]+)*?)(?=\n\n|\n\*\*|$)',
+                            full_response,
+                            re.IGNORECASE | re.MULTILINE
+                        )
+                    
                     # Remover la sección de clasificación del texto de prioridades
                     priority_items_text = re.sub(
                         r'###\s*Section\s*2:\s*Classification.*$',
@@ -555,25 +620,92 @@ Format your complete response in proper markdown.<|end|>
                         priority_items_text,
                         flags=re.IGNORECASE | re.DOTALL
                     ).strip()
-                
-                # Si no se encontró, buscar en cualquier parte del texto
-                if not vllm_classification:
-                    # Buscar cualquier mención de las etiquetas de clasificación
+                    
+                    # Buscar coincidencia exacta o fuzzy con las etiquetas válidas
+                    matched_label = None
+                    classification_label_clean = classification_label.strip('*').strip()
+                    
+                    # Buscar coincidencia exacta
                     for label in classification_labels:
-                        if label.lower() in full_response.lower():
-                            vllm_classification = label
+                        if label == classification_label_clean:
+                            matched_label = label
+                            break
+                    
+                    # Si no hay coincidencia exacta, buscar case-insensitive
+                    if not matched_label:
+                        for label in classification_labels:
+                            if label.lower() == classification_label_clean.lower():
+                                matched_label = label
+                                logger.info(f"[VLLM_CLASSIFICATION] Found label '{label}' in classification context (case-insensitive)")
+                                break
+                    
+                    # Si aún no hay coincidencia, buscar por palabras clave
+                    if not matched_label:
+                        classification_lower = classification_label_clean.lower()
+                        for label in classification_labels:
+                            label_lower = label.lower()
+                            # Verificar si el label contiene palabras clave del classification_label
+                            if any(word in label_lower for word in classification_lower.split() if len(word) > 3):
+                                matched_label = label
+                                logger.info(f"[VLLM_CLASSIFICATION] Found label '{label}' using keyword matching")
+                                break
+                    
+                    if matched_label:
+                        vllm_classification = {
+                            'label': matched_label,
+                            'original_label': classification_label_clean,
+                            'confidence': confidence_match.group(1).strip() if confidence_match else 'Unknown',
+                            'reasoning': reasoning_match.group(1).strip() if reasoning_match else 'No reasoning provided',
+                            'model_type': 'vllm_llm'
+                        }
+                        logger.info(f"[VLLM_CLASSIFICATION] SUCCESS: Classified as: {matched_label}")
+                        logger.info(f"[VLLM_CLASSIFICATION] Original label from LLM: {classification_label_clean}")
+                        logger.info(f"[VLLM_CLASSIFICATION] Confidence: {vllm_classification['confidence']}")
+                    else:
+                        logger.warning(f"[VLLM_CLASSIFICATION] WARNING: Classification label '{classification_label_clean}' not found in valid labels")
+                        logger.warning(f"[VLLM_CLASSIFICATION] Available labels: {', '.join(classification_labels[:5])}...")
+                        # Aún así, guardar la clasificación con advertencia
+                        vllm_classification = {
+                            'label': classification_label_clean,
+                            'original_label': classification_label_clean,
+                            'confidence': confidence_match.group(1).strip() if confidence_match else 'Unknown',
+                            'reasoning': reasoning_match.group(1).strip() if reasoning_match else 'No reasoning provided',
+                            'model_type': 'vllm_llm',
+                            'warning': 'Label not in standard classification list'
+                        }
+                        logger.warning(f"[VLLM_CLASSIFICATION] Saved with warning (label not in standard list)")
+                else:
+                    logger.warning("[VLLM_CLASSIFICATION] WARNING: Could not extract classification from vLLM response")
+                    logger.debug(f"[VLLM_CLASSIFICATION] Response preview (first 800 chars):\n{full_response[:800]}")
+                    logger.debug(f"[VLLM_CLASSIFICATION] Response preview (last 500 chars):\n...{full_response[-500:]}")
+                    # Intentar buscar cualquier etiqueta válida en toda la respuesta como último recurso
+                    response_lower = full_response.lower()
+                    for label in classification_labels:
+                        if label.lower() in response_lower:
+                            logger.info(f"[VLLM_CLASSIFICATION] Found label '{label}' somewhere in response, but not in expected format")
+                            # Crear clasificación con la etiqueta encontrada
+                            vllm_classification = {
+                                'label': label,
+                                'original_label': label,
+                                'confidence': 'Unknown',
+                                'reasoning': 'Label found in response but not in expected format',
+                                'model_type': 'vllm_llm',
+                                'warning': 'Extracted from response context, not from structured format'
+                            }
+                            logger.info(f"[VLLM_CLASSIFICATION] Created classification from context: {label}")
                             break
                 
+                # Retornar con la clave 'ollama_classification' para mantener compatibilidad
                 return {
                     'priority_items': priority_items_text,
-                    'vllm_classification': vllm_classification
+                    'ollama_classification': vllm_classification
                 }
             else:
                 logger.warning(f"vLLM returned empty response")
                 logger.debug(f"Response structure: {json.dumps(result, indent=2)[:500]}")
                 return {
                     'priority_items': "Error: vLLM returned empty response.",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
         else:
             logger.error(f"vLLM analysis failed: HTTP {response.status_code}")
@@ -599,13 +731,13 @@ Format your complete response in proper markdown.<|end|>
                 logger.error(f"Error 400 Bad Request: {error_detail}")
                 return {
                     'priority_items': f"Error 400: Bad Request. Detalles: {error_detail}",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
             elif response.status_code == 401:
                 logger.error(f"Error 401: Token inválido o expirado. Verifica que el Bearer Token sea válido y no haya expirado.")
                 return {
                     'priority_items': "Error: Unauthorized - Invalid or expired token.",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
             elif response.status_code == 404:
                 error_info = response.json().get('error', {}) if response.headers.get('content-type', '').startswith('application/json') else {}
@@ -613,54 +745,54 @@ Format your complete response in proper markdown.<|end|>
                 logger.error(f"Error 404: {error_message}")
                 return {
                     'priority_items': f"Error 404: {error_message}",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
             elif response.status_code == 429:
                 logger.error(f"Error 429: Too Many Requests. Se ha excedido el límite de peticiones a vLLM.")
                 return {
                     'priority_items': "Error: Too Many Requests to vLLM.",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
             elif response.status_code == 502:
                 logger.error(f"Error 502: Bad Gateway. Nginx no puede conectar con vLLM.")
                 logger.error(f"Verifica que: 1. vLLM esté corriendo en 127.0.0.1:8000. 2. El modelo '{vllm_model}' esté disponible. 3. Nginx esté configurado correctamente para /vllm/.")
                 return {
                     'priority_items': "Error: Bad Gateway - vLLM or Nginx issue.",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
             elif response.status_code == 503:
                 logger.error(f"Error 503: Service Unavailable. vLLM puede estar sobrecargado o no disponible.")
                 return {
                     'priority_items': "Error: Service Unavailable - vLLM overloaded or down.",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
             else:
                 logger.error(f"Error inesperado de vLLM: HTTP {response.status_code}. Detalles: {response.text[:200]}")
                 return {
                     'priority_items': f"Error: Unexpected vLLM error (HTTP {response.status_code}).",
-                    'vllm_classification': None
+                    'ollama_classification': None
                 }
     except requests.exceptions.Timeout:
         logger.error(f"vLLM timeout after {vllm_timeout}s. URL intentada: {vllm_url}")
         return {
             'priority_items': "Error: vLLM request timed out.",
-            'vllm_classification': None
+            'ollama_classification': None
         }
     except requests.exceptions.ConnectionError as e:
         logger.error(f"Error de conexión con vLLM: {e}. URL intentada: {vllm_url}")
         return {
             'priority_items': f"Error: Connection to vLLM failed: {e}",
-            'vllm_classification': None
+            'ollama_classification': None
         }
     except requests.exceptions.SSLError as e:
         logger.error(f"Error SSL con vLLM: {e}. URL intentada: {vllm_url}")
         return {
             'priority_items': f"Error: SSL connection to vLLM failed: {e}",
-            'vllm_classification': None
+            'ollama_classification': None
         }
     except Exception as e:
         logger.error(f"Error inesperado con vLLM: {e}", exc_info=True)
         return {
             'priority_items': f"Error: Unexpected error during vLLM call: {e}",
-            'vllm_classification': None
+            'ollama_classification': None
         }
