@@ -1,6 +1,31 @@
 # IMPORTANTE: Configurar Celery ANTES de importar current_app
 # Esto asegura que la configuración se establezca antes de que Celery use valores por defecto
 import os
+
+# Cargar .env ANTES de importar config para que las variables estén disponibles
+try:
+    from dotenv import load_dotenv
+    from pathlib import Path
+    root_dir = Path(__file__).parent
+    env_path = root_dir / ".env"
+    if env_path.exists():
+        load_dotenv(env_path)
+        print(f"[TASKS] Loaded .env from: {env_path}")
+        # Debug: mostrar USE_VLLM si está definido
+        if 'USE_VLLM' in os.environ:
+            print(f"[TASKS] USE_VLLM from .env: {os.getenv('USE_VLLM')}")
+    else:
+        env_path = Path.cwd() / ".env"
+        if env_path.exists():
+            load_dotenv(env_path)
+            print(f"[TASKS] Loaded .env from: {env_path}")
+            if 'USE_VLLM' in os.environ:
+                print(f"[TASKS] USE_VLLM from .env: {os.getenv('USE_VLLM')}")
+        else:
+            print(f"[TASKS] No .env file found")
+except ImportError:
+    print("[TASKS] python-dotenv not available, .env file will not be loaded")
+
 from config import get_config
 
 # Limpiar variables de entorno que puedan sobrescribir la configuración

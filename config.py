@@ -10,6 +10,26 @@ import os
 from typing import Dict, List, Optional, Tuple, Any
 from pathlib import Path
 
+# Cargar variables de entorno desde .env si existe
+try:
+    from dotenv import load_dotenv
+    # Buscar .env en el directorio raíz del proyecto
+    root_dir = Path(__file__).parent
+    env_path = root_dir / ".env"
+    if env_path.exists():
+        load_dotenv(env_path)
+        print(f"[CONFIG] Loaded .env from: {env_path}")
+    else:
+        # Intentar en el directorio actual
+        env_path = Path.cwd() / ".env"
+        if env_path.exists():
+            load_dotenv(env_path)
+            print(f"[CONFIG] Loaded .env from: {env_path}")
+        else:
+            print(f"[CONFIG] No .env file found")
+except ImportError:
+    print("[CONFIG] python-dotenv not available, .env file will not be loaded")
+
 # Importar utilidades de encriptación
 try:
     from crypto_utils import CryptoManager
@@ -589,16 +609,23 @@ class Config:
     @property
     def use_vllm(self) -> bool:
         """Si True, usar vLLM en lugar de Ollama"""
+        print(f"[CONFIG] ===== use_vllm property called =====")
+        
         # Verificar primero en config.json
         vllm_config = self._config.get('vllm', {})
+        print(f"[CONFIG] vllm_config from _config: {vllm_config}")
+        print(f"[CONFIG] vllm_config type: {type(vllm_config)}")
+        print(f"[CONFIG] vllm_config is empty: {not bool(vllm_config)}")
         
         # Debug: mostrar qué hay en la configuración
         if vllm_config:
             print(f"[CONFIG] vllm config found: {vllm_config}")
             print(f"[CONFIG] vllm.enabled value: {vllm_config.get('enabled')} (type: {type(vllm_config.get('enabled'))})")
+            print(f"[CONFIG] 'enabled' in vllm_config: {'enabled' in vllm_config}")
         
         if 'enabled' in vllm_config:
             enabled = vllm_config.get('enabled', False)
+            print(f"[CONFIG] Processing enabled from config.json: {enabled} (type: {type(enabled)})")
             # Manejar tanto boolean como string, int (1/0), etc.
             if isinstance(enabled, bool):
                 result = enabled
@@ -610,12 +637,23 @@ class Config:
                 result = False
             
             print(f"[CONFIG] use_vllm computed from config.json: {result}")
+            print(f"[CONFIG] ==========================================")
             return result
         
         # Si no está en config.json, verificar variable de entorno
-        use_vllm_env = os.getenv('USE_VLLM', 'false').lower()
-        result = use_vllm_env in ('true', '1', 'yes', 'on')
-        print(f"[CONFIG] use_vllm from environment variable: {result} (USE_VLLM={use_vllm_env})")
+        print(f"[CONFIG] vllm.enabled not found in config.json, checking environment variable...")
+        use_vllm_env_raw = os.getenv('USE_VLLM', None)
+        print(f"[CONFIG] USE_VLLM environment variable: {use_vllm_env_raw} (type: {type(use_vllm_env_raw)})")
+        
+        if use_vllm_env_raw is None:
+            print(f"[CONFIG] USE_VLLM not set in environment")
+            result = False
+        else:
+            use_vllm_env = str(use_vllm_env_raw).lower().strip()
+            result = use_vllm_env in ('true', '1', 'yes', 'on')
+            print(f"[CONFIG] use_vllm from environment variable: {result} (USE_VLLM={use_vllm_env_raw} -> {use_vllm_env})")
+        
+        print(f"[CONFIG] ==========================================")
         return result
     
     # ========================================================================
