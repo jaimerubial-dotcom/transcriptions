@@ -38,11 +38,22 @@ try:
     from summary_vllm import get_minutes_of_meeting_vllm
     from recommendations_vllm import get_next_steps_recommendations_vllm, get_priority_recommendations_vllm
     VLLM_AVAILABLE = True
-except ImportError:
+    print("[TASKS] vLLM modules imported successfully")
+except ImportError as e:
     VLLM_AVAILABLE = False
     get_minutes_of_meeting_vllm = None
     get_next_steps_recommendations_vllm = None
     get_priority_recommendations_vllm = None
+    print(f"[TASKS] WARNING: vLLM modules not available: {e}")
+    print(f"[TASKS] Make sure summary_vllm.py and recommendations_vllm.py exist in the meetings directory")
+except Exception as e:
+    VLLM_AVAILABLE = False
+    get_minutes_of_meeting_vllm = None
+    get_next_steps_recommendations_vllm = None
+    get_priority_recommendations_vllm = None
+    print(f"[TASKS] ERROR importing vLLM modules: {e}")
+    import traceback
+    traceback.print_exc()
 from workflow_utils import (
     ProcessingMetrics, validate_audio_file, validate_transcription,
     validate_diarization, validate_classification_result, retry_on_failure,
@@ -181,6 +192,16 @@ def process_audio(self, audio_path, filename):
     diarization_summary = ""
     
     config = get_config()
+    
+    # Debug: Verificar configuración de vLLM al inicio de la tarea
+    print(f"[TASKS] ===== vLLM Configuration Check (at task start) =====")
+    vllm_config_raw = config._config.get('vllm', {})
+    print(f"[TASKS] Raw vllm config from JSON: {vllm_config_raw}")
+    print(f"[TASKS] vllm.enabled value: {vllm_config_raw.get('enabled', 'NOT SET')} (type: {type(vllm_config_raw.get('enabled'))})")
+    print(f"[TASKS] config.use_vllm computed: {config.use_vllm} (type: {type(config.use_vllm)})")
+    print(f"[TASKS] VLLM_AVAILABLE: {VLLM_AVAILABLE}")
+    print(f"[TASKS] get_minutes_of_meeting_vllm available: {get_minutes_of_meeting_vllm is not None}")
+    print(f"[TASKS] =====================================================")
     task_id = str(self.request.id) if hasattr(self.request, 'id') else f"task_{int(time.time())}"
     
     # MEJORA: Cargar checkpoint de diarización si existe

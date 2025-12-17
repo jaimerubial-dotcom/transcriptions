@@ -583,17 +583,32 @@ class Config:
         """Si True, usar vLLM en lugar de Ollama"""
         # Verificar primero en config.json
         vllm_config = self._config.get('vllm', {})
+        
+        # Debug: mostrar qué hay en la configuración
+        if vllm_config:
+            print(f"[CONFIG] vllm config found: {vllm_config}")
+            print(f"[CONFIG] vllm.enabled value: {vllm_config.get('enabled')} (type: {type(vllm_config.get('enabled'))})")
+        
         if 'enabled' in vllm_config:
             enabled = vllm_config.get('enabled', False)
-            # Manejar tanto boolean como string
+            # Manejar tanto boolean como string, int (1/0), etc.
             if isinstance(enabled, bool):
-                return enabled
+                result = enabled
             elif isinstance(enabled, str):
-                return enabled.lower() == 'true'
+                result = enabled.lower().strip() in ('true', '1', 'yes', 'on')
+            elif isinstance(enabled, (int, float)):
+                result = bool(enabled)
+            else:
+                result = False
+            
+            print(f"[CONFIG] use_vllm computed from config.json: {result}")
+            return result
         
         # Si no está en config.json, verificar variable de entorno
         use_vllm_env = os.getenv('USE_VLLM', 'false').lower()
-        return use_vllm_env == 'true'
+        result = use_vllm_env in ('true', '1', 'yes', 'on')
+        print(f"[CONFIG] use_vllm from environment variable: {result} (USE_VLLM={use_vllm_env})")
+        return result
     
     # ========================================================================
     # Propiedades de Diarización (resemblyzer - completamente offline)
