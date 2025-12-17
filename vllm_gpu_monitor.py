@@ -46,7 +46,12 @@ def get_gpu_info() -> Optional[List[Dict[str, Any]]]:
             handle = pynvml.nvmlDeviceGetHandleByIndex(i)
             
             # Información básica
-            name = pynvml.nvmlDeviceGetName(handle).decode('utf-8')
+            # Algunas versiones de pynvml devuelven bytes, otras strings
+            name_raw = pynvml.nvmlDeviceGetName(handle)
+            if isinstance(name_raw, bytes):
+                name = name_raw.decode('utf-8')
+            else:
+                name = str(name_raw)
             
             # Memoria
             mem_info = pynvml.nvmlDeviceGetMemoryInfo(handle)
@@ -76,7 +81,12 @@ def get_gpu_info() -> Optional[List[Dict[str, Any]]]:
                 procs = pynvml.nvmlDeviceGetComputeRunningProcesses(handle)
                 for proc in procs:
                     try:
-                        proc_name = pynvml.nvmlSystemGetProcessName(proc.pid).decode('utf-8')
+                        # Algunas versiones de pynvml devuelven bytes, otras strings
+                        proc_name_raw = pynvml.nvmlSystemGetProcessName(proc.pid)
+                        if isinstance(proc_name_raw, bytes):
+                            proc_name = proc_name_raw.decode('utf-8')
+                        else:
+                            proc_name = str(proc_name_raw)
                         proc_mem_gb = proc.usedGpuMemory / (1024**3)
                         processes.append({
                             'pid': proc.pid,
