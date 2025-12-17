@@ -137,10 +137,50 @@ Para migrar de Ollama a vLLM:
 
 No necesitas cambiar el código de procesamiento - todo es automático.
 
+## Gestión de GPU
+
+**IMPORTANTE**: Cuando usas vLLM, el modelo está cargado y gestionado por el servidor vLLM, no por nuestro código Python. Por lo tanto:
+
+- ✅ **vLLM gestiona su propia GPU**: El servidor vLLM carga el modelo en GPU y gestiona toda la memoria y recursos
+- ✅ **Monitoreo disponible**: Hemos agregado un módulo `vllm_gpu_monitor.py` que monitorea el estado de la GPU antes de hacer peticiones (solo informativo)
+- ❌ **No podemos gestionar GPU directamente**: No podemos liberar memoria, cargar/descargar modelos, o controlar el uso de GPU desde nuestro código
+
+### Monitoreo de GPU
+
+El sistema automáticamente monitorea el estado de la GPU antes de hacer peticiones a vLLM. Esto incluye:
+- Memoria total, usada y libre
+- Utilización de GPU y memoria
+- Temperatura
+- Procesos usando la GPU
+
+Para instalar el módulo de monitoreo:
+```bash
+pip install nvidia-ml-py3
+```
+
+Si no está instalado, el sistema continuará funcionando pero sin monitoreo de GPU.
+
+### Gestión de GPU en vLLM
+
+Para gestionar la GPU cuando usas vLLM, debes:
+1. **Configurar vLLM al iniciarlo**: Usa parámetros como `--gpu-memory-utilization`, `--max-model-len`, etc.
+2. **Monitorear vLLM directamente**: Usa `nvidia-smi` o las métricas de vLLM
+3. **Ajustar configuración de vLLM**: Modifica los parámetros de inicio de vLLM según tus necesidades
+
+Ejemplo de inicio de vLLM con gestión de memoria:
+```bash
+python -m vllm.entrypoints.openai.api_server \
+    --model Llama-3.3-70B-Instruct-FP8 \
+    --gpu-memory-utilization 0.9 \
+    --max-model-len 8192 \
+    --port 8000
+```
+
 ## Notas
 
 - vLLM y Ollama pueden coexistir - solo cambia cuál se usa según la configuración
 - Los prompts son los mismos, solo cambia el formato de la petición
 - vLLM es más eficiente para procesamiento en paralelo con múltiples workers
 - Para desarrollo local, puedes seguir usando Ollama sin problemas
+- **vLLM gestiona su propia GPU** - nuestro código solo hace peticiones HTTP al servidor vLLM
 

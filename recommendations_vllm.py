@@ -213,6 +213,17 @@ Generate comprehensive recommendations and next steps based on the meeting summa
         verify_ssl = False
         logger.info(f"SSL verification disabled for local HTTPS connection")
     
+    # Monitorear estado de GPU antes de hacer la petición (solo informativo)
+    # NOTA: vLLM gestiona su propia GPU, este monitoreo es solo para información
+    try:
+        from vllm_gpu_monitor import log_gpu_status
+        logger.info("[vLLM] GPU Status (vLLM manages its own GPU, this is for monitoring only):")
+        log_gpu_status(logger)
+    except ImportError:
+        logger.debug("[vLLM] GPU monitoring module not available (vllm_gpu_monitor.py)")
+    except Exception as e:
+        logger.debug(f"[vLLM] Could not monitor GPU status: {e}")
+    
     try:
         logger.info(f"Realizando petición POST a: {vllm_url}")
         logger.debug(f"Headers: {headers}")
@@ -504,6 +515,17 @@ Format your complete response in proper markdown.<|end|>
     if vllm_url.startswith('https://127.0.0.1') or vllm_url.startswith('https://localhost'):
         verify_ssl = False
         logger.info(f"SSL verification disabled for local HTTPS connection")
+    
+    # Monitorear estado de GPU antes de hacer la petición (solo informativo)
+    # NOTA: vLLM gestiona su propia GPU, este monitoreo es solo para información
+    try:
+        from vllm_gpu_monitor import log_gpu_status
+        logger.info("[vLLM] GPU Status (vLLM manages its own GPU, this is for monitoring only):")
+        log_gpu_status(logger)
+    except ImportError:
+        logger.debug("[vLLM] GPU monitoring module not available (vllm_gpu_monitor.py)")
+    except Exception as e:
+        logger.debug(f"[vLLM] Could not monitor GPU status: {e}")
     
     try:
         logger.info(f"Realizando petición POST a: {vllm_url}")
