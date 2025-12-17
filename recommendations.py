@@ -49,7 +49,12 @@ Generate comprehensive recommendations and next steps based on the meeting summa
     url = config.ollama_url
     model = config.ollama_model
     timeout = config.ollama_timeout
-    options = config.ollama_options.copy()  # Copiar para no modificar el original
+    # Manejar caso cuando ollama_options puede ser None
+    ollama_options = config.ollama_options
+    if ollama_options is None:
+        options = {'num_predict': 200, 'stop': ['<|end|>']}
+    else:
+        options = ollama_options.copy() if hasattr(ollama_options, 'copy') else dict(ollama_options)
     # Para recommendations, usar num_predict más pequeño
     options['num_predict'] = 200
     
@@ -165,7 +170,12 @@ Format your complete response in proper markdown.<|end|>
     url = config.ollama_url
     model = config.ollama_model
     timeout = config.ollama_timeout
-    options = config.ollama_options.copy()  # Copiar para no modificar el original
+    # Manejar caso cuando ollama_options puede ser None
+    ollama_options = config.ollama_options
+    if ollama_options is None:
+        options = {'num_predict': 300, 'stop': ['<|end|>']}
+    else:
+        options = ollama_options.copy() if hasattr(ollama_options, 'copy') else dict(ollama_options)
     # Para priority recommendations + classification, usar num_predict más grande
     options['num_predict'] = 300
     

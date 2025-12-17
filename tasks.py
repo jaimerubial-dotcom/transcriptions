@@ -605,11 +605,25 @@ def process_audio(self, audio_path, filename):
                         print(f"[TASKS] Using diarized transcription for summary ({len(segments_with_speakers)} segments, {len(speakers_list)} speakers)")
         
         # Elegir entre vLLM y Ollama según configuración
-        if config.use_vllm and VLLM_AVAILABLE and get_minutes_of_meeting_vllm:
+        use_vllm = config.use_vllm
+        vllm_config_raw = config._config.get('vllm', {})
+        print(f"[TASKS] vLLM configuration check:")
+        print(f"[TASKS]   - vllm.enabled in config.json: {vllm_config_raw.get('enabled', 'NOT SET')}")
+        print(f"[TASKS]   - config.use_vllm (computed): {use_vllm} (type: {type(use_vllm)})")
+        print(f"[TASKS]   - VLLM_AVAILABLE: {VLLM_AVAILABLE}")
+        print(f"[TASKS]   - get_minutes_of_meeting_vllm available: {get_minutes_of_meeting_vllm is not None}")
+        
+        if use_vllm and VLLM_AVAILABLE and get_minutes_of_meeting_vllm:
             print("[TASKS] Using vLLM for summary generation")
             minutes_of_meeting = get_minutes_of_meeting_vllm(summary_text, speaker_note=speaker_note)
         else:
             print("[TASKS] Using Ollama for summary generation")
+            if not use_vllm:
+                print("[TASKS] Reason: vLLM not enabled in config")
+            elif not VLLM_AVAILABLE:
+                print("[TASKS] Reason: VLLM modules not available")
+            elif not get_minutes_of_meeting_vllm:
+                print("[TASKS] Reason: get_minutes_of_meeting_vllm function not available")
             minutes_of_meeting = get_minutes_of_meeting(summary_text, speaker_note=speaker_note)
         print(f"Summary generated successfully. Length: {len(minutes_of_meeting)}")
         print(f"Summary preview: {minutes_of_meeting[:200]}...")
@@ -745,11 +759,18 @@ def process_audio(self, audio_path, filename):
         try:
             print("Generating next steps recommendations...")
             # Elegir entre vLLM y Ollama según configuración
-            if config.use_vllm and VLLM_AVAILABLE and get_next_steps_recommendations_vllm:
+            use_vllm = config.use_vllm
+            if use_vllm and VLLM_AVAILABLE and get_next_steps_recommendations_vllm:
                 print("[TASKS] Using vLLM for recommendations")
                 next_steps = get_next_steps_recommendations_vllm(minutes_of_meeting)
             else:
                 print("[TASKS] Using Ollama for recommendations")
+                if not use_vllm:
+                    print("[TASKS] Reason: vLLM not enabled in config")
+                elif not VLLM_AVAILABLE:
+                    print("[TASKS] Reason: VLLM modules not available")
+                elif not get_next_steps_recommendations_vllm:
+                    print("[TASKS] Reason: get_next_steps_recommendations_vllm function not available")
                 next_steps = get_next_steps_recommendations(minutes_of_meeting)
             print(f"Next steps generated successfully. Length: {len(next_steps)}")
             
@@ -780,11 +801,18 @@ def process_audio(self, audio_path, filename):
         try:
             print("Generating priority recommendations and LLM classification...")
             # Elegir entre vLLM y Ollama según configuración
-            if config.use_vllm and VLLM_AVAILABLE and get_priority_recommendations_vllm:
+            use_vllm = config.use_vllm
+            if use_vllm and VLLM_AVAILABLE and get_priority_recommendations_vllm:
                 print("[TASKS] Using vLLM for priority recommendations and classification")
                 priority_result = get_priority_recommendations_vllm(minutes_of_meeting)
             else:
                 print("[TASKS] Using Ollama for priority recommendations and classification")
+                if not use_vllm:
+                    print("[TASKS] Reason: vLLM not enabled in config")
+                elif not VLLM_AVAILABLE:
+                    print("[TASKS] Reason: VLLM modules not available")
+                elif not get_priority_recommendations_vllm:
+                    print("[TASKS] Reason: get_priority_recommendations_vllm function not available")
                 priority_result = get_priority_recommendations(minutes_of_meeting)
             
             # Manejar respuesta nueva (dict) o antigua (str) para backward compatibility

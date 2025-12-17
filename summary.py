@@ -41,7 +41,12 @@ Generate a comprehensive bullet point based summary using the above conversation
     url = config.ollama_url
     model = config.ollama_model
     timeout = config.ollama_timeout
-    options = config.ollama_options.copy()  # Copiar para no modificar el original
+    # Manejar caso cuando ollama_options puede ser None
+    ollama_options = config.ollama_options
+    if ollama_options is None:
+        options = {'num_predict': 4096, 'stop': ['<|end|>']}
+    else:
+        options = ollama_options.copy() if hasattr(ollama_options, 'copy') else dict(ollama_options)
     
     data = {
         "model": model,
